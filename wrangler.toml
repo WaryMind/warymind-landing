@@ -1,0 +1,5 @@
+# Cloudflare Pages project config (used by `wrangler pages deploy` and Git builds).
+# Build settings in the Pages dashboard: build command `npm run build`, output `dist`.
+name = "warymind"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"

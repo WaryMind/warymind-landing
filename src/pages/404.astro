@@ -1,0 +1,156 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Navbar from "@/components/Navbar.astro";
+import Footer from "@/components/Footer.astro";
+import Logo from "@/components/Logo.astro";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import { contactHref, site } from "@/config/site";
+---
+
+<BaseLayout
+  title={`Page not found — ${site.name}`}
+  description="The page you’re looking for doesn’t exist or has moved."
+  noindex
+>
+  <Navbar />
+  <main id="main" class="nf-main relative isolate overflow-hidden">
+    <div class="nf-glow" aria-hidden="true"></div>
+    <div class="nf-grid" aria-hidden="true"></div>
+
+    <section class="container-site nf-section" aria-labelledby="nf-title">
+      <div class="nf-stack" data-reveal-group>
+        <div class="nf-code" data-reveal="scale" aria-hidden="true">
+          <span class="nf-digit">4</span>
+          <span class="nf-mark">
+            <span class="nf-mark-halo"></span>
+            <Logo wordmark={false} markHeight={64} label="" />
+          </span>
+          <span class="nf-digit">4</span>
+        </div>
+
+        <p class="eyebrow mt-10" data-reveal>
+          Error 404
+        </p>
+        <h1 id="nf-title" class="h-section mt-4 text-fg" data-reveal>
+          Page not found
+        </h1>
+        <p class="mt-4 max-w-md text-base text-fg-muted" data-reveal>
+          The page you’re looking for doesn’t exist or has moved.
+        </p>
+
+        <div class="mt-9 flex flex-wrap items-center justify-center gap-3" data-reveal>
+          <a href="/" class="btn btn-primary">
+            Back to home
+            <ArrowRight class="btn-arrow" size={16} stroke-width={2.25} aria-hidden="true" />
+          </a>
+          <a href={contactHref} class="btn btn-ghost">
+            Contact {site.name}
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .nf-main {
+    min-height: 78vh;
+  }
+  .nf-glow {
+    position: absolute;
+    left: 50%;
+    top: 4rem;
+    z-index: -1;
+    width: min(56rem, 120vw);
+    height: 34rem;
+    transform: translateX(-50%);
+    background:
+      radial-gradient(38% 42% at 50% 42%, rgb(255 122 0 / 0.2), transparent 72%),
+      radial-gradient(60% 60% at 50% 40%, rgb(255 83 0 / 0.07), transparent 75%);
+    pointer-events: none;
+    animation: var(--animate-glow);
+  }
+  /* faint dotted field, fading out radially */
+  .nf-grid {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(50% 45% at 50% 38%, #000, transparent 80%);
+    mask-image: radial-gradient(50% 45% at 50% 38%, #000, transparent 80%);
+    pointer-events: none;
+  }
+
+  .nf-section {
+    display: grid;
+    place-items: center;
+    padding-top: calc(var(--header-h) + clamp(3rem, 8vw, 6rem));
+    padding-bottom: clamp(4rem, 10vw, 7rem);
+  }
+  .nf-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .nf-code {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.5rem, 2vw, 1.25rem);
+    line-height: 1;
+  }
+  .nf-digit {
+    font-size: clamp(6rem, 17vw, 10.5rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    background: linear-gradient(180deg, #ffa726 0%, #ff8a1a 52%, #ff6a00 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 28px rgb(255 122 0 / 0.45)) drop-shadow(0 0 2px rgb(255 160 60 / 0.6));
+  }
+  .nf-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(5.5rem, 15vw, 9rem);
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background:
+      radial-gradient(closest-side, rgb(255 138 0 / 0.16), rgb(255 138 0 / 0.04) 70%, transparent),
+      rgb(255 255 255 / 0.015);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 160 60 / 0.25),
+      inset 0 1px 0 0 rgb(255 220 180 / 0.25),
+      0 0 60px -10px rgb(255 110 0 / 0.55);
+    animation: var(--animate-float);
+  }
+  .nf-mark :global(svg) {
+    width: 62%;
+    height: auto;
+    filter: drop-shadow(0 4px 18px rgb(255 100 0 / 0.55));
+  }
+  .nf-mark-halo {
+    position: absolute;
+    inset: -14%;
+    border-radius: inherit;
+    border: 1px dashed rgb(255 160 60 / 0.18);
+    animation: nf-spin 40s linear infinite;
+  }
+  @keyframes nf-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf-glow,
+    .nf-mark,
+    .nf-mark-halo {
+      animation: none;
+    }
+  }
+</style>

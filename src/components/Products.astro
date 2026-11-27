@@ -1,0 +1,105 @@
+---
+/**
+ * "Our products" — section heading + the three product cards.
+ * Products come from src/config/site.ts; heading copy is verbatim from the mockup.
+ */
+import ProductCard from "@/components/ProductCard.astro";
+import { products } from "@/config/site";
+---
+
+<section id="products" class="products relative" aria-labelledby="products-title">
+  <div class="container-site">
+    <header class="lg:pl-2 xl:pl-2.5">
+      <p class="eyebrow flex" data-reveal>
+        Our products
+      </p>
+
+      <div class="products-head mt-2 grid gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,21.375rem)] lg:items-start xl:grid-cols-[minmax(0,1fr)_minmax(0,23.5rem)]">
+        <h2
+          id="products-title"
+          class="h-section products-title text-fg"
+          data-reveal
+          data-reveal-delay="0.06"
+        >
+          A focused product portfolio
+          <br class="max-md:hidden" /> for modern security challenges
+          <span class="products-title-dot">.</span>
+        </h2>
+        <p class="products-lede text-fg-soft" data-reveal data-reveal-delay="0.12">
+          Practical, enterprise-ready solutions that work together to give you visibility, control
+          and confidence.
+        </p>
+      </div>
+    </header>
+  </div>
+
+  <!-- the card row has its own rail: left = content edge (minus a small bleed),
+       right = the .container-wide edge shared by Approach / Why / CTA at lg+ -->
+  <div class="products-rail">
+    <ul
+      role="list"
+      class="products-grid grid grid-cols-1 gap-[1.125rem] md:grid-cols-2 lg:grid-cols-3"
+      data-reveal-group="0.1"
+    >
+      {products.map((product, i) => (
+        <li data-reveal class:list={[i === products.length - 1 && "md:max-lg:col-span-2"]}>
+          <ProductCard product={product} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* capped at the 1280 values: the content column stops growing there, so the
+     section gaps should too (1024 is unchanged) */
+  .products {
+    padding-block: clamp(1.75rem, 0.25rem + 2.6vw, 2.33rem) clamp(1.5rem, 0.5rem + 2vw, 2.1rem);
+  }
+
+  /* ~26px at 1024, ~34px at 1440; .h-section alone is ~33px at 1024. Measured against
+     mockup.webp at 1024: cap height 19px, word gaps ~8px, line widths 345/390px. */
+  .products-title {
+    font-size: clamp(1.625rem, 0.4rem + 1.95vw, 2.375rem);
+    line-height: 1.1;
+    word-spacing: 0.1em; /* same correction as .why-title / .approach-title */
+  }
+  /* Plus Jakarta's period carries a wide left bearing at display sizes (cf. Hero) */
+  .products-title-dot {
+    margin-left: -0.05em;
+  }
+
+  /* Same edge formulas as .container-site / .container-wide (and Approach's
+     .approach-shell); % resolves against this full-width rail, not 100vw. */
+  .products-rail {
+    --edge-site: calc(max((100% - 76rem) / 2, 0px) + clamp(1rem, 5vw, 3.25rem));
+    --edge-wide: calc(max((100% - 76rem) / 2, 0px) + clamp(1rem, 2.4vw, 1.5rem));
+    padding-inline: var(--edge-site);
+  }
+  @media (min-width: 64rem) {
+    .products-rail {
+      padding-left: calc(var(--edge-site) - 0.5625rem);
+      padding-right: var(--edge-wide);
+    }
+  }
+
+  .products-lede {
+    max-width: 32rem;
+    font-size: 0.8125rem;
+    line-height: 1.42;
+  }
+  @media (min-width: 64rem) {
+    .products-lede {
+      padding-top: 0.125rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    .products-lede {
+      font-size: 0.875rem;
+    }
+  }
+
+  .products-grid {
+    margin-top: clamp(1.125rem, 0.35rem + 1.2vw, 2.25rem);
+  }
+</style>

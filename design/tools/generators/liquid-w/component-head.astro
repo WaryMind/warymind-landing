@@ -1,0 +1,145 @@
+---
+/**
+ * LiquidW — the glowing liquid-glass W from the hero (decorative, aria-hidden).
+ *
+ *   <LiquidW class="..." />
+ *
+ * Fills its container's width at the mark's aspect (237.57 : 100). Bloom, floor
+ * light and the reflection overflow the box (overflow: visible); the parent
+ * decides how much of that bleed it shows.
+ *
+ * Rendering: pure vector, no raster. Four inline SVGs share the mark's viewBox:
+ *   floor   static light pools on the "floor"           (opacity loop)
+ *   refl    mirrored, squashed, blurred W               (counter-float loop)
+ *   bloom   2-blur halo                                 (breathing opacity loop)
+ *   glass   the W itself: back ribbons s1/s3, front ribbons s2/s4, S-fold
+ *           creases, speculars, inner bevel light, rim glow + crisp rim core
+ * Only CSS transform/opacity animate, on whole <svg>/<div> layers, so the
+ * compositor moves already-rasterised layers: the SVG filters (6 blurs in
+ * glass, 2 in bloom, 1 in refl) are painted once, never per frame.
+ *
+ * Geometry: the brand vertices (MARK_POINTS) and ribbon edges (MARK_RIBBONS)
+ * from src/lib/logo-geometry.ts, re-filleted with larger "pillowy" radii so the
+ * glass reads as soft tubes like the mockup. Every straight run stays collinear
+ * with the brand outline and the mark keeps its exact 237.57 × 100 box.
+ * The shading shapes (creases, sheets, glosses) are art direction in mark units.
+ *
+ * Motion: CSS ambient loops (7s float, breathing bloom, floor/reflection in
+ * sync); Motion springs a ≤5° pointer tilt + bloom parallax on fine pointers.
+ * prefers-reduced-motion: no loops, no tilt. Paused offscreen / in hidden tabs.
+ */
+import { MARK_POINTS, MARK_RIBBONS, MARK_VIEWBOX } from "@/lib/logo-geometry";
+
+interface Props {
+  class?: string;
+}
+const { class: className = "" } = Astro.props;
+
+/* unique id prefix per instance (gradients, clips, filters live in document scope) */
+const registry = globalThis as typeof globalThis & { __warymindLiquidW?: number };
+registry.__warymindLiquidW = (registry.__warymindLiquidW ?? 0) + 1;
+const P = `lw${registry.__warymindLiquidW.toString(36)}-`;
+
+/* ------------------------------------------------------------- geometry */
+type Pt = readonly [number, number];
+const fmt = (v: number) => {
+  const s = v.toFixed(2).replace(/\.?0+$/, "");
+  return s === "-0" || s === "" ? "0" : s;
+};
+const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
+const unit = (a: Pt): Pt => {
+  const l = Math.hypot(a[0], a[1]);
+  return [a[0] / l, a[1] / l];
+};
+
+/** Closed polygon → path with a circular fillet of radius radii[i] at vertex i (0 = sharp). */
+function fillet(pts: readonly Pt[], radii: readonly number[]): string {
+  const n = pts.length;
+  let d = "";
+  pts.forEach((p, i) => {
+    const a = pts[(i - 1 + n) % n];
+    const b = pts[(i + 1) % n];
+    const r = radii[i];
+    const cmd = i === 0 ? "M" : "L";
+    if (r <= 0) {
+      d += `${cmd}${fmt(p[0])} ${fmt(p[1])}`;
+      return;
+    }
+    const u1 = unit(sub(a, p));
+    const u2 = unit(sub(b, p));
+    const theta = Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1])));
+    const t = r / Math.tan(theta / 2);
+    const v1 = sub(p, a);
+    const v2 = sub(b, p);
+    const sweep = v1[0] * v2[1] - v1[1] * v2[0] > 0 ? 1 : 0;
+    d +=
+      `${cmd}${fmt(p[0] + u1[0] * t)} ${fmt(p[1] + u1[1] * t)}` +
+      `A${fmt(r)} ${fmt(r)} 0 0 ${sweep} ${fmt(p[0] + u2[0] * t)} ${fmt(p[1] + u2[1] * t)}`;
+  });
+  return d + "Z";
+}
+
+/** Offset a convex, clockwise (screen space) polygon inward by `dist`. */
+function inset(pts: readonly Pt[], dist: number): Pt[] {
+  const n = pts.length;
+  const lines = pts.map((a, i) => {
+    const b = pts[(i + 1) % n];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const l = Math.hypot(dx, dy);
+    return { p: [a[0] - (dy / l) * dist, a[1] + (dx / l) * dist] as Pt, r: [dx, dy] as Pt };
+  });
+  return lines.map((cur, i) => {
+    const prev = lines[(i - 1 + n) % n];
+    const den = prev.r[0] * cur.r[1] - prev.r[1] * cur.r[0];
+    const u = ((cur.p[0] - prev.p[0]) * cur.r[1] - (cur.p[1] - prev.p[1]) * cur.r[0]) / den;
+    return [prev.p[0] + prev.r[0] * u, prev.p[1] + prev.r[1] * u] as Pt;
+  });
+}
+
+/** Ribbon quad (MARK_RIBBONS: lt, rt, rb, lb) cut to the mark's y 0…100. */
+function ribbonQuad(path: string): Pt[] {
+  const v = (path.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  const [lt, rt, rb, lb]: Pt[] = [
+    [v[0], v[1]],
+    [v[2], v[3]],
+    [v[4], v[5]],
+    [v[6], v[7]],
+  ];
+  const x = (a: Pt, b: Pt, y: number) => a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]);
+  return [
+    [x(lt, lb, 0), 0],
+    [x(rt, rb, 0), 0],
+    [x(rt, rb, 100), 100],
+    [x(lt, lb, 100), 100],
+  ];
+}
+
+/* fillet radii (mark units): tips, shoulders, U-bottoms, notches */
+const R = {
+  L1top: 6.5, R1top: 12, nR1L2: 2.6, L2top: 15, R3top: 14, nR3L4: 2.6, L4top: 14,
+  R4top: 6.5, R4bot: 15, L3bot: 17, nL3R2: 3.6, R2bot: 15, L1bot: 17,
+} satisfies Record<keyof typeof MARK_POINTS, number>;
+const FOLD_BOT = 15; // front ribbon rolling into the bottom U
+const FOLD_TOP = 4.5; // s2 rolling over the middle hump
+const GLASS = 2.4; // wall thickness of the inset slabs
+
+const q1 = ribbonQuad(MARK_RIBBONS.s1);
+const q2 = ribbonQuad(MARK_RIBBONS.s2);
+const q3 = ribbonQuad(MARK_RIBBONS.s3);
+const q4 = ribbonQuad(MARK_RIBBONS.s4);
+const keys = Object.keys(MARK_POINTS) as (keyof typeof MARK_POINTS)[];
+const G = {
+  sil: fillet(keys.map((k) => MARK_POINTS[k]), keys.map((k) => R[k])),
+  b1: fillet(q1, [R.L1top, R.R1top, 0, R.L1bot]),
+  b3: fillet(q3, [0, R.R3top, 0, R.L3bot]),
+  f2: fillet(q2, [R.L2top, FOLD_TOP, R.R2bot, FOLD_BOT]),
+  f4: fillet(q4, [R.L4top, R.R4top, R.R4bot, FOLD_BOT]),
+  b1i: fillet(inset(q1, GLASS), [R.L1top - 2, R.R1top - GLASS, 0, R.L1bot - GLASS]),
+  f2i: fillet(inset(q2, GLASS), [R.L2top - GLASS, 2.5, R.R2bot - GLASS, FOLD_BOT - GLASS]),
+  f4i: fillet(inset(q4, GLASS), [R.L4top - GLASS, R.R4top - 2, R.R4bot - GLASS, FOLD_BOT - GLASS]),
+};
+
+/* ------------------------------------------------------------- layers */
+/*__PARTS__*/
+---

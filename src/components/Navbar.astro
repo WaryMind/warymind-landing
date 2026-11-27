@@ -1,0 +1,458 @@
+---
+/**
+ * Site header / primary navigation.
+ *
+ * - Fixed, transparent over the hero; turns into a glass bar after ~16px of
+ *   scroll (data-scrolled), hides on a decisive scroll down and returns on
+ *   scroll up (data-hidden). Behaviour lives in src/scripts/navbar.ts.
+ * - Desktop (lg+): disclosure dropdowns (button[aria-expanded] → panel),
+ *   hover-to-open for fine pointers, click / keyboard everywhere.
+ * - Mobile (< lg): hamburger → full-height sheet with accordion groups.
+ *
+ * The blur/glass lives on a sibling background layer, never on an ancestor of
+ * the dropdown panels or the mobile sheet, so their own backdrop blur works.
+ */
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import Logo from "./Logo.astro";
+import { contactHref, nav, products, site, type NavLink } from "@/config/site";
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+// Accent dot per product (brand / host / leak), keyed by the nav href.
+const accentDot = {
+  brand: "bg-brand-500 shadow-[0_0_0_3px_rgb(255_138_0/0.14),0_0_12px_rgb(255_138_0/0.75)]",
+  host: "bg-host-400 shadow-[0_0_0_3px_rgb(79_192_255/0.14),0_0_12px_rgb(79_192_255/0.7)]",
+  leak: "bg-leak-400 shadow-[0_0_0_3px_rgb(169_133_255/0.16),0_0_12px_rgb(169_133_255/0.7)]",
+} as const;
+const dotFor = (link: NavLink): string | undefined => {
+  const p = products.find((p) => `/${p.href}` === link.href);
+  return p ? accentDot[p.accent] : undefined;
+};
+---
+
+<header
+  id="site-header"
+  class="site-header fixed inset-x-0 top-0 z-50"
+  data-scrolled="false"
+  data-hidden="false"
+  data-menu-open="false"
+>
+  <!-- background layers (glass bar + hairline) -->
+  <div class="nav-glass pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div
+    class="nav-line pointer-events-none absolute inset-x-0 bottom-0 h-px"
+    aria-hidden="true"
+  ></div>
+
+  <div class="container-site relative flex h-14 items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] xl:h-16">
+    <a
+      href="/"
+      aria-label="WaryMind home"
+      class="nav-logo -my-2.5 inline-flex shrink-0 items-center justify-self-start rounded-md py-2.5"
+    >
+      <Logo markHeight={20} />
+    </a>
+
+    <!-- desktop navigation -->
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-2">
+        {nav.map((item) =>
+          item.children ? (
+            <li class="dd relative" data-dd>
+              <button
+                type="button"
+                class="nav-item group inline-flex"
+                aria-expanded="false"
+                aria-controls={`nav-panel-${slug(item.label)}`}
+                data-dd-trigger
+              >
+                <span>{item.label}</span>
+                <ChevronDown
+                  size={11}
+                  stroke-width={2.3}
+                  class="-mr-0.5 transition-transform duration-300 ease-out-expo group-aria-expanded:rotate-180 motion-reduce:transition-none"
+                />
+              </button>
+              <div
+                id={`nav-panel-${slug(item.label)}`}
+                class="dd-panel absolute top-full left-1/2 -translate-x-1/2 pt-[18px] xl:pt-5"
+                data-state="closed"
+                data-dd-panel
+              >
+                <div
+                  class:list={[
+                    "dd-card relative origin-top rounded-card border border-line bg-ink-900/95 p-1.5 backdrop-blur-xl backdrop-saturate-150",
+                    item.label === "Products" ? "w-[24rem]" : "w-[19.5rem]",
+                  ]}
+                  data-dd-card
+                >
+                  <ul class="relative grid gap-0.5">
+                    {item.children.map((link) => {
+                      const dot = dotFor(link);
+                      return (
+                        <li>
+                          <a
+                            href={link.href}
+                            class="group/link flex items-start gap-3 rounded-[0.8rem] px-3 py-2.5 transition-colors duration-200 hover:bg-white/[0.05] focus-visible:bg-white/[0.06] focus-visible:outline-offset-0"
+                            data-dd-link
+                          >
+                            {dot && (
+                              <span
+                                class:list={["mt-[0.4rem] size-2 shrink-0 rounded-full", dot]}
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span class="min-w-0 flex-1">
+                              <span class="flex items-center gap-1.5 text-[0.84375rem] leading-5 font-semibold text-fg">
+                                {link.label}
+                                <ArrowRight
+                                  size={13}
+                                  stroke-width={2.25}
+                                  class="-translate-x-1 text-brand-400 opacity-0 transition duration-300 ease-out-expo group-hover/link:translate-x-0 group-hover/link:opacity-100 group-focus-visible/link:translate-x-0 group-focus-visible/link:opacity-100 motion-reduce:transition-none"
+                                />
+                              </span>
+                              {link.description && (
+                                <span class="mt-0.5 block text-[0.78125rem] leading-[1.35] text-fg-muted">
+                                  {link.description}
+                                </span>
+                              )}
+                            </span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            </li>
+          ) : (
+            <li>
+              <a href={item.href} class="nav-item inline-flex">
+                {item.label}
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
+    </nav>
+
+    <!-- right side -->
+    <div class="flex items-center gap-2 justify-self-end lg:gap-[1.125rem]">
+      <a href="/#contact" class="nav-item hidden lg:inline-flex">
+        Contact
+      </a>
+      <a
+        href={contactHref}
+        class="nav-cta btn btn-primary btn-sm h-10 gap-[0.4375rem] rounded-[0.5625rem] px-3 text-[0.8125rem] max-[399px]:hidden lg:h-[2.0625rem] lg:text-[0.75rem] xl:h-9 xl:text-[0.8125rem]"
+      >
+        Get in touch
+        <ArrowRight size={13} stroke-width={2.25} class="btn-arrow" />
+      </a>
+      <button
+        type="button"
+        class="nav-burger relative inline-flex size-10 items-center justify-center rounded-[0.625rem] border border-line bg-white/[0.03] text-fg transition-colors hover:bg-white/[0.07] lg:hidden"
+        aria-label="Menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-burger
+      >
+        <span class="burger-line" aria-hidden="true"></span>
+        <span class="burger-line" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- mobile sheet -->
+  <div
+    id="mobile-menu"
+    class="mobile-sheet absolute inset-x-0 top-full h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain bg-ink-950/[0.97] bg-[radial-gradient(120%_45%_at_50%_100%,rgb(255_122_0/0.13),transparent_70%)] backdrop-blur-xl lg:hidden"
+    hidden
+    data-sheet
+  >
+    <nav
+      aria-label="Main"
+      class="container-site flex min-h-full flex-col pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+    >
+      <ul class="divide-y divide-line">
+        {nav.map((item) =>
+          item.children ? (
+            <li data-sheet-item data-acc>
+              <button
+                type="button"
+                class="m-row group"
+                aria-expanded="false"
+                aria-controls={`m-nav-${slug(item.label)}`}
+                data-acc-trigger
+              >
+                {item.label}
+                <ChevronDown
+                  size={18}
+                  stroke-width={2}
+                  class="text-fg-muted transition-transform duration-300 ease-out-expo group-aria-expanded:rotate-180 group-aria-expanded:text-brand-400 motion-reduce:transition-none"
+                />
+              </button>
+              <div id={`m-nav-${slug(item.label)}`} class="m-acc">
+                <div class="min-h-0 overflow-hidden">
+                  <ul class="grid gap-0.5 pb-3">
+                    {item.children.map((link) => {
+                      const dot = dotFor(link);
+                      return (
+                        <li>
+                          <a
+                            href={link.href}
+                            class="flex items-start gap-3 rounded-tile px-3 py-2.5 transition-colors hover:bg-white/[0.05] focus-visible:bg-white/[0.06] focus-visible:outline-offset-[-2px] active:bg-white/[0.07]"
+                            data-sheet-link
+                          >
+                            {dot && (
+                              <span
+                                class:list={["mt-[0.45rem] size-2 shrink-0 rounded-full", dot]}
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span class="min-w-0 flex-1">
+                              <span class="block text-[0.9375rem] leading-6 font-semibold text-fg">
+                                {link.label}
+                              </span>
+                              {link.description && (
+                                <span class="block text-[0.8125rem] leading-snug text-fg-muted">
+                                  {link.description}
+                                </span>
+                              )}
+                            </span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            </li>
+          ) : (
+            <li data-sheet-item>
+              <a href={item.href} class="m-row" data-sheet-link>
+                {item.label}
+              </a>
+            </li>
+          ),
+        )}
+        <li data-sheet-item>
+          <a href="/#contact" class="m-row" data-sheet-link>
+            Contact
+          </a>
+        </li>
+      </ul>
+
+      <div class="mt-auto pt-10" data-sheet-item>
+        <p class="mb-4 text-center text-[0.8125rem] text-fg-muted">{site.tagline}</p>
+        <a href={contactHref} class="btn btn-primary w-full" data-sheet-link>
+          Get in touch
+          <ArrowRight size={16} stroke-width={2.25} class="btn-arrow" />
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import "@/scripts/navbar";
+</script>
+
+<style>
+  /* ---------------------------------------------------------------- bar */
+  .site-header {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .site-header[data-hidden="true"] {
+    transform: translate3d(0, -100%, 0);
+  }
+
+  /* glass layer fades in once the page has scrolled */
+  .nav-glass {
+    opacity: 0;
+    background: rgb(6 10 19 / 0.7);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.025) inset,
+      0 12px 32px -14px rgb(0 0 0 / 0.75);
+    transition:
+      opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+      background-color 0.3s;
+  }
+  .site-header[data-scrolled="true"] .nav-glass,
+  .site-header[data-menu-open="true"] .nav-glass {
+    opacity: 1;
+  }
+  .site-header[data-menu-open="true"] .nav-glass {
+    background: rgb(6 10 19 / 0.97);
+  }
+
+  /* hairline over the hero — fades out towards the edges, like the mockup */
+  .nav-line {
+    background: linear-gradient(
+      90deg,
+      transparent 6%,
+      rgb(255 255 255 / 0.06) 24%,
+      rgb(255 255 255 / 0.085) 52%,
+      rgb(255 255 255 / 0.075) 80%,
+      transparent 95%
+    );
+    transition: opacity 0.4s;
+  }
+  .site-header[data-scrolled="true"] .nav-line,
+  .site-header[data-menu-open="true"] .nav-line {
+    opacity: 0;
+  }
+
+  /* --------------------------------------------------------- nav items */
+  /* display comes from utilities (inline-flex / hidden lg:inline-flex): unlayered
+     scoped rules would otherwise beat Tailwind's layered `hidden` */
+  .nav-item {
+    align-items: center;
+    gap: 5px;
+    height: 2rem;
+    padding-inline: 0.625rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 550;
+    letter-spacing: -0.003em;
+    color: var(--color-fg, #f3f4f6); /* same white as the wordmark (mockup) */
+    white-space: nowrap;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  .nav-item:hover,
+  .nav-item[aria-expanded="true"] {
+    color: var(--color-fg);
+    background-color: rgb(255 255 255 / 0.055);
+  }
+  .nav-item:focus-visible,
+  .nav-logo:focus-visible {
+    outline-offset: 2px;
+  }
+  @media (min-width: 80rem) {
+    .nav-item {
+      height: 2.25rem;
+      padding-inline: 0.75rem;
+      font-size: 0.8125rem;
+    }
+  }
+
+  /* ----------------------------------------------------------- dropdowns */
+  .dd-panel[data-state="closed"] {
+    display: none;
+  }
+  .dd-card {
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.06) inset,
+      0 0 0 1px rgb(0 0 0 / 0.35),
+      0 24px 56px -16px rgb(0 0 0 / 0.85),
+      0 8px 20px -10px rgb(0 0 0 / 0.6);
+  }
+  /* soft top sheen */
+  .dd-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.045), transparent 60%);
+  }
+  /* without JS the panels still work on hover / keyboard focus */
+  @media (scripting: none) {
+    .dd:hover .dd-panel,
+    .dd:focus-within .dd-panel {
+      display: block;
+    }
+    .nav-burger {
+      display: none;
+    }
+  }
+
+  /* the sheet carries its own full-width CTA — avoid two on screen */
+  .nav-cta {
+    transition:
+      transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+      box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+      opacity 0.25s,
+      visibility 0s linear 0s;
+  }
+  .site-header[data-menu-open="true"] .nav-cta {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s,
+      visibility 0s linear 0.2s;
+  }
+
+  /* --------------------------------------------------------- hamburger */
+  .burger-line {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 16px;
+    height: 1.5px;
+    margin: -0.75px 0 0 -8px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .burger-line:first-child {
+    transform: translateY(-3.5px);
+  }
+  .burger-line:last-child {
+    transform: translateY(3.5px);
+  }
+  .nav-burger[aria-expanded="true"] .burger-line:first-child {
+    transform: rotate(45deg);
+  }
+  .nav-burger[aria-expanded="true"] .burger-line:last-child {
+    transform: rotate(-45deg);
+  }
+
+  /* -------------------------------------------------------- mobile sheet */
+  .m-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.5rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-fg);
+    text-align: left;
+  }
+  .m-row:focus-visible {
+    outline-offset: 0;
+  }
+  .m-acc {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0s linear 0.4s;
+  }
+  [aria-expanded="true"] + .m-acc {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .nav-glass,
+    .nav-line,
+    .burger-line,
+    .m-acc,
+    .nav-cta {
+      transition: none;
+    }
+  }
+</style>

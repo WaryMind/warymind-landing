@@ -1,0 +1,83 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Navbar from "@/components/Navbar.astro";
+import Footer from "@/components/Footer.astro";
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import { site } from "@/config/site";
+
+const title = "Privacy Policy";
+---
+
+<BaseLayout
+  title={`${title} — ${site.name}`}
+  description={`${site.name} privacy policy. This page is being prepared.`}
+  noindex
+>
+  <Navbar />
+  <main id="main" class="notice-main relative isolate overflow-hidden">
+    <div class="notice-glow" aria-hidden="true"></div>
+    <section class="container-site notice-section" aria-labelledby="notice-title">
+      <div class="notice-card card-surface" data-reveal>
+        <p class="eyebrow">Legal</p>
+        <h1 id="notice-title" class="h-section mt-5 text-fg">
+          {title}
+        </h1>
+        <p class="mt-4 text-base text-fg-soft">This page is being prepared.</p>
+        <p class="mt-2 text-sm text-fg-muted">
+          Questions in the meantime? Contact us at{" "}
+          <a href={`mailto:${site.email}`} class="notice-link">
+            {site.email}
+          </a>
+          .
+        </p>
+        <a href="/" class="btn btn-ghost btn-sm mt-8">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to home
+        </a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .notice-main {
+    min-height: 70vh;
+  }
+  .notice-glow {
+    position: absolute;
+    inset: -10% 0 auto;
+    z-index: -1;
+    height: 34rem;
+    background:
+      radial-gradient(40% 55% at 50% 30%, rgb(255 122 0 / 0.14), transparent 70%),
+      radial-gradient(70% 60% at 50% 0%, rgb(255 138 0 / 0.06), transparent 75%);
+    pointer-events: none;
+  }
+  .notice-section {
+    display: grid;
+    place-items: center;
+    padding-top: calc(var(--header-h) + clamp(3rem, 8vw, 6rem));
+    padding-bottom: clamp(4rem, 10vw, 7rem);
+  }
+  .notice-card {
+    width: 100%;
+    max-width: 36rem;
+    padding: clamp(2rem, 5vw, 3rem);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .notice-link {
+    color: var(--color-brand-400);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 166 31 / 0.35);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s;
+  }
+  .notice-link:hover {
+    text-decoration-color: currentColor;
+  }
+</style>

@@ -1,0 +1,620 @@
+---
+/**
+ * One product card (WaryMind IR / SupremeHost / LeakWatch).
+ *
+ * The card itself is not a link; the arrow tile is the single interactive
+ * element (mailto inquiry). Accent colours come from `data-accent`
+ * (brand | host | leak) → scoped CSS custom properties built from the
+ * global tokens, so Tailwind never has to see dynamic class names.
+ *
+ * Hover / keyboard focus share one state variable (`--h`, 0 → 1) that every
+ * layer reads, so lift, glow, float and arrow nudge stay in sync and reduced
+ * motion only has to zero the distances.
+ */
+import Activity from "@lucide/astro/icons/activity";
+import Shield from "@lucide/astro/icons/shield";
+import Eye from "@lucide/astro/icons/eye";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import { site, type Product } from "@/config/site";
+
+interface Props {
+  product: Product;
+  class?: string;
+}
+
+const { product, class: className } = Astro.props;
+
+const icons = { activity: Activity, shield: Shield, eye: Eye } as const;
+const Icon = icons[product.icon];
+
+const titleId = `${product.id}-title`;
+const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${product.name} — product inquiry`)}`;
+---
+
+<article
+  id={product.id}
+  class:list={["pc", className]}
+  data-accent={product.accent}
+  data-product={product.id}
+  data-product-card
+  aria-labelledby={titleId}
+>
+  <span class="pc-spot" aria-hidden="true"></span>
+
+  <div class="pc-visual" aria-hidden="true">
+    <span class="pc-visual-glow"></span>
+    <img src={product.visual} alt="" width="480" height="320" loading="lazy" decoding="async" />
+  </div>
+
+  <div class="pc-body">
+    <span class="pc-icon" aria-hidden="true">
+      <Icon size={26} stroke-width={2} />
+    </span>
+    <h3 id={titleId} class="pc-name">
+      {product.name}
+    </h3>
+    <p class="pc-tagline">{product.tagline}</p>
+    <ul class="pc-tags" role="list" aria-label={`${product.name} focus areas`}>
+      {product.tags.map((tag) => (
+        <li class="tag">{tag}</li>
+      ))}
+    </ul>
+  </div>
+
+  <span class="pc-ring pc-ring-static" aria-hidden="true"></span>
+  <span class="pc-ring pc-ring-hover" aria-hidden="true"></span>
+  <span class="pc-ring pc-ring-pointer" aria-hidden="true"></span>
+
+  <a class="pc-arrow" href={inquiryHref} aria-label={`Talk to us about ${product.name}`}>
+    <ArrowRight size={18} stroke-width={2} aria-hidden="true" />
+  </a>
+</article>
+
+<script>
+  // Pointer spotlight: writes the pointer position into --mx / --my.
+  // Fine pointers only, rAF-throttled, no idle work (listeners only fire on movement).
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  document.querySelectorAll<HTMLElement>("[data-product-card]").forEach((card) => {
+    let frame = 0;
+    let px = 0;
+    let py = 0;
+
+    const paint = () => {
+      frame = 0;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${(px - r.left).toFixed(1)}px`);
+      card.style.setProperty("--my", `${(py - r.top).toFixed(1)}px`);
+    };
+
+    const track = (e: PointerEvent) => {
+      if (!fine.matches || e.pointerType === "touch") return;
+      px = e.clientX;
+      py = e.clientY;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+
+    card.addEventListener("pointerenter", track, { passive: true });
+    card.addEventListener("pointermove", track, { passive: true });
+    card.addEventListener("pointerleave", () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    });
+  });
+</script>
+
+<style>
+  /* ---------------------------------------------------------------------
+     Accent themes (tokens only; alpha via color-mix)
+     --------------------------------------------------------------------- */
+  .pc {
+    --accent: var(--color-brand-500);
+    --accent-hi: var(--color-brand-400);
+    --accent-icon: var(--color-brand-500);
+    --accent-deep: var(--color-brand-950);
+  }
+  .pc[data-accent="host"] {
+    --accent: var(--color-host-500);
+    --accent-hi: var(--color-host-300);
+    --accent-icon: var(--color-host-400);
+    --accent-deep: var(--color-host-900);
+  }
+  .pc[data-accent="leak"] {
+    --accent: var(--color-leak-500);
+    --accent-hi: var(--color-leak-300);
+    --accent-icon: var(--color-leak-400);
+    --accent-deep: var(--color-leak-900);
+  }
+
+  /* ---------------------------------------------------------------------
+     Card shell
+     --------------------------------------------------------------------- */
+  .pc {
+    /* interaction state: 0 = rest, 1 = hover / keyboard focus */
+    --h: 0;
+    --lift: -4px;
+    --float: -4px;
+    --nudge: 3px;
+    --mx: 82%;
+    --my: 82%;
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 12.6875rem; /* ≈203px — mockup card height at 1024 */
+    border-radius: var(--radius-card);
+    background: var(--pc-bg);
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.04) inset,
+      0 30px 60px -30px rgb(0 0 0 / 0.85),
+      0 22px 48px -24px color-mix(in oklab, var(--accent) calc(var(--h) * 40%), transparent);
+    transform: translate3d(0, calc(var(--h) * var(--lift)), 0);
+    transition:
+      transform 0.6s var(--ease-out-expo),
+      box-shadow 0.5s var(--ease-out-quart);
+  }
+
+  @media (hover: hover) {
+    .pc:hover {
+      --h: 1;
+    }
+  }
+  .pc:has(:focus-visible) {
+    --h: 1;
+  }
+
+  /* WaryMind IR — warm: brown-black body, orange glow rising from bottom-left */
+  .pc[data-accent="brand"] {
+    --pc-bg:
+      radial-gradient(
+        90% 55% at 0% 100%,
+        color-mix(in oklab, var(--color-brand-600) 11%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        48% 45% at 100% 100%,
+        color-mix(in oklab, var(--color-brand-600) 15%, transparent),
+        transparent 72%
+      ),
+      linear-gradient(
+        172deg,
+        color-mix(in oklab, var(--color-brand-950) 14%, var(--color-ink-900)) 0%,
+        color-mix(in oklab, var(--color-brand-950) 10%, var(--color-ink-950)) 50%,
+        color-mix(in oklab, var(--color-brand-950) 42%, var(--color-ink-950)) 100%
+      );
+    /* hairline: accent softened toward grey, brightest bottom-left (~brand-500/45 on average) */
+    --pc-line: color-mix(in oklab, var(--color-brand-500) 80%, var(--color-fg-muted));
+    --pc-border: linear-gradient(
+      28deg,
+      color-mix(in oklab, var(--pc-line) 60%, transparent) 0%,
+      color-mix(in oklab, var(--pc-line) 36%, transparent) 40%,
+      color-mix(in oklab, var(--pc-line) 22%, transparent) 72%,
+      color-mix(in oklab, var(--pc-line) 34%, transparent) 100%
+    );
+    --pc-glow: color-mix(in oklab, var(--color-brand-500) 30%, transparent);
+  }
+
+  /* SupremeHost — deep navy, blue glow behind the servers */
+  .pc[data-accent="host"] {
+    --pc-bg:
+      radial-gradient(
+        100% 50% at 0% 100%,
+        color-mix(in oklab, var(--color-host-600) 8%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--color-host-900) 20%, var(--color-ink-950)) 0%,
+        color-mix(in oklab, var(--color-host-900) 16%, var(--color-ink-950)) 50%,
+        color-mix(in oklab, var(--color-host-900) 56%, var(--color-ink-950)) 100%
+      );
+    --pc-line: color-mix(in oklab, var(--color-host-400) 62%, var(--color-fg-muted));
+    --pc-border: linear-gradient(
+      20deg,
+      color-mix(in oklab, var(--pc-line) 46%, transparent) 0%,
+      color-mix(in oklab, var(--pc-line) 24%, transparent) 50%,
+      color-mix(in oklab, var(--pc-line) 34%, transparent) 100%
+    );
+    --pc-glow: color-mix(in oklab, var(--color-host-500) 34%, transparent);
+  }
+
+  /* LeakWatch — deep indigo/violet, violet glow on the right */
+  .pc[data-accent="leak"] {
+    --pc-bg:
+      radial-gradient(
+        55% 75% at 100% 42%,
+        color-mix(in oklab, var(--color-leak-600) 30%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        55% 45% at 100% 100%,
+        color-mix(in oklab, var(--color-leak-500) 16%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--color-leak-900) 16%, var(--color-ink-950)) 0%,
+        color-mix(in oklab, var(--color-leak-900) 18%, var(--color-ink-950)) 55%,
+        color-mix(in oklab, var(--color-leak-900) 45%, var(--color-ink-950)) 100%
+      );
+    --pc-line: color-mix(in oklab, var(--color-leak-400) 62%, var(--color-fg-muted));
+    --pc-border: linear-gradient(
+      200deg,
+      color-mix(in oklab, var(--pc-line) 48%, transparent) 0%,
+      color-mix(in oklab, var(--pc-line) 24%, transparent) 45%,
+      color-mix(in oklab, var(--pc-line) 36%, transparent) 100%
+    );
+    --pc-glow: color-mix(in oklab, var(--color-leak-500) 42%, transparent);
+  }
+
+  /* ---------------------------------------------------------------------
+     Borders: three 1px rings painted with the mask-composite trick so
+     they can sit above the visual (overflow:hidden clips real borders'
+     overlays). static → hover brighten → pointer-follow highlight.
+     --------------------------------------------------------------------- */
+  .pc-ring {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  .pc-ring-static {
+    background: var(--pc-border);
+  }
+  .pc-ring-hover {
+    background: linear-gradient(
+      28deg,
+      color-mix(in oklab, var(--accent) 55%, transparent),
+      color-mix(in oklab, var(--accent) 30%, transparent)
+    );
+    opacity: var(--h);
+    transition: opacity 0.45s var(--ease-out-quart);
+  }
+  .pc-ring-pointer {
+    background: radial-gradient(
+      11rem circle at var(--mx) var(--my),
+      color-mix(in oklab, var(--accent-hi) 95%, transparent),
+      transparent 70%
+    );
+    opacity: var(--h);
+    transition: opacity 0.45s var(--ease-out-quart);
+  }
+
+  /* pointer spotlight wash */
+  .pc-spot {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      17rem circle at var(--mx) var(--my),
+      color-mix(in oklab, var(--accent) 13%, transparent),
+      transparent 68%
+    );
+    opacity: var(--h);
+    transition: opacity 0.5s var(--ease-out-quart);
+  }
+
+  /* ---------------------------------------------------------------------
+     Product visual (top-right, bleeds to the top edge, under the text)
+     --------------------------------------------------------------------- */
+  .pc-visual {
+    /* Shared contract with public/images/products/*.svg (viewBox 480×320,
+       object right-aligned): a 3:2 box in the top-right corner, sized and
+       nudged per artwork by --vw / --vr / --vt (% of the card width; see the
+       per-product rules below). --cw caps the scale so a wide single-column
+       card doesn't get a giant visual. */
+    --vw: 55.5; /* box width */
+    --vr: 0; /* gap to the right edge */
+    --vt: -0.6; /* offset from the top edge (negative bleeds past it) */
+    /* The text column doesn't scale with the card, so in a regular card the
+       art stops growing at ~1024 size (else it runs into the tagline);
+       a wide card (span-2 / single column ≥ 30rem) has room for more. */
+    --cw: min(100cqw, 19.5rem);
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--cw) * var(--vt) / 100);
+    right: calc(var(--cw) * var(--vr) / 100);
+    width: calc(var(--cw) * var(--vw) / 100);
+    aspect-ratio: 3 / 2;
+    pointer-events: none;
+  }
+  /* Each SVG pads its object differently, so the fit is tuned per artwork
+     against the mockup at 1024px (design/reference/crop-card-*.png).
+     Unknown products keep the plain top-right placement above. */
+  .pc[data-product="warymind-ir"] .pc-visual {
+    --vw: 60;
+    --vr: 3.6;
+    --vt: 4.8;
+  }
+  .pc[data-product="supremehost"] .pc-visual {
+    --vw: 57.3;
+    --vr: 5.4;
+    --vt: 1.6;
+  }
+  /* Narrow cards (~288–320px: 320–345px viewports, the 3-col grid at ~1024–1056,
+     a classic scrollbar at 1024): the fixed-width title would otherwise reach the
+     small rack's lower-left corner. Lower --vr moves the art right. Must follow
+     the rule above (same specificity). */
+  @container (max-width: 20rem) {
+    .pc[data-product="supremehost"] .pc-visual {
+      --vr: 3;
+    }
+  }
+  @container (max-width: 19rem) {
+    .pc[data-product="supremehost"] .pc-visual {
+      --vw: 52;
+    }
+  }
+  .pc[data-product="leakwatch"] .pc-visual {
+    --vw: 73;
+    --vr: 0;
+    --vt: -2.4;
+  }
+  @media (min-width: 80rem) {
+    /* larger type + padding at xl push the text down a little → a bit more room */
+    .pc-visual {
+      --cw: min(100cqw, 20.5rem);
+    }
+  }
+  @container (min-width: 30rem) {
+    .pc-visual {
+      --cw: min(100cqw, 26rem);
+    }
+  }
+  .pc-visual img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: translate3d(0, calc(var(--h) * var(--float)), 0) scale(calc(1 + var(--h) * 0.025));
+    transform-origin: 70% 60%;
+    transition: transform 0.8s var(--ease-out-expo);
+  }
+  .pc-visual-glow {
+    position: absolute;
+    inset: 8% 2% 0 22%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--pc-glow), transparent);
+    opacity: calc(0.55 + var(--h) * 0.45);
+    transform: scale(calc(1 + var(--h) * 0.1));
+    transition:
+      opacity 0.6s var(--ease-out-quart),
+      transform 0.8s var(--ease-out-expo);
+  }
+
+  /* ---------------------------------------------------------------------
+     Content
+     --------------------------------------------------------------------- */
+  .pc-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.1875rem 1rem 1.5rem 1.5rem; /* 19 / 16 / 24 / 24 */
+  }
+
+  .pc-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.875rem; /* 46px */
+    height: 2.875rem;
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    color: var(--accent-icon);
+    /* dark accent-tinted fill (padding-box) + gradient ring (border-box),
+       faint at the top and lit from the lower right like the mockup */
+    background:
+      radial-gradient(
+          120% 80% at 50% 118%,
+          color-mix(in oklab, var(--accent) 24%, transparent),
+          transparent 62%
+        )
+        padding-box,
+      linear-gradient(
+          180deg,
+          color-mix(in oklab, var(--accent-deep) 22%, var(--color-ink-900)),
+          var(--color-ink-950)
+        )
+        padding-box,
+      linear-gradient(
+          155deg,
+          color-mix(in oklab, var(--accent-hi) 12%, transparent) 0%,
+          color-mix(in oklab, var(--accent) 30%, transparent) 50%,
+          color-mix(in oklab, var(--accent-hi) 64%, transparent) 100%
+        )
+        border-box;
+    box-shadow:
+      inset 0 0 12px color-mix(in oklab, var(--accent) 14%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 0 22px -6px color-mix(in oklab, var(--accent) calc(30% + var(--h) * 30%), transparent);
+    transition: box-shadow 0.5s var(--ease-out-quart);
+  }
+  .pc-icon :global(svg) {
+    filter: drop-shadow(0 0 6px color-mix(in oklab, var(--accent) 55%, transparent));
+  }
+  .pc[data-accent="host"] .pc-icon :global(path) {
+    fill: color-mix(in oklab, var(--accent-icon) 16%, transparent);
+  }
+  /* LeakWatch: solid violet eye with a dark iris ring, as in the mockup */
+  .pc[data-accent="leak"] .pc-icon :global(path) {
+    fill: var(--accent-icon);
+  }
+  .pc[data-accent="leak"] .pc-icon :global(circle) {
+    fill: var(--accent-icon);
+    stroke: var(--color-ink-900);
+    stroke-width: 2.2;
+  }
+
+  .pc-name {
+    margin-top: 0.6875rem;
+    font-size: 1.375rem; /* 22px */
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    color: var(--color-fg);
+    text-wrap: nowrap;
+  }
+
+  .pc-tagline {
+    margin-top: 0.5rem;
+    max-width: 13.25rem;
+    font-size: 0.8125rem; /* 13px */
+    line-height: 1.36;
+    color: var(--color-fg-soft);
+  }
+
+  .pc-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem; /* LeakWatch's three tags must fit one row down to a ~298px card */
+    margin-top: auto;
+    padding-top: 0.875rem;
+    padding-right: 2.75rem; /* keep clear of the arrow tile */
+  }
+  .pc-tags .tag {
+    height: 1.25rem; /* 20px, mockup */
+    padding-inline: 0.375rem;
+    border: 0;
+    border-radius: 0.4375rem;
+    font-size: 0.625rem; /* 10px */
+    font-weight: 550;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    color: var(--color-fg-soft);
+    background: rgb(255 255 255 / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.045);
+  }
+
+  /* ---------------------------------------------------------------------
+     Arrow tile (the only link)
+     --------------------------------------------------------------------- */
+  .pc-arrow {
+    position: absolute;
+    z-index: 4;
+    right: 1rem;
+    bottom: 0.9375rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem; /* 40px touch target */
+    height: 2.5rem;
+    border-radius: 0.625rem;
+    color: var(--color-fg);
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--accent-deep) 62%, var(--color-ink-600)),
+      color-mix(in oklab, var(--accent-deep) 72%, var(--color-ink-800))
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      inset 0 0 0 1px rgb(255 255 255 / 0.05),
+      0 0 0 1px color-mix(in oklab, var(--accent) calc(10% + var(--h) * 30%), transparent),
+      0 8px 20px -10px color-mix(in oklab, var(--accent) calc(var(--h) * 70%), transparent);
+    transition:
+      box-shadow 0.4s var(--ease-out-quart),
+      filter 0.3s,
+      transform 0.2s var(--ease-out-quart);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pc[data-accent="brand"] .pc-arrow {
+    color: var(--color-brand-50);
+    /* lit from the top-right, deepening to the bottom-left (sampled from the mockup) */
+    background: linear-gradient(
+      215deg,
+      color-mix(in oklab, var(--color-brand-600) 28%, var(--color-brand-700)) 0%,
+      color-mix(in oklab, var(--color-brand-700) 96%, var(--color-fg-muted)) 45%,
+      color-mix(in oklab, var(--color-brand-800) 82%, var(--color-brand-700)) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 0 0 1px color-mix(in oklab, var(--color-brand-500) 45%, transparent),
+      0 8px 22px -8px
+        color-mix(in oklab, var(--color-brand-500) calc(35% + var(--h) * 40%), transparent);
+  }
+  .pc[data-accent="leak"] .pc-arrow {
+    background: linear-gradient(
+      205deg,
+      color-mix(in oklab, var(--color-leak-900) 78%, var(--color-leak-400)),
+      color-mix(in oklab, var(--color-leak-900) 90%, var(--color-leak-400))
+    );
+  }
+  .pc-arrow :global(svg) {
+    transform: translate3d(calc(var(--h) * var(--nudge)), 0, 0);
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+  @media (hover: hover) {
+    .pc-arrow:hover {
+      filter: brightness(1.15);
+    }
+  }
+  .pc-arrow:active {
+    transform: scale(0.94);
+  }
+  .pc-arrow:focus-visible {
+    outline-offset: 2px;
+    border-radius: 0.625rem;
+  }
+
+  /* ---------------------------------------------------------------------
+     Wider screens: a touch more room for type
+     --------------------------------------------------------------------- */
+  @media (min-width: 80rem) {
+    .pc {
+      min-height: 13.75rem;
+    }
+    .pc-body {
+      padding: 1.375rem 1.125rem 1.625rem 1.625rem;
+    }
+    .pc-name {
+      font-size: 1.5rem;
+    }
+    .pc-tagline {
+      max-width: 15rem;
+      font-size: 0.875rem;
+    }
+    .pc-tags .tag {
+      height: 1.4375rem;
+      font-size: 0.6875rem;
+      padding-inline: 0.625rem;
+    }
+    .pc-arrow {
+      right: 1.125rem;
+      bottom: 1.125rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+     Reduced motion: keep colour/glow changes, drop movement
+     --------------------------------------------------------------------- */
+  @media (prefers-reduced-motion: reduce) {
+    .pc {
+      --lift: 0px;
+      --float: 0px;
+      --nudge: 0px;
+    }
+    .pc-visual img,
+    .pc-visual-glow {
+      transform: none;
+    }
+    .pc-arrow:active {
+      transform: none;
+    }
+  }
+</style>

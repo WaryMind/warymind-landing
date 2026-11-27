@@ -1,0 +1,358 @@
+---
+/**
+ * Contact CTA band ("Let’s build a more secure future together.").
+ * Warm ember card with a slow ambient sheen + pointer spotlight.
+ * Layout at ≥1024: heading | hairline | copy | button. Stacks below that.
+ */
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import { contactHref } from "@/config/site";
+---
+
+<section
+  id="contact"
+  aria-labelledby="contact-title"
+  class="cta-section relative pt-10 sm:pt-12 lg:pt-6"
+>
+  <div class="container-wide">
+    <div class="cta-card relative isolate overflow-hidden" data-reveal data-cta-card>
+      <div class="cta-bg" aria-hidden="true"></div>
+      <div class="cta-sheen" aria-hidden="true"></div>
+      <div class="cta-spot" aria-hidden="true"></div>
+
+      <div class="cta-grid relative z-10">
+        <h2 id="contact-title" class="cta-title font-bold text-fg">
+          <span class="sm:block">
+            Let<span class="cta-apos">’</span>s build a more
+          </span>{" "}
+          <span class="sm:block">
+            <span class="text-gradient-brand">secure future</span> together.
+          </span>
+        </h2>
+
+        <span class="cta-divider" aria-hidden="true"></span>
+
+        <p class="cta-copy text-fg">
+          <span class="sm:block">Have a project, partnership or product inquiry?</span>{" "}
+          <span class="sm:block">We’d love to hear from you.</span>
+        </p>
+
+        <a href={contactHref} class="cta-btn btn btn-primary">
+          Contact WaryMind
+          <ArrowRight class="btn-arrow" size={16} stroke-width={2.25} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Pointer spotlight (fine pointers only). CSSOM custom properties are CSP-safe.
+  const card = document.querySelector<HTMLElement>("[data-cta-card]");
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Pause the ambient loops (breathe + sheen) while the card is offscreen,
+  // like LiquidW does — they are the only per-frame style work in that range.
+  if (card && !reduce.matches && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      ([entry]) => card.toggleAttribute("data-paused", !entry?.isIntersecting),
+      { rootMargin: "64px" },
+    );
+    io.observe(card);
+  }
+
+  if (card && fine.matches && !reduce.matches) {
+    let raf = 0;
+    let x = 0;
+    let y = 0;
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      x = e.clientX - r.left;
+      y = e.clientY - r.top;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        card.style.setProperty("--mx", `${x.toFixed(1)}px`);
+        card.style.setProperty("--my", `${y.toFixed(1)}px`);
+      });
+    });
+  }
+</script>
+
+<style>
+  .cta-card {
+    --mx: 30%;
+    --my: 20%;
+    border-radius: var(--radius-card);
+    background: #21120b;
+    box-shadow:
+      0 1px 0 0 rgb(255 190 120 / 0.06) inset,
+      0 22px 50px -32px rgb(255 98 0 / 0.3),
+      0 0 0 1px rgb(0 0 0 / 0.25);
+  }
+
+  /* gradient hairline border: brighter top edge, dim sides */
+  .cta-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    padding: 1px;
+    border-radius: inherit;
+    background:
+      linear-gradient(
+          90deg,
+          rgb(255 138 0 / 0.1) 0%,
+          rgb(255 170 70 / 0.75) 22%,
+          rgb(255 150 50 / 0.45) 55%,
+          rgb(255 150 60 / 0.55) 85%,
+          rgb(255 138 0 / 0.1) 100%
+        )
+        top / 100% 1px no-repeat,
+      linear-gradient(
+        180deg,
+        rgb(255 138 0 / 0.26),
+        rgb(255 138 0 / 0.08) 45%,
+        rgb(255 150 60 / 0.26)
+      );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  /* warm ember gradient (sampled from the mockup) */
+  .cta-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(
+        21% 210% at 23% 0%,
+        rgb(255 92 0 / 0.25),
+        rgb(255 84 0 / 0.1) 50%,
+        transparent 80%
+      ),
+      radial-gradient(30% 100% at 95% 0%, rgb(255 150 70 / 0.18), transparent 78%),
+      linear-gradient(180deg, transparent 15%, rgb(255 140 70 / 0.1) 100%),
+      linear-gradient(90deg, #1f0f08 0%, #22140e 40%, #241610 62%, #2e1910 100%);
+    animation: cta-breathe 12s ease-in-out infinite alternate;
+  }
+
+  /* slow diagonal glow sheen sweeping across the card */
+  .cta-sheen {
+    position: absolute;
+    inset: -20% auto -20% 0;
+    z-index: 1;
+    width: 38%;
+    background: linear-gradient(
+      100deg,
+      transparent 0%,
+      rgb(255 140 50 / 0.06) 35%,
+      rgb(255 160 70 / 0.12) 50%,
+      rgb(255 140 50 / 0.06) 65%,
+      transparent 100%
+    );
+    filter: blur(6px);
+    transform: translate3d(-110%, 0, 0) skewX(-12deg);
+    mix-blend-mode: screen;
+    animation: cta-sheen 11s cubic-bezier(0.45, 0, 0.25, 1) 1.6s infinite;
+    pointer-events: none;
+  }
+
+  /* pointer spotlight */
+  .cta-spot {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: radial-gradient(
+      320px circle at var(--mx) var(--my),
+      rgb(255 150 60 / 0.13),
+      rgb(255 120 30 / 0.04) 45%,
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out-quart);
+    pointer-events: none;
+  }
+  /* same gate as the script: on touch a tap would leave :hover (and the glow) stuck on */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .cta-card:hover .cta-spot {
+      opacity: 1;
+    }
+  }
+  .cta-card[data-paused] :is(.cta-bg, .cta-sheen) {
+    animation-play-state: paused;
+  }
+
+  @keyframes cta-sheen {
+    0% {
+      transform: translate3d(-110%, 0, 0) skewX(-12deg);
+    }
+    55%,
+    100% {
+      transform: translate3d(300%, 0, 0) skewX(-12deg);
+    }
+  }
+  @keyframes cta-breathe {
+    from {
+      opacity: 0.92;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- layout ---------- */
+  .cta-grid {
+    display: grid;
+    gap: 1.25rem;
+    padding: 2rem 1.5rem;
+  }
+  .cta-title {
+    font-size: clamp(1.5rem, 1rem + 1.17vw, 1.875rem);
+    line-height: 1.08;
+    letter-spacing: -0.026em;
+    /* Plus Jakarta's spaces read tight at this tracking (cf. .why-title) */
+    word-spacing: 0.1em;
+  }
+  /* Plus Jakarta has no ’s kern pair → close the gap by hand */
+  .cta-apos {
+    margin-right: -0.06em;
+  }
+  .cta-copy {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .cta-divider {
+    display: none;
+  }
+  .cta-btn {
+    height: 2.75rem;
+    width: 100%;
+    font-size: 0.875rem;
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.35) inset,
+      0 6px 20px -8px rgb(255 110 0 / 0.65);
+  }
+  .cta-btn:hover {
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.4) inset,
+      0 10px 28px -8px rgb(255 120 0 / 0.85);
+  }
+
+  @media (min-width: 640px) {
+    .cta-grid {
+      padding: 2.25rem 2.25rem;
+    }
+    .cta-btn {
+      width: auto;
+      justify-self: start;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .cta-grid {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "title title"
+        "copy btn";
+      align-items: center;
+      column-gap: 2rem;
+      row-gap: 1rem;
+      padding: 2.25rem 2.5rem;
+    }
+    .cta-title {
+      grid-area: title;
+    }
+    .cta-copy {
+      grid-area: copy;
+    }
+    .cta-btn {
+      grid-area: btn;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cta-grid {
+      grid-template-columns: minmax(0, 19.25rem) 1px minmax(0, 1fr) auto;
+      grid-template-areas: "title divider copy btn";
+      column-gap: 2.5rem;
+      min-height: 6.5rem;
+      padding: 0.6875rem 2.3125rem 1.0625rem 2.5625rem;
+    }
+    .cta-divider {
+      display: block;
+      grid-area: divider;
+      width: 1px;
+      height: 3.5rem;
+      background: linear-gradient(
+        180deg,
+        rgb(255 210 170 / 0) 0%,
+        rgb(255 210 170 / 0.22) 18%,
+        rgb(255 210 170 / 0.22) 82%,
+        rgb(255 210 170 / 0) 100%
+      );
+    }
+    .cta-copy {
+      font-size: 0.8125rem;
+      line-height: 1.54;
+      letter-spacing: -0.003em;
+    }
+    .cta-btn {
+      height: 2.4375rem;
+      padding-inline: 1.125rem 1.0625rem;
+      gap: 0.45rem;
+      font-size: 0.8125rem;
+      border-radius: 0.75rem;
+    }
+    .cta-btn :global(svg) {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  /* 1024–1279: the title column is fixed at 19.25rem, so the size must not keep
+     growing with the viewport or "together." drops onto a third line */
+  @media (min-width: 1024px) and (max-width: 1279.98px) {
+    .cta-title {
+      font-size: 1.75rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .cta-grid {
+      grid-template-columns: minmax(0, 22rem) 1px minmax(0, 1fr) auto;
+      min-height: 7.5rem;
+      padding-inline: 3.25rem 3rem;
+    }
+    .cta-divider {
+      height: 4rem;
+    }
+    .cta-copy {
+      font-size: 0.9375rem;
+    }
+    .cta-btn {
+      height: 2.75rem;
+      padding-inline: 1.5rem 1.4rem;
+      font-size: 0.9375rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cta-bg,
+    .cta-sheen {
+      animation: none;
+    }
+    .cta-sheen {
+      display: none;
+    }
+    .cta-spot {
+      transition: none;
+    }
+  }
+</style>

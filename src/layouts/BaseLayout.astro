@@ -1,0 +1,128 @@
+---
+/**
+ * Base document: <head> (SEO, social, icons, JSON-LD), font, global CSS,
+ * skip link, and the Motion scroll-reveal script.
+ */
+import "@fontsource-variable/plus-jakarta-sans/wght.css";
+import "@/styles/global.css";
+import fontLatin from "@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url";
+import { site } from "@/config/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path of the OG image relative to site root. */
+  image?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = site.title,
+  description = site.description,
+  image = site.ogImage,
+  noindex = false,
+} = Astro.props;
+
+// build.format "file" gives "/index.html", "/privacy.html" at build time → canonical clean URLs
+const cleanPath = Astro.url.pathname.replace(/(?:\/index)?\.html$/, "") || "/";
+const canonical = new URL(cleanPath, Astro.site ?? site.url).href;
+const ogImage = new URL(image, Astro.site ?? site.url).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: site.name,
+  legalName: site.legalName,
+  url: site.url,
+  logo: new URL("/logo.svg", site.url).href,
+  description: site.positioning,
+  slogan: site.tagline,
+  knowsAbout: [
+    "Cybersecurity",
+    "Artificial intelligence",
+    "Incident response",
+    "Endpoint security",
+    "Firmware security",
+  ],
+  email: site.email,
+  sameAs: Object.values(site.social),
+  makesOffer: [
+    {
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "SoftwareApplication",
+        name: "WaryMind IR",
+        applicationCategory: "SecurityApplication",
+      },
+    },
+    {
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "SoftwareApplication",
+        name: "SupremeHost",
+        applicationCategory: "SecurityApplication",
+      },
+    },
+    {
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "SoftwareApplication",
+        name: "LeakWatch",
+        applicationCategory: "SecurityApplication",
+      },
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content={site.themeColor} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name} — ${site.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="bg-ink-950 text-fg antialiased">
+    <a
+      href="#main"
+      class="fixed top-3 left-3 z-[100] -translate-y-20 rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-ink-950 transition-transform focus:translate-y-0"
+    >
+      Skip to content
+    </a>
+    <slot />
+    <script>
+      import "@/scripts/reveal";
+    </script>
+  </body>
+</html>

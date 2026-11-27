@@ -1,0 +1,84 @@
+---
+/**
+ * Social profile links (footer). Glyphs: simple-icons (GitHub, X, YouTube);
+ * LinkedIn is not in simple-icons, so its bare "in" letters are drawn here.
+ * URLs come from `site.social`.
+ */
+import { siGithub, siX, siYoutube } from "simple-icons";
+import { site } from "@/config/site";
+
+interface Props {
+  class?: string;
+  /** Glyph size in px (24×24 viewBox). */
+  size?: number;
+}
+
+const { class: className = "", size = 19 } = Astro.props;
+
+// "in" glyph: i-stem, i-dot, n (stem + shoulder), 24×24
+const LINKEDIN =
+  "M2.6 8.55h4.05V21.2H2.6zM4.62 2.4a2.36 2.36 0 1 1 0 4.72 2.36 2.36 0 0 1 0-4.72zM9.15 8.55h3.88v1.73h.06c.54-1.02 1.86-2.09 3.83-2.09 4.1 0 4.86 2.7 4.86 6.21v6.8h-4.05v-6.03c0-1.44-.03-3.29-2-3.29-2.01 0-2.32 1.57-2.32 3.19v6.13H9.15z";
+
+const items = [
+  { name: "LinkedIn", href: site.social.linkedin, path: LINKEDIN },
+  { name: "GitHub", href: site.social.github, path: siGithub.path },
+  { name: "X", href: site.social.x, path: siX.path },
+  { name: "YouTube", href: site.social.youtube, path: siYoutube.path },
+];
+---
+
+<ul class:list={["social-list flex items-center", className]}>
+  {items.map((item) => (
+    <li>
+      <a
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${site.name} on ${item.name} (opens in a new tab)`}
+        class="social-link"
+      >
+        <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">
+          <path d={item.path} fill="currentColor" />
+        </svg>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .social-list {
+    gap: 1px;
+    /* pull the first glyph flush with the text column above */
+    margin-inline-start: -0.625rem;
+  }
+  .social-link {
+    display: grid;
+    place-items: center;
+    width: 2.5rem; /* 40px touch target */
+    height: 2.5rem;
+    border-radius: 0.625rem;
+    color: var(--color-fg);
+    transition:
+      color 0.25s,
+      background-color 0.25s,
+      transform 0.35s var(--ease-out-quart);
+  }
+  .social-link:hover {
+    color: #fff;
+    background-color: rgb(255 255 255 / 0.08);
+    transform: translateY(-1px);
+  }
+  .social-link:active {
+    transform: translateY(0) scale(0.96);
+  }
+  .social-link:focus-visible {
+    color: #fff;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .social-link,
+    .social-link:hover {
+      transition: color 0.25s;
+      transform: none;
+    }
+  }
+</style>

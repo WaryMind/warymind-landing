@@ -1,0 +1,11 @@
+dist
+.astro
+node_modules
+design/reference
+src/lib/logo-geometry.ts
+public/*.svg
+
+# generated files (regenerate instead of formatting)
+src/components/LiquidW.astro
+design/tools/generators/liquid-w
+design/tools/og.html

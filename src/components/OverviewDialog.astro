@@ -1,0 +1,360 @@
+---
+/**
+ * "Watch Overview" modal (native <dialog>, opened with showModal()).
+ *
+ * Open it from anywhere with a `data-overview-open` element (no inline handlers);
+ * behaviour lives in src/scripts/overview-dialog.ts.
+ *
+ *   site.overviewVideo === null → "coming soon" state with contact CTAs
+ *   site.overviewVideo = URL    → 16:9 player, injected on open / removed on close
+ *                                 (YouTube → youtube-nocookie iframe, else <video controls>)
+ */
+import X from "@lucide/astro/icons/x";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import Logo from "./Logo.astro";
+import { site, contactHref, products } from "@/config/site";
+
+const video = site.overviewVideo;
+const hasVideo = Boolean(video);
+const productNames = products.map((p) => p.name);
+const productList = `${productNames.slice(0, -1).join(", ")} and ${productNames.at(-1)}`;
+---
+
+<dialog
+  id="overview-dialog"
+  class="ov"
+  data-overview-dialog
+  data-video={video ?? undefined}
+  aria-labelledby={hasVideo ? "overview-video-title" : "overview-soon-title"}
+  aria-describedby={hasVideo ? undefined : "overview-soon-desc"}
+>
+  <div class="ov-panel" data-overview-panel data-state={hasVideo ? "video" : "soon"}>
+    <span class="ov-panel-sheen" aria-hidden="true"></span>
+
+    <button
+      type="button"
+      class="ov-close"
+      data-overview-close
+      aria-label="Close overview"
+      autofocus
+    >
+      <X size={18} stroke-width={2} aria-hidden="true" />
+    </button>
+
+    <!-- video state -->
+    <div class="ov-video" data-overview-video hidden={!hasVideo}>
+      <h2 id="overview-video-title" class="ov-video-title">
+        <span class="ov-video-dot" aria-hidden="true"></span>
+        WaryMind overview
+      </h2>
+      <div class="ov-frame" data-overview-frame></div>
+    </div>
+
+    <!-- coming-soon state -->
+    <div class="ov-soon" data-overview-soon hidden={hasVideo}>
+      <div class="ov-emblem" aria-hidden="true">
+        <span class="ov-emblem-glow"></span>
+        <span class="ov-emblem-ring"></span>
+        <Logo wordmark={false} markHeight={22} class="ov-emblem-mark" />
+        <span class="ov-emblem-play">
+          <svg viewBox="0 0 12 14" width="8" height="9">
+            <path
+              d="M1.25 1.9v10.2a1.1 1.1 0 0 0 1.68.93l8.1-5.1a1.1 1.1 0 0 0 0-1.86l-8.1-5.1a1.1 1.1 0 0 0-1.68.93Z"
+              fill="currentColor"
+            ></path>
+          </svg>
+        </span>
+      </div>
+
+      <h2 id="overview-soon-title" class="ov-title">
+        Overview video coming soon
+      </h2>
+      <p id="overview-soon-desc" class="ov-text">
+        The one-minute overview is on its way — until then, we’re happy to walk you through{" "}
+        {productList} directly.
+      </p>
+
+      <div class="ov-actions">
+        <a href={contactHref} class="btn btn-primary ov-btn">
+          Contact WaryMind
+          <ArrowRight class="btn-arrow shrink-0" size={16} stroke-width={2.25} aria-hidden="true" />
+        </a>
+        <a href="#products" class="btn btn-ghost ov-btn" data-overview-nav>
+          Explore products
+        </a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import "@/scripts/overview-dialog";
+</script>
+
+<style>
+  /* the dialog itself is the full-viewport scrim (so Motion can fade it) */
+  .ov {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: clamp(1rem, 4vw, 2.5rem);
+    border: 0;
+    color: var(--color-fg);
+    background:
+      radial-gradient(60% 50% at 50% 45%, rgb(255 110 0 / 0.08), transparent 70%), rgb(2 4 6 / 0.74);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    backdrop-filter: blur(10px) saturate(120%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .ov[open] {
+    display: grid;
+    place-items: center;
+  }
+  .ov::backdrop {
+    background: transparent;
+  }
+
+  /* ------------------------------------------------------------ glass panel */
+  .ov-panel {
+    position: relative;
+    width: min(100%, 30rem);
+    border-radius: var(--radius-card, 1.25rem);
+    padding: 2.75rem clamp(1.25rem, 5vw, 2.25rem) clamp(1.5rem, 5vw, 2.25rem);
+    text-align: center;
+    isolation: isolate;
+    background:
+      radial-gradient(80% 60% at 50% 0%, rgb(255 128 0 / 0.14), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015)),
+      rgb(8 12 17 / 0.82);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.07) inset,
+      0 0 0 1px rgb(0 0 0 / 0.4),
+      0 40px 90px -24px rgb(0 0 0 / 0.85),
+      0 24px 70px -40px rgb(255 110 0 / 0.45);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+  }
+  .ov-panel[data-state="video"] {
+    /* 16:9 frame + title bar must fit short viewports too */
+    width: min(100%, 60rem, calc((100dvh - 8.5rem) * 16 / 9));
+    padding: 0.75rem;
+    text-align: left;
+  }
+  /* thin orange light along the top edge */
+  .ov-panel-sheen {
+    position: absolute;
+    top: -1px;
+    left: 18%;
+    right: 18%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(255 166 64 / 0.85), transparent);
+    pointer-events: none;
+  }
+
+  .ov-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.5rem; /* 40px touch target */
+    height: 2.5rem;
+    border-radius: 0.625rem;
+    color: var(--color-fg-muted, #a1aab6);
+    background: rgb(255 255 255 / 0.04);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      border-color 0.2s,
+      transform 0.3s var(--ease-out-quart, ease);
+  }
+  .ov-close:hover {
+    color: var(--color-fg);
+    background: rgb(255 255 255 / 0.09);
+    border-color: rgb(255 255 255 / 0.16);
+  }
+  .ov-close:active {
+    transform: scale(0.94);
+  }
+
+  /* ------------------------------------------------------------ video state */
+  .ov-video-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.5rem; /* = .ov-close, keeps the title centred on it */
+    padding: 0 3.25rem 0.75rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--color-fg-soft, #d5dae1);
+  }
+  .ov-video-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: var(--color-brand-500);
+    box-shadow: 0 0 10px rgb(255 138 0 / 0.8);
+  }
+  .ov-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    background: #000;
+    border: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .ov-frame :global(iframe),
+  .ov-frame :global(video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #000;
+  }
+
+  /* ------------------------------------------------------ coming-soon state */
+  .ov-emblem {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 4.75rem;
+    height: 4.75rem;
+    margin: 0 auto 1.5rem;
+    border-radius: 999px;
+    background:
+      radial-gradient(closest-side, rgb(255 138 0 / 0.22), rgb(255 110 0 / 0.06) 70%, transparent),
+      rgb(255 255 255 / 0.025);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.08) inset;
+  }
+  .ov-emblem-glow {
+    position: absolute;
+    inset: -40%;
+    border-radius: 999px;
+    background: radial-gradient(closest-side, rgb(255 120 0 / 0.32), transparent 70%);
+    filter: blur(8px);
+    z-index: -1;
+    animation: ov-breathe 4.5s ease-in-out infinite;
+  }
+  .ov-emblem-ring {
+    position: absolute;
+    inset: 6px;
+    border-radius: 999px;
+    border: 1px dashed rgb(255 166 64 / 0.28);
+  }
+  .ov-emblem :global(.ov-emblem-mark) {
+    filter: drop-shadow(0 0 10px rgb(255 128 0 / 0.65)) drop-shadow(0 0 2px rgb(255 190 80 / 0.5));
+  }
+  .ov-emblem-play {
+    position: absolute;
+    right: -0.125rem;
+    bottom: -0.125rem;
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    padding-left: 2px;
+    border-radius: 999px;
+    color: #1a0b00;
+    background: linear-gradient(180deg, #ffa726 0%, #ff8a1a 52%, #ff6a00 100%);
+    box-shadow:
+      0 0 0 3px rgb(8 12 17 / 0.95),
+      0 6px 16px -4px rgb(255 128 0 / 0.8);
+  }
+
+  .ov-title {
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--color-fg);
+  }
+  .ov-text {
+    max-width: 24rem;
+    margin: 0.75rem auto 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-fg-muted, #a1aab6);
+  }
+  .ov-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .ov-btn {
+    height: 2.75rem;
+    padding-inline: 1.25rem;
+    font-size: 0.875rem;
+    border-radius: 0.6875rem;
+  }
+  .ov-btn.btn-ghost {
+    border-color: rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.03);
+  }
+  .ov-btn.btn-ghost:hover {
+    border-color: rgb(255 255 255 / 0.5);
+    background: rgb(255 255 255 / 0.07);
+  }
+  @media (max-width: 26.24rem) {
+    .ov-actions {
+      flex-direction: column;
+    }
+    .ov-btn {
+      width: 100%;
+      height: 3rem;
+    }
+  }
+
+  /* landscape phones (≤448px tall): compact the coming-soon panel so the CTAs
+     open on screen instead of below the fold */
+  @media (max-height: 28rem) {
+    .ov {
+      padding-block: 0.5rem;
+    }
+    .ov-panel[data-state="soon"] {
+      padding-top: 1rem;
+      padding-bottom: 1.25rem;
+    }
+    .ov-emblem {
+      width: 4rem;
+      height: 4rem;
+      margin-bottom: 0.75rem;
+    }
+    .ov-emblem-play {
+      width: 1.375rem;
+      height: 1.375rem;
+    }
+    .ov-actions {
+      margin-top: 1.25rem;
+    }
+  }
+
+  @keyframes ov-breathe {
+    0%,
+    100% {
+      opacity: 0.7;
+      transform: scale(0.96);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ov-emblem-glow {
+      animation: none;
+    }
+  }
+</style>

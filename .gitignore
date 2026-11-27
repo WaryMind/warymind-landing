@@ -1,0 +1,42 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# environment / secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# cloudflare
+.wrangler/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# design scratch (local derived crops, screenshots)
+design/reference/crop-*.png
+design/shots/
+
+# local tooling
+.claude/settings.local.json
+design/*.log
+design/lab/
+
+# ad-hoc review scratch (agent probes, captures, logs); curated QA scripts live in design/tools/qa/
+design/tools/review/
+
+# generator scratch output
+design/tools/generators/liquid-w/hybrid.html

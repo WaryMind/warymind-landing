@@ -1,0 +1,116 @@
+---
+/**
+ * WaryMind logo lockup per the brand sheet (design/reference/brand-guidelines.webp):
+ * flat two-tone W mark (inline SVG, geometry fitted from the brand logo) +
+ * "WaryMind" wordmark set in the site font + optional ® mark.
+ *
+ * <Logo />                        mark + wordmark + ®, mark 28px tall
+ * <Logo markHeight={22} />        smaller
+ * <Logo wordmark={false} />       mark only
+ * <Logo registered={false} />     without ®
+ * <Logo tone="dark" />            navy wordmark for light backgrounds
+ */
+import {
+  MARK_FLAT,
+  MARK_RIBBONS,
+  MARK_SILHOUETTE,
+  MARK_VIEWBOX,
+  MARK_W,
+} from "@/lib/logo-geometry";
+
+interface Props {
+  markHeight?: number;
+  wordmark?: boolean;
+  registered?: boolean;
+  tone?: "light" | "dark";
+  class?: string;
+  /** Accessible label; the visible wordmark is aria-hidden to avoid double reading. */
+  label?: string;
+}
+
+const {
+  markHeight = 28,
+  wordmark = true,
+  registered = true,
+  tone = "light",
+  class: className = "",
+  label = "WaryMind",
+} = Astro.props;
+const markWidth = Math.round((markHeight * MARK_W) / 100);
+
+// Brand-sheet lockup ratios: cap height 0.83 × mark height (Plus Jakarta cap = 0.745 em),
+// gap 0.185 × mark height, ® ≈ 0.23 × cap height, top-aligned with the caps.
+const fontSize = (markHeight * 0.83) / 0.745;
+const gap = markHeight * 0.17;
+
+// unique ids per instance so several logos on one page don't share <defs>
+const g = globalThis as typeof globalThis & { __wmLogoId?: number };
+g.__wmLogoId = (g.__wmLogoId ?? 0) + 1;
+const id = `wm${g.__wmLogoId}`;
+const ribbons = ["s1", "s2", "s3", "s4"] as const;
+---
+
+<span
+  class:list={["inline-flex items-center select-none", className]}
+  style={`gap:${gap.toFixed(1)}px`}
+>
+  <svg
+    viewBox={MARK_VIEWBOX}
+    width={markWidth}
+    height={markHeight}
+    role="img"
+    aria-label={label}
+    class="shrink-0 overflow-visible"
+  >
+    <defs>
+      {ribbons.map((k) => {
+        const gr = MARK_FLAT[k];
+        return (
+          <linearGradient
+            id={`${id}${k}`}
+            gradientUnits="userSpaceOnUse"
+            x1={gr.axis[0][0]}
+            y1={gr.axis[0][1]}
+            x2={gr.axis[1][0]}
+            y2={gr.axis[1][1]}
+          >
+            {gr.stops.map(([o, c]) => (
+              <stop offset={o} stop-color={c} />
+            ))}
+          </linearGradient>
+        );
+      })}
+      <filter id={`${id}sh`} x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="2.2" />
+      </filter>
+      <clipPath id={`${id}clip`}>
+        <path d={MARK_SILHOUETTE} />
+      </clipPath>
+    </defs>
+    <g clip-path={`url(#${id}clip)`}>
+      <path d={MARK_RIBBONS.s1} fill={`url(#${id}s1)`} />
+      <path d={MARK_RIBBONS.s3} fill={`url(#${id}s3)`} />
+      <g filter={`url(#${id}sh)`} fill="#7a2400" fill-opacity=".38">
+        <path d={MARK_RIBBONS.s2} />
+        <path d={MARK_RIBBONS.s4} />
+      </g>
+      <path d={MARK_RIBBONS.s2} fill={`url(#${id}s2)`} />
+      <path d={MARK_RIBBONS.s4} fill={`url(#${id}s4)`} />
+    </g>
+  </svg>
+  {wordmark && (
+    <span
+      aria-hidden="true"
+      class:list={[
+        "inline-flex items-start font-bold tracking-[-0.02em]",
+        tone === "dark" ? "text-[#0B1220]" : "text-fg",
+      ]}
+      style={`font-size:${fontSize.toFixed(1)}px;line-height:1`}
+    >
+      WaryMind
+      {registered && (
+        <span class="ml-[0.1em] mt-[0.02em] text-[0.27em] font-semibold leading-none">®</span>
+      )}
+    </span>
+  )}
+</span>

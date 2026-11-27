@@ -1,0 +1,29 @@
+---
+/**
+ * Dotted perspective particle wave (2D canvas, additive glow).
+ *
+ *   <ParticleWave variant="hero" | "why" | "footer" class="..." />
+ *
+ * Renders a decorative <canvas> that absolutely fills its positioned parent.
+ * All canvases on a page are driven by one module (src/scripts/particle-wave.ts):
+ * paused offscreen / in hidden tabs, single static frame for reduced motion.
+ */
+interface Props {
+  variant?: "hero" | "why" | "footer";
+  class?: string;
+}
+const { variant = "hero", class: className = "" } = Astro.props;
+---
+
+<canvas
+  data-particle-wave={variant}
+  aria-hidden="true"
+  class:list={[
+    "particle-wave pointer-events-none absolute inset-0 block h-full w-full select-none",
+    className,
+  ]}
+></canvas>
+
+<script>
+  import "@/scripts/particle-wave";
+</script>

@@ -1,0 +1,348 @@
+@import "tailwindcss";
+/* design/ holds docs and dev tooling; keep it out of class detection so editing them never changes the CSS */
+@source not "../../design";
+
+/* ==========================================================================
+   WaryMind design system — Tailwind v4 tokens
+   Official palette (design/reference/brand-guidelines.webp):
+     WaryMind Orange #FF6A00 · Amber #FFA726 · Deep Navy #0B1220 · Slate #475569 · Cloud #F3F4F6
+   Layout/atmosphere follows design/reference/mockup.webp.
+   Use the tokens (bg-ink-900, text-brand-500, text-fg-muted …) instead of
+   hard-coded hex values in components.
+   ========================================================================== */
+@theme {
+  /* type */
+  --font-sans:
+    "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+
+  /* surfaces — navy-black scale built around brand Deep Navy #0B1220 */
+  --color-ink-1000: #03060c;
+  --color-ink-950: #060a13; /* page background */
+  --color-ink-900: #0a101c; /* card base */
+  --color-ink-850: #0b1220; /* = brand Deep Navy */
+  --color-ink-800: #121b2c;
+  --color-ink-700: #1b263a;
+  --color-ink-600: #27334a;
+  --color-navy: #0b1220;
+  --color-slate: #475569;
+  --color-cloud: #f3f4f6;
+
+  /* text */
+  --color-fg: #f3f4f6; /* brand Cloud */
+  --color-fg-soft: #d5dae1;
+  --color-fg-muted: #a1aab6;
+  --color-fg-subtle: #6c7683;
+
+  /* brand orange — WaryMind Orange #FF6A00 (500), Amber #FFA726 (300) */
+  --color-brand-50: #fff5eb;
+  --color-brand-100: #ffe6cc;
+  --color-brand-200: #ffcb94;
+  --color-brand-300: #ffa726; /* brand Amber */
+  --color-brand-400: #ff8a1a;
+  --color-brand-500: #ff6a00; /* brand WaryMind Orange */
+  --color-brand-600: #e85d00;
+  --color-brand-700: #c24c00;
+  --color-brand-800: #933a02;
+  --color-brand-900: #5e2604;
+  --color-brand-950: #2a1103;
+  --color-amber: #ffa726;
+  --color-gold: #ffc24d; /* warm highlight (glass / glows) */
+  --color-ember: #e04c00; /* shaded fold of the mark */
+
+  /* product accents */
+  --color-host-300: #8fd8ff;
+  --color-host-400: #4fc0ff;
+  --color-host-500: #1f9eff;
+  --color-host-600: #1673d6;
+  --color-host-900: #0b2440;
+
+  --color-leak-300: #c9b2ff;
+  --color-leak-400: #a985ff;
+  --color-leak-500: #8b5cf6;
+  --color-leak-600: #6d3fe0;
+  --color-leak-900: #22184a;
+
+  /* hairlines */
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+
+  /* radii */
+  --radius-card: 1.25rem;
+  --radius-tile: 0.875rem;
+  --radius-btn: 0.75rem;
+
+  /* shadows / glows */
+  --shadow-btn-brand: 0 1px 0 0 rgb(255 255 255 / 0.35) inset, 0 8px 28px -8px rgb(255 106 0 / 0.7);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.05) inset, 0 30px 60px -30px rgb(0 0 0 / 0.8);
+
+  /* motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-glow: glow-pulse 5s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -10px, 0);
+    }
+  }
+  @keyframes glow-pulse {
+    0%,
+    100% {
+      opacity: 0.75;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --header-h: 4.5rem;
+  }
+
+  html {
+    background: var(--color-ink-950);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    background: var(--color-ink-950);
+  }
+
+  ::selection {
+    background: rgb(255 106 0 / 0.35);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-400);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* ==========================================================================
+   Shared components — use these classes instead of re-inventing them
+   ========================================================================== */
+@layer components {
+  /* Page container: ~912px content at 1024 viewport (matches mockup), 1200px max */
+  .container-site {
+    width: 100%;
+    max-width: 76rem; /* 1216px incl. padding → ~1200 content at xl */
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 5vw, 3.25rem);
+  }
+  /* Wider container for full-bleed cards (Why / CTA): ~974px at 1024.
+     Same outer cap as .container-site, so the cards bleed past the content
+     column by the padding difference (28px) at every width, as at 1024. */
+  .container-wide {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 2.4vw, 1.5rem);
+  }
+
+  /* "— OUR PRODUCTS" eyebrow */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.6875rem;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-fg-soft);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.125rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-brand-500);
+    box-shadow: 0 0 12px rgb(255 106 0 / 0.6);
+  }
+  .eyebrow-plain::before {
+    display: none;
+  }
+
+  /* Orange gradient text used for highlighted words */
+  .text-gradient-brand {
+    background: linear-gradient(100deg, #ffa726 0%, #ff8a1a 48%, #ff6a00 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Display headings */
+  .h-display {
+    font-weight: 750;
+    font-size: clamp(2.5rem, 3.4vw + 1.15rem, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .h-section {
+    font-weight: 700;
+    font-size: clamp(1.75rem, 1.6vw + 1.05rem, 2.625rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  /* Buttons */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    height: 3rem;
+    padding-inline: 1.5rem;
+    border-radius: var(--radius-btn);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    transition:
+      transform 0.35s var(--ease-out-quart),
+      box-shadow 0.35s var(--ease-out-quart),
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active {
+    transform: translateY(1px) scale(0.985);
+  }
+  .btn-sm {
+    height: 2.5rem;
+    padding-inline: 1.1rem;
+    font-size: 0.875rem;
+    border-radius: 0.625rem;
+  }
+  .btn-primary {
+    color: #1a0b00;
+    background: linear-gradient(180deg, #ffa726 0%, #ff8a1a 52%, #ff6a00 100%);
+    box-shadow: var(--shadow-btn-brand);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.4) inset,
+      0 14px 36px -8px rgb(255 106 0 / 0.85);
+  }
+  .btn-ghost {
+    color: var(--color-fg);
+    background: rgb(255 255 255 / 0.02);
+    border: 1px solid rgb(255 255 255 / 0.55);
+    backdrop-filter: blur(6px);
+  }
+  .btn-ghost:hover {
+    background: rgb(255 255 255 / 0.07);
+    border-color: #fff;
+  }
+  .btn .btn-arrow {
+    transition: transform 0.35s var(--ease-out-quart);
+  }
+  .btn:hover .btn-arrow {
+    transform: translateX(3px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary:hover,
+    .btn:active,
+    .btn:hover .btn-arrow {
+      transform: none;
+    }
+  }
+
+  /* Glass card surface (products / approach / why) */
+  .card-surface {
+    position: relative;
+    border-radius: var(--radius-card);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01)),
+      var(--color-ink-900);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Small pill tag (product cards) */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    height: 1.625rem;
+    padding-inline: 0.7rem;
+    border-radius: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 550;
+    color: var(--color-fg-soft);
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.05);
+  }
+}
+
+/* ==========================================================================
+   Scroll-reveal (driven by src/scripts/reveal.ts with Motion)
+   Elements start hidden ONLY when scripting is enabled and motion is allowed,
+   so no-JS visitors and reduced-motion users always see content.
+   ========================================================================== */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y, 18px), 0);
+  }
+  [data-reveal="fade"]:not([data-revealed]) {
+    transform: none;
+  }
+  [data-reveal="scale"]:not([data-revealed]) {
+    transform: scale(0.96);
+  }
+  /* Failsafe: if reveal.ts never starts (Motion chunk failed to load, scripts
+     blocked by a CSP), show the content after 2.5s. reveal.ts sets
+     [data-reveal-ready] on <html> once it runs, which switches this off. */
+  html:not([data-reveal-ready]) [data-reveal]:not([data-revealed]) {
+    animation: reveal-failsafe 0s linear 2.5s forwards;
+  }
+}
+@keyframes reveal-failsafe {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
