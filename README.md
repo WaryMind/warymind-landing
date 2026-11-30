@@ -150,7 +150,7 @@ qora fonda belgi platina metall gradient `#FFFFFF → #D5DAE1 → #9AA1AB` (32px
 python design/tools/build_logo.py            # public/logo*.svg, favicon.svg, src/lib/logo-geometry.ts
 node design/tools/build_icons.mjs            # apple-touch-icon, icon-192/512, favicon.ico, og.png
 python3 design/tools/build_social_avatars.py # design/exports/social/ — LinkedIn, GitHub va boshqa avatarlar
-python3 design/tools/build_linkedin_cover.py # design/exports/social/warymind-linkedin-cover.png (1128×191 @2x)
+python3 design/tools/build_social_covers.py  # LinkedIn cover + GitHub org banner (design/exports/social/)
 ```
 
 Ijtimoiy tarmoq avatarlari (`design/exports/social/`): `warymind-avatar-dark-*.png` (asosiy:
@@ -158,7 +158,9 @@ navy fon + platina belgi) va `warymind-avatar-light-*.png` (oq fon + gunmetal be
 400 px. Belgi doira ichida xavfsiz joylashgan — dumaloq va yumaloq-burchakli qirqishda ham kesilmaydi.
 LinkedIn cover: `warymind-linkedin-cover.png` (2256×382 = 1128×191 @2x; yuklash uchun shu) — matn
 LinkedIn logosi tushadigan chap-past burchakdan va mobil qirqiladigan chetlardan tashqarida
-(`linkedin-cover-preview.png` — faqat tekshiruv uchun).
+(`linkedin-cover-preview.png` — faqat tekshiruv uchun). GitHub organizatsiya banneri:
+`warymind-github-banner.png` (2560×640 = 1280×320 @2x) — `WaryMind/.github` → `profile/README.md`
+boshiga qo'yiladi (GitHub'da organizatsiyaning alohida cover maydoni yo'q).
 
 ## Tekshiruv (QA)
 
