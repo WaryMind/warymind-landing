@@ -11,7 +11,6 @@
  * layer reads, so lift, glow, float and arrow nudge stay in sync and reduced
  * motion only has to zero the distances.
  */
-import Eye from "@lucide/astro/icons/eye";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import IrLogo from "@/components/IrLogo.astro";
 import Logo from "@/components/Logo.astro";
@@ -24,12 +23,10 @@ interface Props {
 
 const { product, class: className } = Astro.props;
 
-// Tile content: a product logo when the product has one, else a lucide icon.
-//   logo "ir"      → WaryMind IR logo (IrLogo.astro, mark + IR) in a pill-shaped tile
-//   logo "/…svg"   → logo image (e.g. SupremeHost's sentinel shield) in the round tile
-const logo = "logo" in product ? product.logo : undefined;
-const icons = { eye: Eye } as const;
-const Icon = "icon" in product ? icons[product.icon] : null;
+// Tile content = the product's logo (site.ts `logo`):
+//   "ir"      → WaryMind IR logo (IrLogo.astro, mark + IR) in a pill-shaped tile
+//   "/…svg"   → logo image (SupremeHost sentinel shield, LeakWatch droplet eye) in the round tile
+const logo = product.logo;
 
 const titleId = `${product.id}-title`;
 // "by WaryMind" byline, except where the name already says it: WaryMind IR (owner's request)
@@ -58,16 +55,10 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
         <span class="pc-icon pc-icon-logo" aria-hidden="true">
           <IrLogo height={20} label="" />
         </span>
-      ) : logo ? (
+      ) : (
         <span class="pc-icon pc-icon-img" aria-hidden="true">
           <img src={logo} alt="" width="36" height="36" decoding="async" />
         </span>
-      ) : (
-        Icon && (
-          <span class="pc-icon" aria-hidden="true">
-            <Icon size={26} stroke-width={2} />
-          </span>
-        )
       )
     }
     <h3 id={titleId} class="pc-name">
@@ -500,37 +491,17 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
         );
     transition: box-shadow 0.5s var(--ease-out-quart);
   }
-  .pc-icon :global(svg) {
-    filter: drop-shadow(
-      0 0 6px color-mix(in oklab, var(--accent-glow) calc(55% * var(--glow-k)), transparent)
-    );
-  }
-  /* product logo instead of an icon: same 46px tile, stretched to a pill around the logo.
-     A logo carries no glow (BRAND.md §14), so the icon drop-shadow is switched off. */
+  /* WaryMind IR: same 46px tile, stretched to a pill around the logo (no glow on a logo,
+     BRAND.md §14) */
   .pc-icon-logo {
     width: auto;
     padding-inline: 0.875rem;
-  }
-  .pc-icon-logo :global(svg) {
-    filter: none;
   }
   /* logo image (full-colour artwork with its own shading): shown as supplied */
   .pc-icon-img img {
     display: block;
     width: 2.25rem; /* 36px in the 46px tile */
     height: 2.25rem;
-  }
-  .pc[data-accent="host"] .pc-icon :global(path) {
-    fill: color-mix(in oklab, var(--accent-icon) 16%, transparent);
-  }
-  /* LeakWatch: solid violet eye with a dark iris ring, as in the mockup */
-  .pc[data-accent="leak"] .pc-icon :global(path) {
-    fill: var(--accent-icon);
-  }
-  .pc[data-accent="leak"] .pc-icon :global(circle) {
-    fill: var(--accent-icon);
-    stroke: var(--color-ink-900);
-    stroke-width: 2.2;
   }
 
   .pc-name {
@@ -542,7 +513,6 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
     color: var(--color-fg);
     text-wrap: nowrap;
   }
-  /* "by WaryMind" byline: its own line of small tracked caps under the product name */
   /* "BY ⬢ WARYMIND": tracked caps "by" + the WaryMind lockup itself (mark + wordmark artwork).
      Lockup 18px tall → its wordmark caps are 0.4 × 18 = 7.2px, the cap height of the 10px "BY",
      and they sit centred on the mark, so flex centring puts both on one cap line. */

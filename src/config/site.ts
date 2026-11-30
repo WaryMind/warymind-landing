@@ -71,7 +71,8 @@ export const products = [
     tagline: "Network device and firmware security testing.",
     tags: ["Device Audit", "Firmware", "Data Leakage"],
     accent: "leak", // violet
-    icon: "eye",
+    // product card tile: the LeakWatch logo (droplet + eye, design/tools/build_leakwatch_logo.py)
+    logo: "/images/products/leakwatch-logo.svg",
     visual: "/images/products/leakwatch.svg",
     href: "#leakwatch",
   },
