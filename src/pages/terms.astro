@@ -1,84 +1,112 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import Navbar from "@/components/Navbar.astro";
-import Footer from "@/components/Footer.astro";
-import ArrowLeft from "@lucide/astro/icons/arrow-left";
-import { site } from "@/config/site";
+/**
+ * /terms — website terms of use (Delaware law, owner's choice). These cover the website only;
+ * the products are licensed under separate customer agreements. Have them reviewed by counsel
+ * before launch (especially the liability cap and governing-law clauses) and keep `updated` current.
+ */
+import DocLayout from "@/layouts/DocLayout.astro";
+import { products, site } from "@/config/site";
 
-const title = "Terms of Service";
+const productList = products.map((p) => p.name).join(", ");
 ---
 
-<BaseLayout
-  title={`${title} — ${site.name}`}
-  description={`${site.name} terms of service. This page is being prepared.`}
-  noindex
+<DocLayout
+  title="Terms of Service"
+  eyebrow="Legal"
+  description={`Terms that govern the use of the ${site.name} website.`}
+  lead={`These terms govern your use of the ${site.name} website. By using the site, you agree to them.`}
+  updated="30 November 2026"
 >
-  <Navbar />
-  <main id="main" class="notice-main relative isolate overflow-hidden">
-    <div class="notice-glow" aria-hidden="true"></div>
-    <section class="container-site notice-section" aria-labelledby="notice-title">
-      <div class="notice-card card-surface" data-reveal>
-        <p class="eyebrow">Legal</p>
-        <h1 id="notice-title" class="h-section mt-5 text-fg">
-          {title}
-        </h1>
-        <p class="mt-4 text-base text-fg-soft">This page is being prepared.</p>
-        <p class="mt-2 text-sm text-fg-muted">
-          Questions in the meantime? Contact us at{" "}
-          <a href={`mailto:${site.email}`} class="notice-link">
-            {site.email}
-          </a>
-          .
-        </p>
-        <a href="/" class="btn btn-ghost btn-sm mt-8">
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to home
-        </a>
-      </div>
-    </section>
-  </main>
-  <Footer />
-</BaseLayout>
+  <section aria-labelledby="tos-scope">
+    <h2 id="tos-scope">Who and what these terms cover</h2>
+    <p>
+      The website at {site.url.replace("https://", "")} is operated by {site.legalName}, a Delaware
+      corporation ("{site.name}", "we", "us"). These terms apply to the website only. Our products
+      ({productList}) are provided under separate written agreements, which take precedence for those
+      products.
+    </p>
+  </section>
 
-<style>
-  .notice-main {
-    min-height: 70vh;
-  }
-  .notice-glow {
-    position: absolute;
-    inset: -10% 0 auto;
-    z-index: -1;
-    height: 34rem;
-    /* cool light pool over a navy depth */
-    background:
-      radial-gradient(40% 55% at 50% 30%, rgb(198 210 228 / 0.06), transparent 70%),
-      radial-gradient(70% 60% at 50% 0%, rgb(39 51 74 / 0.3), transparent 75%);
-    pointer-events: none;
-  }
-  .notice-section {
-    display: grid;
-    place-items: center;
-    padding-top: calc(var(--header-h) + clamp(3rem, 8vw, 6rem));
-    padding-bottom: clamp(4rem, 10vw, 7rem);
-  }
-  .notice-card {
-    width: 100%;
-    max-width: 36rem;
-    padding: clamp(2rem, 5vw, 3rem);
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .notice-link {
-    color: var(--color-signal-300);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: rgb(111 233 224 / 0.4);
-    text-underline-offset: 3px;
-    transition: text-decoration-color 0.2s;
-  }
-  .notice-link:hover {
-    text-decoration-color: currentColor;
-  }
-</style>
+  <section aria-labelledby="tos-use">
+    <h2 id="tos-use">Using the website</h2>
+    <p>You may use the website for lawful purposes. You agree not to:</p>
+    <ul>
+      <li>attempt to gain unauthorised access to the website, our systems or other users' data;</li>
+      <li>disrupt or overload the website, including by denial-of-service or excessive automated requests;</li>
+      <li>introduce malware or use the website to send spam or unlawful content;</li>
+      <li>copy or reuse the website's content beyond what these terms allow.</li>
+    </ul>
+    <p>
+      Good-faith security research that follows our{" "}
+      <a href="/security">vulnerability disclosure policy</a> is authorised and is not a breach of
+      these terms.
+    </p>
+  </section>
+
+  <section aria-labelledby="tos-ip">
+    <h2 id="tos-ip">Intellectual property</h2>
+    <p>
+      The website and its content, including text, graphics, product screenshots and software, are
+      owned by {site.name} or its licensors. {site.name}, {productList} and the {site.name} logo are
+      our trademarks. You may view and print pages for your own, non-commercial use; no other licence
+      is granted.
+    </p>
+  </section>
+
+  <section aria-labelledby="tos-info">
+    <h2 id="tos-info">Product information</h2>
+    <p>
+      Product descriptions, screenshots and other materials on the website are provided for general
+      information. They may change without notice and are not an offer or a commitment to deliver any
+      feature. What we provide, and on what terms, is set out in the agreement for the product.
+    </p>
+  </section>
+
+  <section aria-labelledby="tos-links">
+    <h2 id="tos-links">Third-party sites and feedback</h2>
+    <p>
+      The website may link to sites and services we do not control. We are not responsible for their
+      content or practices. If you send us ideas or feedback, we may use them without obligation to you.
+    </p>
+  </section>
+
+  <section aria-labelledby="tos-warranty">
+    <h2 id="tos-warranty">Disclaimers</h2>
+    <p>
+      The website is provided "as is" and "as available". To the fullest extent permitted by law, we
+      disclaim all warranties, express or implied, including merchantability, fitness for a particular
+      purpose and non-infringement, and we do not warrant that the website will be uninterrupted or
+      error-free.
+    </p>
+  </section>
+
+  <section aria-labelledby="tos-liability">
+    <h2 id="tos-liability">Limitation of liability</h2>
+    <p>
+      To the fullest extent permitted by law, {site.name} will not be liable for any indirect,
+      incidental, special, consequential or punitive damages, or for lost profits, data or goodwill,
+      arising from your use of the website. Our total liability for any claim relating to the website
+      will not exceed one hundred US dollars (USD 100). Nothing in these terms limits liability that
+      cannot be limited by law.
+    </p>
+  </section>
+
+  <section aria-labelledby="tos-law">
+    <h2 id="tos-law">Governing law</h2>
+    <p>
+      These terms are governed by the laws of the State of Delaware, United States, without regard to
+      its conflict-of-laws rules. The state and federal courts located in Delaware have exclusive
+      jurisdiction over any dispute arising from these terms or the website, unless the law of your
+      country of residence gives you a mandatory right to bring a claim elsewhere.
+    </p>
+  </section>
+
+  <section aria-labelledby="tos-changes">
+    <h2 id="tos-changes">Changes and contact</h2>
+    <p>
+      We may update these terms; the date at the top shows the latest version, and continued use of
+      the website means you accept it. Questions: <a href={`mailto:${site.email}`}>{site.email}</a>.
+      Our <a href="/privacy">Privacy Policy</a> explains how we handle personal information.
+    </p>
+  </section>
+</DocLayout>

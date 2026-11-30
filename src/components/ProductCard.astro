@@ -3,7 +3,7 @@
  * One product card (WaryMind IR / SupremeHost / LeakWatch).
  *
  * The card itself is not a link; the arrow tile is the single interactive
- * element (mailto inquiry). Accent colours come from `data-accent`
+ * element (links to the product page). Accent colours come from `data-accent`
  * (brand | host | leak) → scoped CSS custom properties built from the
  * global tokens, so Tailwind never has to see dynamic class names.
  *
@@ -14,7 +14,7 @@
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import IrLogo from "@/components/IrLogo.astro";
 import Logo from "@/components/Logo.astro";
-import { site, type Product } from "@/config/site";
+import type { Product } from "@/config/site";
 
 interface Props {
   product: Product;
@@ -31,7 +31,7 @@ const logo = product.logo;
 const titleId = `${product.id}-title`;
 // "by WaryMind" byline, except where the name already says it: WaryMind IR (owner's request)
 const showBy = !/warymind/i.test(product.name);
-const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${product.name} — product inquiry`)}`;
+
 ---
 
 <article
@@ -86,7 +86,7 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
   <span class="pc-ring pc-ring-hover" aria-hidden="true"></span>
   <span class="pc-ring pc-ring-pointer" aria-hidden="true"></span>
 
-  <a class="pc-arrow" href={inquiryHref} aria-label={`Talk to us about ${product.name}`}>
+  <a class="pc-arrow" href={product.href} aria-label={`Learn more about ${product.name}`}>
     <ArrowRight size={18} stroke-width={2} aria-hidden="true" />
   </a>
 </article>

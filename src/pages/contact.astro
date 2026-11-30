@@ -1,0 +1,309 @@
+---
+/**
+ * /contact — request a demo / talk to us. The site is static (Cloudflare Pages or GitHub Pages,
+ * no backend), so the form does not post anywhere: on submit, src/scripts/contact-form.ts builds
+ * a structured email and opens the visitor's email app addressed to site.email. The page says so.
+ * Without JavaScript the form is hidden behind a plain mailto link (<noscript>).
+ * `?product=<id>` (from the product cards / pages) pre-selects that product.
+ * If a form backend is added later, update the privacy policy (/privacy) first.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Navbar from "@/components/Navbar.astro";
+import Footer from "@/components/Footer.astro";
+import Mail from "@lucide/astro/icons/mail";
+import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import { products, site } from "@/config/site";
+
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Demo request via warymind.com")}`;
+---
+
+<BaseLayout
+  title={`Request a demo — ${site.name}`}
+  description={`Talk to ${site.name} about ${products.map((p) => p.name).join(", ")}: request a demo, an evaluation or a security assessment.`}
+>
+  <Navbar />
+  <main id="main" class="ct-main relative isolate overflow-hidden">
+    <div class="ct-glow" aria-hidden="true"></div>
+    <div class="container-site ct-wrap">
+      <div class="ct-intro" data-reveal>
+        <p class="eyebrow">Contact</p>
+        <h1 class="h-section mt-4 text-fg">Request a demo</h1>
+        <p class="ct-lead">
+          Tell us about your environment and what you want to solve. We will reply by email to arrange
+          a demo, an evaluation or a conversation with our engineers.
+        </p>
+
+        <ul class="ct-points" role="list">
+          <li>
+            <span class="ct-point-icon" aria-hidden="true"><Mail size={18} /></span>
+            <span>
+              <strong>Prefer email?</strong> Write to{" "}
+              <a href={mailto}>{site.email}</a>.
+            </span>
+          </li>
+          <li>
+            <span class="ct-point-icon" aria-hidden="true"><ShieldAlert size={18} /></span>
+            <span>
+              <strong>Reporting a vulnerability?</strong> Please follow our{" "}
+              <a href="/security">disclosure policy</a> and write to{" "}
+              <a href={`mailto:${site.securityEmail}`}>{site.securityEmail}</a>.
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="ct-card card-surface" data-reveal data-reveal-delay="0.08">
+        <noscript>
+          <p class="ct-noscript">
+            Email us at <a href={mailto}>{site.email}</a> with your name, company, role and what you
+            are interested in.
+          </p>
+        </noscript>
+        <form class="ct-form" data-contact-form data-to={site.email} novalidate>
+          <div class="ct-row">
+            <label class="ct-field">
+              <span class="ct-label">Full name <span aria-hidden="true">*</span></span>
+              <input name="name" type="text" autocomplete="name" required />
+            </label>
+            <label class="ct-field">
+              <span class="ct-label">Work email <span aria-hidden="true">*</span></span>
+              <input name="email" type="email" autocomplete="email" required />
+            </label>
+          </div>
+          <div class="ct-row">
+            <label class="ct-field">
+              <span class="ct-label">Company <span aria-hidden="true">*</span></span>
+              <input name="company" type="text" autocomplete="organization" required />
+            </label>
+            <label class="ct-field">
+              <span class="ct-label">Role</span>
+              <input name="role" type="text" autocomplete="organization-title" />
+            </label>
+          </div>
+
+          <fieldset class="ct-field">
+            <legend class="ct-label">Interested in</legend>
+            <div class="ct-choices">
+              {
+                products.map((p) => (
+                  <label class="ct-choice">
+                    <input type="checkbox" name="product" value={p.name} data-product-id={p.id} />
+                    <span>{p.name}</span>
+                  </label>
+                ))
+              }
+              <label class="ct-choice">
+                <input type="checkbox" name="product" value="Security assessment" />
+                <span>Security assessment</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <label class="ct-field">
+            <span class="ct-label">What would you like to discuss?</span>
+            <textarea name="message" rows="5" maxlength="1500"></textarea>
+          </label>
+
+          <p class="ct-error" data-contact-error role="alert" hidden>
+            Please fill in your name, a valid work email and your company.
+          </p>
+
+          <div class="ct-submit">
+            <button type="submit" class="btn btn-primary">
+              Open email to send
+              <ArrowRight size={16} class="btn-arrow" aria-hidden="true" />
+            </button>
+            <p class="ct-note">
+              This opens your email app with the message ready to send to {site.email}. Nothing is
+              sent or stored until you send it. See our <a href="/privacy">privacy policy</a>.
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import "@/scripts/contact-form";
+</script>
+
+<style>
+  .ct-glow {
+    position: absolute;
+    inset: -10% 0 auto;
+    z-index: -1;
+    height: 34rem;
+    background:
+      radial-gradient(40% 55% at 30% 30%, rgb(198 210 228 / 0.06), transparent 70%),
+      radial-gradient(70% 60% at 50% 0%, rgb(39 51 74 / 0.3), transparent 75%);
+    pointer-events: none;
+  }
+  .ct-wrap {
+    display: grid;
+    gap: 2.5rem;
+    padding-top: calc(var(--header-h) + clamp(2.5rem, 7vw, 5rem));
+    padding-bottom: clamp(4rem, 10vw, 7rem);
+  }
+  @media (min-width: 64rem) {
+    .ct-wrap {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: start;
+      gap: 4rem;
+    }
+  }
+  .ct-lead {
+    margin-top: 1rem;
+    max-width: 32rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-fg-soft);
+  }
+  .ct-points {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-fg-soft);
+  }
+  .ct-points li {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .ct-points strong {
+    color: var(--color-fg);
+    font-weight: 650;
+  }
+  .ct-point-icon {
+    flex: none;
+    margin-top: 0.1rem;
+    color: var(--color-signal-400);
+  }
+  .ct-intro a,
+  .ct-note a,
+  .ct-noscript a {
+    color: var(--color-signal-300);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgb(111 233 224 / 0.4);
+    text-underline-offset: 3px;
+  }
+
+  .ct-card {
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+  .ct-noscript {
+    color: var(--color-fg-soft);
+  }
+  .ct-form {
+    display: grid;
+    gap: 1.125rem;
+  }
+  .ct-row {
+    display: grid;
+    gap: 1.125rem;
+  }
+  @media (min-width: 40rem) {
+    .ct-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .ct-field {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .ct-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-fg-soft);
+  }
+  .ct-field input,
+  .ct-field textarea {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--color-line-strong);
+    background: rgb(255 255 255 / 0.03);
+    color: var(--color-fg);
+    font: inherit;
+    font-size: 0.9375rem;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  .ct-field textarea {
+    resize: vertical;
+    min-height: 7rem;
+  }
+  .ct-field input:hover,
+  .ct-field textarea:hover {
+    border-color: rgb(255 255 255 / 0.24);
+  }
+  .ct-field input:focus-visible,
+  .ct-field textarea:focus-visible {
+    border-color: var(--color-signal-400);
+    background: rgb(255 255 255 / 0.05);
+    outline-offset: 1px;
+  }
+  .ct-field input[aria-invalid="true"] {
+    border-color: #fb7196;
+  }
+  .ct-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.15rem;
+  }
+  .ct-choice {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.375rem;
+    padding-inline: 0.85rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--color-line-strong);
+    background: rgb(255 255 255 / 0.02);
+    font-size: 0.875rem;
+    color: var(--color-fg-soft);
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      color 0.2s,
+      background-color 0.2s;
+  }
+  .ct-choice input {
+    accent-color: var(--color-signal-400);
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .ct-choice:has(input:checked) {
+    border-color: rgb(51 217 207 / 0.55);
+    background: rgb(51 217 207 / 0.06);
+    color: var(--color-fg);
+  }
+  .ct-error {
+    font-size: 0.875rem;
+    color: #fb7196;
+  }
+  .ct-submit {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+  .ct-submit .btn {
+    justify-self: start;
+  }
+  .ct-note {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-fg-muted);
+  }
+</style>

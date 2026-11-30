@@ -21,6 +21,11 @@ export const site = {
   foundingYear: 2026,
 
   email: "info@warymind.com",
+  /**
+   * Where vulnerability reports go: published in /.well-known/security.txt and on /security.
+   * This mailbox must exist and be read (or forward to someone who does) before launch.
+   */
+  securityEmail: "security@warymind.com",
 
   /**
    * Overview video. Leave `null` until the 1-minute video exists — the
@@ -52,7 +57,24 @@ export const products = [
     // product card tile: "ir" = the WaryMind IR logo component (IrLogo.astro) in a pill
     logo: "ir",
     visual: "/images/products/warymind-ir.svg",
-    href: "#warymind-ir",
+    href: "/products/warymind-ir",
+    // product page (src/pages/products/[id].astro). Overview = the brand kit's own product line.
+    overview:
+      "WaryMind IR investigates security incidents end to end for SOC teams and MSSPs. It shows the evidence behind every conclusion and takes action only when a human approves.",
+    capabilities: [
+      {
+        title: "End-to-end investigation",
+        body: "Follows an incident from the first alert to its root cause and brings the attack timeline and the entities involved into one view.",
+      },
+      {
+        title: "Evidence behind every conclusion",
+        body: "An AI analyst summarises what happened, and every finding links back to the evidence it is based on.",
+      },
+      {
+        title: "Human-approved response",
+        body: "Response actions are prepared for your analysts and run only after a person approves them.",
+      },
+    ],
   },
   {
     id: "supremehost",
@@ -63,7 +85,27 @@ export const products = [
     // product card tile: the SupremeHost logo (sentinel shield) as an image in the round tile
     logo: "/images/products/supremehost-logo.svg",
     visual: "/images/products/supremehost.svg",
-    href: "#supremehost",
+    href: "/products/supremehost",
+    overview:
+      "SupremeHost secures the hosts your infrastructure runs on, with hardening, continuous monitoring and endpoint detection and response managed from one fleet view.",
+    capabilities: [
+      {
+        title: "Fleet view",
+        body: "Every host grouped by role, with its health, open alerts and enrollment status visible at a glance.",
+      },
+      {
+        title: "Detection and monitoring",
+        body: "Continuous monitoring of each host, with open alerts ranked from critical to low.",
+      },
+      {
+        title: "Hardening and compliance",
+        body: "Host hardening and compliance tracking across the whole fleet, from one console.",
+      },
+      {
+        title: "Agent lifecycle",
+        body: "Register, approve and update host agents from the console, from bootstrap to active.",
+      },
+    ],
   },
   {
     id: "leakwatch",
@@ -74,7 +116,23 @@ export const products = [
     // product card tile: the LeakWatch logo (droplet + eye, design/tools/build_leakwatch_logo.py)
     logo: "/images/products/leakwatch-logo.svg",
     visual: "/images/products/leakwatch.svg",
-    href: "#leakwatch",
+    href: "/products/leakwatch",
+    overview:
+      "LeakWatch tests network devices and their firmware for security weaknesses and data leakage.",
+    capabilities: [
+      {
+        title: "Device audit",
+        body: "Assess routers and other network devices for security weaknesses in how they are built and configured.",
+      },
+      {
+        title: "Firmware analysis",
+        body: "Analyse device firmware for vulnerabilities, with each finding and an overall risk score.",
+      },
+      {
+        title: "Data leakage",
+        body: "Find where a device exposes data it should not.",
+      },
+    ],
   },
 ] as const;
 
@@ -83,28 +141,28 @@ export type Product = (typeof products)[number];
 export const solutions: NavLink[] = [
   {
     label: "Incident Response",
-    href: "/#products",
+    href: "/products/warymind-ir",
     description: "Investigate and contain incidents fast.",
   },
   {
     label: "Infrastructure Security",
-    href: "/#products",
+    href: "/products/supremehost",
     description: "Harden and monitor every host.",
   },
   {
     label: "Device Security",
-    href: "/#products",
+    href: "/products/leakwatch",
     description: "Audit network devices and firmware.",
   },
   {
     label: "Security Assessment",
-    href: "/#contact",
+    href: "/contact",
     description: "Expert review of your environment.",
   },
 ];
 
 export const company: NavLink[] = [
-  { label: "About", href: "/#why", description: "Who we are and how we build." },
+  { label: "About", href: "/about", description: "Who we are and how we build." },
   { label: "Research", href: "/#approach", description: "Our approach to security research." },
   {
     label: "Careers",
@@ -116,7 +174,7 @@ export const company: NavLink[] = [
 export const nav: NavItem[] = [
   {
     label: "Products",
-    children: products.map((p) => ({ label: p.name, href: `/${p.href}`, description: p.tagline })),
+    children: products.map((p) => ({ label: p.name, href: p.href, description: p.tagline })),
   },
   { label: "Solutions", children: solutions },
   { label: "Research", href: "/#approach" },
@@ -124,7 +182,7 @@ export const nav: NavItem[] = [
 ];
 
 export const footerColumns: { title: string; links: NavLink[] }[] = [
-  { title: "Products", links: products.map((p) => ({ label: p.name, href: `/${p.href}` })) },
+  { title: "Products", links: products.map((p) => ({ label: p.name, href: p.href })) },
   { title: "Solutions", links: solutions.map(({ label, href }) => ({ label, href })) },
   { title: "Company", links: company.map(({ label, href }) => ({ label, href })) },
   {
@@ -132,8 +190,10 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     links: [
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Terms of Service", href: "/terms" },
+      { label: "Security", href: "/security" },
     ],
   },
 ];
 
-export const contactHref = `mailto:${site.email}?subject=${encodeURIComponent("Inquiry via warymind.com")}`;
+/** "Get in touch" / "Request a demo" target: the static request-a-demo page (src/pages/contact.astro). */
+export const contactHref = "/contact";

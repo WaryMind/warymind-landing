@@ -1,0 +1,158 @@
+---
+/**
+ * /about — company page. Copy comes only from existing sources: site.positioning, the brand
+ * kit's brand idea (design/reference/brand-kit/BRAND.md §1), and the home page's Approach and
+ * Why sections. No team names, numbers or customers until the company provides them.
+ */
+import DocLayout from "@/layouts/DocLayout.astro";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import { company, contactHref, products, site } from "@/config/site";
+
+const careers = company.find((c) => c.label === "Careers")?.href ?? `mailto:${site.email}`;
+const steps = [
+  { n: "01", title: "Understand", body: "Understand your assets, systems and risks." },
+  { n: "02", title: "Investigate", body: "Turn signals and data into actionable intelligence." },
+  { n: "03", title: "Secure", body: "Build practical technology to reduce risk." },
+];
+const principles = [
+  "Practical and enterprise-ready technology",
+  "Intelligence-driven, AI-enabled security",
+  "Designed by security engineers for real environments",
+];
+---
+
+<DocLayout
+  title="About"
+  heading={`About ${site.name}`}
+  eyebrow="Company"
+  description={site.positioning}
+  lead={site.positioning}
+>
+  <section aria-labelledby="ab-what">
+    <h2 id="ab-what">What we do</h2>
+    <p>
+      {site.name} is a global company that starts in the United States and Europe. Our first
+      product, WaryMind IR, investigates incidents end to end for SOC teams and MSSPs, shows the
+      evidence behind every conclusion and acts only when a human approves.
+    </p>
+    <p>
+      Alongside it, SupremeHost secures the hosts your infrastructure runs on, and LeakWatch tests
+      network devices and their firmware for weaknesses and data leakage.
+    </p>
+  </section>
+
+  <section aria-labelledby="ab-how">
+    <h2 id="ab-how">How we work</h2>
+    <p>From signals to real security, in three steps:</p>
+    <ol class="ab-steps" role="list">
+      {
+        steps.map((s) => (
+          <li class="ab-step card-surface">
+            <span class="ab-num">{s.n}</span>
+            <strong>{s.title}</strong>
+            <span>{s.body}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="ab-why">
+    <h2 id="ab-why">What we stand for</h2>
+    <ul>
+      {principles.map((p) => <li>{p}</li>)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="ab-products">
+    <h2 id="ab-products">Our products</h2>
+    <ul class="ab-products" role="list">
+      {
+        products.map((p) => (
+          <li>
+            <a href={p.href} class="ab-product card-surface">
+              <span class="ab-product-name">{p.name}</span>
+              <span class="ab-product-tag">{p.tagline}</span>
+              <ArrowRight size={16} class="ab-product-arrow" aria-hidden="true" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="ab-work">
+    <h2 id="ab-work">Work with us</h2>
+    <p>
+      Want to see the products in your environment? <a href={contactHref}>Request a demo</a>.
+      Interested in joining the team? <a href={careers}>Write to us</a>. Security researchers, see our{" "}
+      <a href="/security">vulnerability disclosure policy</a>.
+    </p>
+  </section>
+</DocLayout>
+
+<style>
+  .ab-steps {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .ab-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  ol.ab-steps > li.ab-step {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 1.25rem;
+  }
+  ol.ab-steps > li.ab-step::before {
+    display: none;
+  }
+  .ab-num {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-signal-400);
+  }
+  .ab-steps strong {
+    font-size: 1rem;
+  }
+  .ab-products {
+    gap: 0.75rem !important;
+    margin-top: 1rem;
+  }
+  ul.ab-products > li {
+    padding-left: 0;
+  }
+  ul.ab-products > li::before {
+    display: none;
+  }
+  ul.ab-products a.ab-product {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 1rem;
+    align-items: center;
+    padding: 1.1rem 1.25rem;
+    text-decoration: none !important;
+    transition: border-color 0.25s;
+  }
+  .ab-product:hover {
+    border-color: var(--color-line-strong);
+  }
+  .ab-product-name {
+    color: var(--color-fg);
+    font-weight: 700;
+  }
+  .ab-product-tag {
+    grid-column: 1;
+    font-weight: 400;
+    color: var(--color-fg-soft);
+  }
+  .ab-product :global(.ab-product-arrow) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--color-fg-muted);
+  }
+</style>

@@ -28,7 +28,7 @@ const accentDot = {
   leak: "bg-leak-400 shadow-[0_0_0_3px_rgb(169_133_255/0.16),0_0_12px_rgb(169_133_255/0.7)]",
 } as const;
 const dotFor = (link: NavLink): string | undefined => {
-  const p = products.find((p) => `/${p.href}` === link.href);
+  const p = products.find((p) => p.href === link.href);
   return p ? accentDot[p.accent] : undefined;
 };
 ---

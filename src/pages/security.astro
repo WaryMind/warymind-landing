@@ -1,0 +1,157 @@
+---
+/**
+ * /security — vulnerability disclosure policy (linked from /.well-known/security.txt `Policy:`
+ * and the footer). Indexable.
+ *
+ * The response times, the 90-day disclosure window and the safe-harbour wording are the
+ * company's commitments: have them reviewed before launch and keep `updated` current.
+ */
+import DocLayout from "@/layouts/DocLayout.astro";
+import Mail from "@lucide/astro/icons/mail";
+import FileText from "@lucide/astro/icons/file-text";
+import { products, site } from "@/config/site";
+
+const productList = products.map((p) => p.name).join(", ");
+const mailto = `mailto:${site.securityEmail}?subject=${encodeURIComponent("Security report")}`;
+---
+
+<DocLayout
+  title="Security and vulnerability disclosure"
+  heading="Vulnerability disclosure policy"
+  eyebrow="Security"
+  description={`How to report a security vulnerability in ${site.name} websites and products, what is in scope, and what to expect from us.`}
+  lead={`${site.name} builds security products, and we hold our own systems to the same standard. If you believe you have found a security vulnerability in a ${site.name} website or product, we want to hear from you and will work with you to fix it.`}
+  updated="30 November 2026"
+>
+  <div class="sec-contact card-surface">
+    <div>
+      <p class="sec-contact-title">Report a vulnerability</p>
+      <p class="sec-contact-text">
+        Email <a href={mailto}>{site.securityEmail}</a>. We read reports in English and Uzbek.
+      </p>
+    </div>
+    <div class="sec-contact-actions">
+      <a class="btn btn-primary btn-sm" href={mailto}>
+        <Mail size={16} aria-hidden="true" />
+        Email the security team
+      </a>
+      <a class="btn btn-ghost btn-sm" href="/.well-known/security.txt">
+        <FileText size={16} aria-hidden="true" />
+        security.txt
+      </a>
+    </div>
+  </div>
+
+  <section aria-labelledby="sec-scope" class="sec-first">
+    <h2 id="sec-scope">Scope</h2>
+    <p>In scope:</p>
+    <ul>
+      <li>warymind.com and its subdomains operated by {site.name};</li>
+      <li>
+        {site.name} products ({productList}) and their APIs, tested only through accounts or
+        environments you own or have been explicitly authorised to test.
+      </li>
+    </ul>
+    <p>Out of scope:</p>
+    <ul>
+      <li>third-party services and providers we use (please report those to the provider);</li>
+      <li>denial of service, load or stress testing, and spam;</li>
+      <li>social engineering or phishing of our staff, customers or partners, and physical attacks;</li>
+      <li>output from automated scanners without a demonstrated, exploitable impact;</li>
+      <li>
+        best-practice findings without a security impact, such as missing headers or TLS settings,
+        clickjacking on pages without sensitive actions, or self-XSS.
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="sec-how">
+    <h2 id="sec-how">How to report</h2>
+    <p>To help us triage quickly, please include:</p>
+    <ul>
+      <li>the affected website, product, version or endpoint;</li>
+      <li>a description of the issue and its potential impact;</li>
+      <li>clear steps to reproduce, with a proof of concept if you have one;</li>
+      <li>how we can contact you, and whether you would like to be credited.</li>
+    </ul>
+    <p>
+      Keep any personal data out of the report beyond what is needed to show the issue. One
+      vulnerability per report is easiest for us to track.
+    </p>
+  </section>
+
+  <section aria-labelledby="sec-rules">
+    <h2 id="sec-rules">Testing guidelines</h2>
+    <ul>
+      <li>Only test accounts, data and environments you own or are explicitly allowed to test.</li>
+      <li>
+        If you reach data that is not yours, stop, do not view more than needed to confirm the issue,
+        do not copy, modify or keep it, and report it to us right away.
+      </li>
+      <li>
+        Use the minimum access needed to prove the issue: no persistence, backdoors, lateral movement
+        or degradation of the service.
+      </li>
+      <li>Keep the details confidential until we have fixed the issue or agreed a disclosure date.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="sec-expect">
+    <h2 id="sec-expect">What to expect from us</h2>
+    <ul>
+      <li>We acknowledge your report within 3 business days.</li>
+      <li>
+        We send an initial assessment within 10 business days and keep you updated until it is
+        resolved.
+      </li>
+      <li>
+        We coordinate public disclosure with you. We ask for up to 90 days from your report, or until
+        a fix is released, whichever comes first.
+      </li>
+      <li>With your permission, we credit you once the issue is fixed.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="sec-harbor">
+    <h2 id="sec-harbor">Safe harbour</h2>
+    <p>
+      If you make a good-faith effort to follow this policy, we consider your research authorised. We
+      will not pursue or support legal action against you for it, and we will work with you to
+      understand and resolve the issue. If a third party takes legal action against you over research
+      that followed this policy, we will make it known that your activity was carried out under it.
+    </p>
+    <p>
+      If you are unsure whether something is in scope or allowed, ask us at{" "}
+      <a href={`mailto:${site.securityEmail}`}>{site.securityEmail}</a> before you test.
+    </p>
+  </section>
+</DocLayout>
+
+<style>
+  .sec-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.5rem;
+  }
+  .sec-contact-title {
+    margin-top: 0 !important;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-fg);
+  }
+  .sec-contact-text {
+    margin-top: 0.35rem !important;
+    font-size: 0.9375rem;
+  }
+  .sec-contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+  .sec-first {
+    margin-top: 2.5rem;
+  }
+</style>

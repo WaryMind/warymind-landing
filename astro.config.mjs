@@ -9,15 +9,9 @@ export default defineConfig({
   output: "static",
   devToolbar: { enabled: false },
   trailingSlash: "ignore",
-  integrations: [
-    sitemap({
-      // /privacy and /terms are noindex placeholders (src/pages/privacy.astro, terms.astro),
-      // so keep them out of the sitemap. Remove this filter together with their `noindex`
-      // prop when the real legal text ships. Receives absolute URLs, e.g.
-      // "https://warymind.com/privacy"; `\/?` also covers build.format "directory".
-      filter: (page) => !/\/(privacy|terms)\/?$/.test(page),
-    }),
-  ],
+  // every page is in the sitemap; a page that must stay out (e.g. a noindex preview) needs a
+  // `filter: (page) => …` here, which receives absolute URLs like "https://warymind.com/privacy"
+  integrations: [sitemap()],
   build: {
     // /privacy -> dist/privacy.html, served by Cloudflare Pages at /privacy (no redirect)
     format: "file",

@@ -1,84 +1,152 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import Navbar from "@/components/Navbar.astro";
-import Footer from "@/components/Footer.astro";
-import ArrowLeft from "@lucide/astro/icons/arrow-left";
-import { site } from "@/config/site";
+/**
+ * /privacy — website privacy policy. Written from what the site actually does (audited
+ * 30 Nov 2026): static pages on Cloudflare Pages, no cookies, no analytics or trackers, fonts
+ * self-hosted, contact by email (the /contact form only opens the visitor's email app), the
+ * overview video (if one is configured) loads from youtube-nocookie.com only when opened.
+ * If any of that changes (analytics, a form backend, a newsletter), update this page first.
+ * Have it reviewed by counsel before launch and keep `updated` current.
+ */
+import DocLayout from "@/layouts/DocLayout.astro";
+import { products, site } from "@/config/site";
 
-const title = "Privacy Policy";
+const productList = products.map((p) => p.name).join(", ");
 ---
 
-<BaseLayout
-  title={`${title} — ${site.name}`}
-  description={`${site.name} privacy policy. This page is being prepared.`}
-  noindex
+<DocLayout
+  title="Privacy Policy"
+  eyebrow="Legal"
+  description={`How ${site.legalName} handles personal information on ${site.url.replace("https://", "")} and in communications with us.`}
+  lead={`This policy explains what personal information ${site.name} collects through this website and when you contact us, how we use it, and the choices you have.`}
+  updated="30 November 2026"
 >
-  <Navbar />
-  <main id="main" class="notice-main relative isolate overflow-hidden">
-    <div class="notice-glow" aria-hidden="true"></div>
-    <section class="container-site notice-section" aria-labelledby="notice-title">
-      <div class="notice-card card-surface" data-reveal>
-        <p class="eyebrow">Legal</p>
-        <h1 id="notice-title" class="h-section mt-5 text-fg">
-          {title}
-        </h1>
-        <p class="mt-4 text-base text-fg-soft">This page is being prepared.</p>
-        <p class="mt-2 text-sm text-fg-muted">
-          Questions in the meantime? Contact us at{" "}
-          <a href={`mailto:${site.email}`} class="notice-link">
-            {site.email}
-          </a>
-          .
-        </p>
-        <a href="/" class="btn btn-ghost btn-sm mt-8">
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to home
-        </a>
-      </div>
-    </section>
-  </main>
-  <Footer />
-</BaseLayout>
+  <section aria-labelledby="pp-who">
+    <h2 id="pp-who">Who we are</h2>
+    <p>
+      This website is operated by {site.legalName}, a Delaware corporation ("{site.name}", "we",
+      "us"). We are responsible for the personal information described in this policy. You can reach
+      us at <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+    <p>
+      This policy covers our website and your communications with us. Data processed inside our
+      products ({productList}) is governed by the agreements with our customers, not by this policy.
+    </p>
+  </section>
 
-<style>
-  .notice-main {
-    min-height: 70vh;
-  }
-  .notice-glow {
-    position: absolute;
-    inset: -10% 0 auto;
-    z-index: -1;
-    height: 34rem;
-    /* cool light pool over a navy depth */
-    background:
-      radial-gradient(40% 55% at 50% 30%, rgb(198 210 228 / 0.06), transparent 70%),
-      radial-gradient(70% 60% at 50% 0%, rgb(39 51 74 / 0.3), transparent 75%);
-    pointer-events: none;
-  }
-  .notice-section {
-    display: grid;
-    place-items: center;
-    padding-top: calc(var(--header-h) + clamp(3rem, 8vw, 6rem));
-    padding-bottom: clamp(4rem, 10vw, 7rem);
-  }
-  .notice-card {
-    width: 100%;
-    max-width: 36rem;
-    padding: clamp(2rem, 5vw, 3rem);
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .notice-link {
-    color: var(--color-signal-300);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: rgb(111 233 224 / 0.4);
-    text-underline-offset: 3px;
-    transition: text-decoration-color 0.2s;
-  }
-  .notice-link:hover {
-    text-decoration-color: currentColor;
-  }
-</style>
+  <section aria-labelledby="pp-collect">
+    <h2 id="pp-collect">What we collect</h2>
+    <h3>Information you send us</h3>
+    <p>
+      When you email us, or use our <a href="/contact">contact page</a> (which prepares an email in
+      your own email app), we receive what you choose to include, such as your name, work email,
+      company, role and message.
+    </p>
+    <h3>Technical data</h3>
+    <p>
+      Our website is hosted on Cloudflare. To deliver the pages and protect the site from abuse,
+      Cloudflare processes technical data that every web request carries, such as your IP address,
+      browser and device type, the pages requested and the time of the request.
+    </p>
+    <h3>What we do not do</h3>
+    <ul>
+      <li>We do not use cookies on this website.</li>
+      <li>We do not use analytics, advertising or tracking technologies, and we do not build visitor profiles.</li>
+      <li>We do not sell personal information or share it for cross-context behavioural advertising.</li>
+    </ul>
+    <h3>Embedded video</h3>
+    <p>
+      If we offer an overview video, it loads from YouTube's privacy-enhanced service
+      (youtube-nocookie.com) only after you open the video player. YouTube's own privacy policy
+      applies to that content.
+    </p>
+  </section>
+
+  <section aria-labelledby="pp-use">
+    <h2 id="pp-use">How we use it</h2>
+    <ul>
+      <li>to answer your questions and arrange demos, evaluations or meetings you ask for;</li>
+      <li>to send you information you requested about our products;</li>
+      <li>to operate, secure and improve the website and investigate abuse;</li>
+      <li>to meet legal obligations and protect our rights.</li>
+    </ul>
+    <p>
+      If you are in the European Economic Area or the United Kingdom, we rely on our legitimate
+      interests (responding to you, running and securing the site), on taking steps you request before
+      entering into a contract, and on legal obligations. Where the law requires consent, we ask for it.
+    </p>
+  </section>
+
+  <section aria-labelledby="pp-share">
+    <h2 id="pp-share">Who we share it with</h2>
+    <ul>
+      <li>
+        service providers that host the website or handle our email, under contracts that limit their
+        use of the data to providing those services;
+      </li>
+      <li>authorities, where the law requires it or to protect rights, safety and security;</li>
+      <li>a successor organisation, if {site.name} is involved in a merger, acquisition or sale of assets.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="pp-transfer">
+    <h2 id="pp-transfer">International transfers</h2>
+    <p>
+      {site.legalName} is incorporated in the United States. Our team and our service providers may
+      process personal information in other countries, including countries outside the European
+      Economic Area, the United Kingdom and Switzerland. Where we transfer personal information out of
+      those regions, we use appropriate safeguards such as the European Commission's Standard
+      Contractual Clauses.
+    </p>
+  </section>
+
+  <section aria-labelledby="pp-keep">
+    <h2 id="pp-keep">How long we keep it</h2>
+    <p>
+      We keep correspondence for as long as needed to respond and to maintain our business
+      relationship, and longer only where the law requires it. Technical request data is kept by our
+      hosting provider for a limited period for delivery and security purposes.
+    </p>
+  </section>
+
+  <section aria-labelledby="pp-rights">
+    <h2 id="pp-rights">Your rights</h2>
+    <p>
+      Depending on where you live, you may have the right to access, correct or delete your personal
+      information, to restrict or object to its processing, to receive a copy of it, and to withdraw
+      consent you have given. Residents of California and other US states with privacy laws may
+      request to know, correct or delete their information, and we will not discriminate against you
+      for exercising these rights.
+    </p>
+    <p>
+      To make a request, email <a href={`mailto:${site.email}`}>{site.email}</a>. We may need to
+      verify your identity before acting on it. In the EEA or the UK you can also complain to your
+      local data protection authority.
+    </p>
+  </section>
+
+  <section aria-labelledby="pp-sec">
+    <h2 id="pp-sec">Security</h2>
+    <p>
+      We protect the website with HTTPS and strict browser security settings, and limit access to
+      personal information to people who need it. No method of transmission or storage is completely
+      secure; if you find a vulnerability, please follow our{" "}
+      <a href="/security">vulnerability disclosure policy</a>.
+    </p>
+  </section>
+
+  <section aria-labelledby="pp-kids">
+    <h2 id="pp-kids">Children</h2>
+    <p>
+      This website is intended for businesses and is not directed to children under 16. We do not
+      knowingly collect their personal information.
+    </p>
+  </section>
+
+  <section aria-labelledby="pp-changes">
+    <h2 id="pp-changes">Changes and contact</h2>
+    <p>
+      We will update this policy when our practices change and revise the date at the top. Questions
+      about privacy: <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+  </section>
+</DocLayout>
