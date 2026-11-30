@@ -33,6 +33,8 @@ export const LOGO_COLORS = {
   flat: "#DFE3E9",
   cloud: "#F3F4F6",
   navy: "#0B1220",
-  /** platinum metal gradient, top -> bottom */
+  /** platinum metal gradient, top -> bottom (dark grounds) */
   metal: [[0, "#FFFFFF"], [0.55, "#D5DAE1"], [1, "#9AA1AB"]] as [number, string][],
+  /** gunmetal gradient, top -> bottom: the mark on light grounds (name in navy) */
+  gunmetal: [[0, "#5A616C"], [0.55, "#3A3F48"], [1, "#1C2027"]] as [number, string][],
 } as const;

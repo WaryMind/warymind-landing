@@ -9,7 +9,8 @@
  * <Logo markHeight={28} />         lockup height = mark height
  * <Logo wordmark={false} />        mark only; below 32px wide it switches to the
  *                                  pixel-fitted 24/16px cuts (flat platinum)
- * <Logo tone="dark" />             one-colour navy logo for light backgrounds
+ * <Logo tone="dark" />             for light backgrounds: gunmetal mark + Deep Navy wordmark
+ *                                  (small cuts below 32px: flat Deep Navy)
  * <Logo label="" />                decorative (aria-hidden)
  *
  * Brand minimums: lockup ≥ 140px wide (markHeight ≥ 30), clear space 0.3 × markHeight.
@@ -59,6 +60,8 @@ const viewBox = wordmark ? LOCKUP_VIEWBOX : small ? small.viewBox : MARK_VIEWBOX
 const width = wordmark ? markHeight * LOCKUP_RATIO : small ? small.size : markWidth;
 const height = small ? small.size : markHeight;
 const wordFill = tone === "dark" ? LOGO_COLORS.navy : LOGO_COLORS.cloud;
+// the mark is always metal: platinum on dark grounds, gunmetal on light grounds
+const metalStops = tone === "dark" ? LOGO_COLORS.gunmetal : LOGO_COLORS.metal;
 const a11y = label
   ? { role: "img" as const, "aria-label": label }
   : { "aria-hidden": "true" as const };
@@ -79,15 +82,12 @@ const a11y = label
       <>
         <defs>
           <linearGradient id={metalId} x1="0" y1="0" x2="0" y2="1">
-            {LOGO_COLORS.metal.map(([o, c]) => (
+            {metalStops.map(([o, c]) => (
               <stop offset={o} stop-color={c} />
             ))}
           </linearGradient>
         </defs>
-        <path
-          fill={tone === "dark" ? LOGO_COLORS.navy : `url(#${metalId})`}
-          d={wordmark ? LOCKUP_MARK_PATH : MARK_PATH}
-        />
+        <path fill={`url(#${metalId})`} d={wordmark ? LOCKUP_MARK_PATH : MARK_PATH} />
         {wordmark && <path fill={wordFill} d={LOCKUP_WORDMARK_PATH} />}
       </>
     )

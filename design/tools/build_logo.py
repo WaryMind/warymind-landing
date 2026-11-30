@@ -7,11 +7,12 @@ palette instead of the kit's Halo Peach, so this script recolours the masters:
   mark (>= 32 px)   platinum metal gradient, top -> bottom  #FFFFFF -> #D5DAE1 -> #9AA1AB
   mark (< 32 px)    flat Platinum #DFE3E9 on the pixel-fitted small cuts
   wordmark          Cloud #F3F4F6 on dark grounds
-  light grounds     mark + wordmark in Deep Navy #0B1220 (one colour)
+  light grounds     mark = gunmetal gradient #5A616C -> #3A3F48 -> #1C2027 (the dark member of the
+                    metal family), wordmark Deep Navy #0B1220; mono/one-colour stays Deep Navy
   icon plates       Deep Navy, ink-800 #121B2C -> ink-950 #060A13
 
 Writes
-  public/logo.svg             lockup, one colour Deep Navy            (light grounds, JSON-LD)
+  public/logo.svg             lockup, gunmetal mark + Deep Navy name   (light grounds, JSON-LD)
   public/logo-white.svg       lockup, platinum mark + Cloud wordmark (dark grounds)
   public/logo-mono.svg        lockup, one colour currentColor (black when used as <img>)
   public/logo-mark.svg        mark, platinum gradient
@@ -39,6 +40,7 @@ FLAT = "#DFE3E9"  # platinum, small cuts
 METAL = [(0, "#FFFFFF"), (0.55, "#D5DAE1"), (1, "#9AA1AB")]
 CLOUD = "#F3F4F6"
 NAVY = "#0B1220"
+GUNMETAL = [(0, "#5A616C"), (0.55, "#3A3F48"), (1, "#1C2027")]  # light-ground mark
 PLATE = [(0, "#121B2C"), (1, "#060A13")]
 
 
@@ -108,11 +110,12 @@ def write(rel: str, text: str) -> None:
 
 
 metal_defs = f"<defs>{grad('wm-metal', METAL)}</defs>"
+gunmetal_defs = f"<defs>{grad('wm-gunmetal', GUNMETAL)}</defs>"
 
 # ---- public logos --------------------------------------------------------------------------
 lw, lh = LOCK_W, MARK_H
 for name, mark_fill, word_fill, defs in [
-    ("logo.svg", NAVY, NAVY, ""),
+    ("logo.svg", "url(#wm-gunmetal)", NAVY, gunmetal_defs),
     ("logo-white.svg", "url(#wm-metal)", CLOUD, metal_defs),
     ("logo-mono.svg", "currentColor", "currentColor", ""),
 ]:
@@ -175,8 +178,10 @@ export const LOGO_COLORS = {{
   flat: {json.dumps(FLAT)},
   cloud: {json.dumps(CLOUD)},
   navy: {json.dumps(NAVY)},
-  /** platinum metal gradient, top -> bottom */
+  /** platinum metal gradient, top -> bottom (dark grounds) */
   metal: {json.dumps([list(s) for s in METAL])} as [number, string][],
+  /** gunmetal gradient, top -> bottom: the mark on light grounds (name in navy) */
+  gunmetal: {json.dumps([list(s) for s in GUNMETAL])} as [number, string][],
 }} as const;
 """
 write("src/lib/logo-geometry.ts", ts)

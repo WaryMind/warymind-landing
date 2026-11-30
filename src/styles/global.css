@@ -7,7 +7,7 @@
    Brand palette: PLATINUM (chosen by the site owner) on Deep Navy.
      Platinum #DFE3E9 → Silver #9AA1AB (cool, slightly blue-grey metal) · Deep Navy #0B1220 ·
      Cloud #F3F4F6. Brand hue = Signal aqua #33D9CF (owner's choice), used only for small marks
-     (eyebrow dash, heading full stops, icons, step numbers, checks, focus ring, links). Metal
+     (eyebrow dash, icons, step numbers, checks, focus ring, links). Metal
      stays the main voice; product accents stay host / leak.
      The old WaryMind Orange palette is retired.
    Layout/atmosphere follows design/reference/mockup.webp.
@@ -222,12 +222,6 @@
     display: none;
   }
 
-  /* Signal full stop that closes a heading ("infrastructure.", "real security." …).
-     -webkit-text-fill-color so it still paints inside a transparent .text-gradient-brand word. */
-  .accent-dot {
-    color: var(--color-signal-400);
-    -webkit-text-fill-color: var(--color-signal-400);
-  }
 
   /* Platinum highlight for accent words: the brightest metal in the heading.
      The plain words of a heading that uses it are set in platinum (brand-300), so the accent

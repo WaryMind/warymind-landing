@@ -17,7 +17,7 @@ Two lockups:
 Colours follow build_logo.py (Platinum palette):
   dark grounds   mark = platinum metal gradient; IR = Cloud (compact) / metal (full);
                  WARYMIND = Cloud
-  light grounds  one colour Deep Navy #0B1220
+  light grounds  metal parts = gunmetal gradient (#5A616C -> #3A3F48 -> #1C2027), text = Deep Navy
   mono           currentColor
 
 Writes
@@ -60,6 +60,7 @@ WORD_SPACE = 0.5 * 69.28  # WARYMIND -> IR, lockup units
 METAL = [(0, "#FFFFFF"), (0.55, "#D5DAE1"), (1, "#9AA1AB")]
 CLOUD = "#F3F4F6"
 NAVY = "#0B1220"
+GUNMETAL = [(0, "#5A616C"), (0.55, "#3A3F48"), (1, "#1C2027")]  # = LOGO_COLORS.gunmetal
 
 NUM = r"-?\d+(?:\.\d+)?"
 
@@ -147,6 +148,12 @@ metal_defs = (
     + "</linearGradient></defs>"
 )
 M = 'fill="url(#ir-metal)"'
+gun_defs = (
+    '<defs><linearGradient id="ir-gunmetal" x1="0" y1="0" x2="0" y2="1">'
+    + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in GUNMETAL)
+    + "</linearGradient></defs>"
+)
+G = 'fill="url(#ir-gunmetal)"'
 NAME = "WaryMind IR"
 OUT = "design/exports/warymind-ir"
 
@@ -156,7 +163,8 @@ write(
         COMPACT_W, MARK_H, NAME),
 )
 write(f"{OUT}/warymind-ir-compact-light.svg",
-      doc(COMPACT_VB, f'<path fill="{NAVY}" d="{MARK_D}{COMPACT_IR_D}"/>', COMPACT_W, MARK_H, NAME))
+      doc(COMPACT_VB, f'{gun_defs}<path {G} d="{MARK_D}"/><path fill="{NAVY}" d="{COMPACT_IR_D}"/>',
+          COMPACT_W, MARK_H, NAME))
 write(f"{OUT}/warymind-ir-compact-mono.svg",
       doc(COMPACT_VB, f'<path fill="currentColor" d="{MARK_D}{COMPACT_IR_D}"/>', COMPACT_W, MARK_H, NAME))
 write(
@@ -165,7 +173,8 @@ write(
         f'<path {M} d="{FULL_IR_D}"/>', FULL_W, MARK_H, NAME),
 )
 write(f"{OUT}/warymind-ir-lockup-light.svg",
-      doc(FULL_VB, f'<path fill="{NAVY}" d="{LOCK_MARK_D}{LOCK_WORD_D}{FULL_IR_D}"/>', FULL_W, MARK_H, NAME))
+      doc(FULL_VB, f'{gun_defs}<path {G} d="{LOCK_MARK_D}"/><path fill="{NAVY}" d="{LOCK_WORD_D}"/>'
+          f'<path {G} d="{FULL_IR_D}"/>', FULL_W, MARK_H, NAME))
 write(f"{OUT}/warymind-ir-lockup-mono.svg",
       doc(FULL_VB, f'<path fill="currentColor" d="{LOCK_MARK_D}{LOCK_WORD_D}{FULL_IR_D}"/>',
           FULL_W, MARK_H, NAME))

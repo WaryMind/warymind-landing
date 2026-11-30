@@ -6,7 +6,7 @@
  *
  * <IrLogo />                       compact [mark] IR, 32px tall
  * <IrLogo variant="full" />        full [mark] WARYMIND IR
- * <IrLogo tone="dark" />           one-colour Deep Navy for light backgrounds
+ * <IrLogo tone="dark" />           for light backgrounds: gunmetal metal + Deep Navy text
  * <IrLogo label="" />              decorative (aria-hidden)
  *
  * Minimums: compact ≥ 20px tall, full ≥ 28px tall; clear space 0.3 × height, like the master.
@@ -54,7 +54,9 @@ const full = variant === "full";
 const viewBox = full ? IR_FULL_VIEWBOX : IR_COMPACT_VIEWBOX;
 const width = height * (full ? IR_FULL_RATIO : IR_COMPACT_RATIO);
 const navy = tone === "dark";
-const metal = navy ? LOGO_COLORS.navy : `url(#${metalId})`;
+// metal parts: platinum on dark grounds, gunmetal on light grounds; text: Cloud / Deep Navy
+const metal = `url(#${metalId})`;
+const metalStops = navy ? LOGO_COLORS.gunmetal : LOGO_COLORS.metal;
 const text = navy ? LOGO_COLORS.navy : LOGO_COLORS.cloud;
 const a11y = label
   ? { role: "img" as const, "aria-label": label }
@@ -69,17 +71,13 @@ const a11y = label
   focusable="false"
   {...a11y}
 >
-  {
-    !navy && (
-      <defs>
-        <linearGradient id={metalId} x1="0" y1="0" x2="0" y2="1">
-          {LOGO_COLORS.metal.map(([o, c]) => (
-            <stop offset={o} stop-color={c} />
-          ))}
-        </linearGradient>
-      </defs>
-    )
-  }
+  <defs>
+    <linearGradient id={metalId} x1="0" y1="0" x2="0" y2="1">
+      {metalStops.map(([o, c]) => (
+        <stop offset={o} stop-color={c} />
+      ))}
+    </linearGradient>
+  </defs>
   {
     full ? (
       <>

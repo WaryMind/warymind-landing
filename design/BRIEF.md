@@ -40,7 +40,7 @@ no inline event handlers, no external CDNs, no remote fonts/images.
   brushed metal — white highlights, platinum #DFE3E9, silver #9AA1AB, graphite shades — on the
   navy-black page.
 - **Brand hue = Signal aqua `signal-*`** (owner's choice, 400 = #33D9CF, halo `rgb(51 217 207 / a)`),
-  for SMALL MARKS ONLY: eyebrow dash, the full stop that closes a heading (`.accent-dot`), icons
+  for SMALL MARKS ONLY: eyebrow dash, icons
   (hero features, Approach steps, play glyph), step numbers, checkmarks, the "Why" label, focus
   ring, selection, links, skip link. Never on buttons, cards, fills, the logo, headline words or
   product accents. Swap a mark's `198 210 228` cool-white halo for the aqua halo along with it.
@@ -132,7 +132,12 @@ Copy must match the mockup word-for-word, except for these owner-requested chang
 
 **`<Logo markHeight={32} wordmark tone="light" />`** — exists (`src/components/Logo.astro`):
 one inline SVG, hexagon mark in the platinum metal gradient (#FFFFFF → #D5DAE1 → #9AA1AB) +
-WARYMIND wordmark artwork (Cloud on dark; `tone="dark"` = one-colour navy for light grounds).
+WARYMIND wordmark artwork (Cloud on dark). **Light grounds (owner's choice): `tone="dark"` =
+gunmetal mark (#5A616C → #3A3F48 → #1C2027, the dark member of the metal family) + Deep Navy
+wordmark** — platinum is never used on white (1.3:1); the small cuts on light are flat Deep Navy.
+`public/logo.svg` (JSON-LD) is this light version; `IrLogo tone="dark"` follows the same rule.
+On light grounds the Signal accent needs its dark steps: `#0E7570` for text/links (5.5:1 on
+white), `#0F978F` for icons (3.6:1); `signal-400` is too light there (1.75:1).
 Lockup width = 4.7258 × markHeight;
 keep markHeight ≥ 30 (brand minimum 140 px wide) and 0.3 × markHeight clear space.
 `wordmark={false}` gives the mark alone; below 32 px wide it switches to the pixel-fitted
