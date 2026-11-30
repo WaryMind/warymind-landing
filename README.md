@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/logo-white.svg">
+    <img src="public/logo.svg" alt="WaryMind" width="300">
+  </picture>
+</p>
+
 # WaryMind — corporate website
 
 Security intelligence for modern infrastructure. Statik, tez va SEO-friendly landing sayt.
@@ -135,14 +142,19 @@ qilinadi. Batafsil: `design/tools/generators/terrain/README.md` va
 
 Rasmiy logo — `design/reference/brand-kit/svg/` dagi hexagon-W belgisi va maxsus chizilgan
 WARYMIND yozuvi (shrift emas, vektor). Geometriya o'zgarmaydi; ranglar loyiha palitrasida:
-belgi platina metall gradient `#FFFFFF → #D5DAE1 → #9AA1AB`, 32px dan kichikda tekis `#DFE3E9`, yozuv qora fonda
-`#F3F4F6`, oq fonda `#0B1220`. Saytda `<Logo />` komponenti ishlatiladi
-(`src/components/Logo.astro`).
+qora fonda belgi platina metall gradient `#FFFFFF → #D5DAE1 → #9AA1AB` (32px dan kichikda tekis
+`#DFE3E9`) + yozuv `#F3F4F6`; oq fonda belgi gunmetal `#5A616C → #3A3F48 → #1C2027` + yozuv
+`#0B1220`. Saytda `<Logo />` komponenti ishlatiladi (`src/components/Logo.astro`).
 
 ```bash
-python design/tools/build_logo.py    # public/logo*.svg, favicon.svg, src/lib/logo-geometry.ts
-node design/tools/build_icons.mjs    # apple-touch-icon, icon-192/512, favicon.ico, og.png
+python design/tools/build_logo.py            # public/logo*.svg, favicon.svg, src/lib/logo-geometry.ts
+node design/tools/build_icons.mjs            # apple-touch-icon, icon-192/512, favicon.ico, og.png
+python3 design/tools/build_social_avatars.py # design/exports/social/ — LinkedIn, GitHub va boshqa avatarlar
 ```
+
+Ijtimoiy tarmoq avatarlari (`design/exports/social/`): `warymind-avatar-dark-*.png` (asosiy:
+navy fon + platina belgi) va `warymind-avatar-light-*.png` (oq fon + gunmetal belgi), 1024 / 512 /
+400 px. Belgi doira ichida xavfsiz joylashgan — dumaloq va yumaloq-burchakli qirqishda ham kesilmaydi.
 
 ## Tekshiruv (QA)
 
