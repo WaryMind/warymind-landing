@@ -49,7 +49,8 @@ export const products = [
     tagline: "AI-powered incident investigation and response.",
     tags: ["IR", "Threat Analysis", "Automation"],
     accent: "brand", // platinum
-    icon: "activity",
+    // product card tile: "ir" = the WaryMind IR logo component (IrLogo.astro) in a pill
+    logo: "ir",
     visual: "/images/products/warymind-ir.svg",
     href: "#warymind-ir",
   },
@@ -59,7 +60,8 @@ export const products = [
     tagline: "Host security, hardening and continuous monitoring.",
     tags: ["EDR", "Hardening", "Compliance"],
     accent: "host", // blue / cyan
-    icon: "shield",
+    // product card tile: the SupremeHost logo (sentinel shield) as an image in the round tile
+    logo: "/images/products/supremehost-logo.svg",
     visual: "/images/products/supremehost.svg",
     href: "#supremehost",
   },

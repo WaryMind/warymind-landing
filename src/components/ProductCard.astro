@@ -11,10 +11,10 @@
  * layer reads, so lift, glow, float and arrow nudge stay in sync and reduced
  * motion only has to zero the distances.
  */
-import Activity from "@lucide/astro/icons/activity";
-import Shield from "@lucide/astro/icons/shield";
 import Eye from "@lucide/astro/icons/eye";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
+import IrLogo from "@/components/IrLogo.astro";
+import Logo from "@/components/Logo.astro";
 import { site, type Product } from "@/config/site";
 
 interface Props {
@@ -24,8 +24,12 @@ interface Props {
 
 const { product, class: className } = Astro.props;
 
-const icons = { activity: Activity, shield: Shield, eye: Eye } as const;
-const Icon = icons[product.icon];
+// Tile content: a product logo when the product has one, else a lucide icon.
+//   logo "ir"      → WaryMind IR logo (IrLogo.astro, mark + IR) in a pill-shaped tile
+//   logo "/…svg"   → logo image (e.g. SupremeHost's sentinel shield) in the round tile
+const logo = "logo" in product ? product.logo : undefined;
+const icons = { eye: Eye } as const;
+const Icon = "icon" in product ? icons[product.icon] : null;
 
 const titleId = `${product.id}-title`;
 // "by WaryMind" byline, except where the name already says it: WaryMind IR (owner's request)
@@ -49,11 +53,35 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
   </div>
 
   <div class="pc-body">
-    <span class="pc-icon" aria-hidden="true">
-      <Icon size={26} stroke-width={2} />
-    </span>
+    {
+      logo === "ir" ? (
+        <span class="pc-icon pc-icon-logo" aria-hidden="true">
+          <IrLogo height={20} label="" />
+        </span>
+      ) : logo ? (
+        <span class="pc-icon pc-icon-img" aria-hidden="true">
+          <img src={logo} alt="" width="36" height="36" decoding="async" />
+        </span>
+      ) : (
+        Icon && (
+          <span class="pc-icon" aria-hidden="true">
+            <Icon size={26} stroke-width={2} />
+          </span>
+        )
+      )
+    }
     <h3 id={titleId} class="pc-name">
-      {product.name}{showBy && <span class="pc-by"> by WaryMind</span>}
+      {product.name}
+      {
+        showBy && (
+          <span class="pc-by">
+            {/* the spaces keep the heading text "SupremeHost by WaryMind" (flex drops them visually) */}
+            <span class="pc-by-word"> by </span>
+            <Logo markHeight={18} label="" class="pc-by-logo" />
+            <span class="sr-only"> WaryMind</span>
+          </span>
+        )
+      }
     </h3>
     <p class="pc-tagline">{product.tagline}</p>
     <ul class="pc-tags" role="list" aria-label={`${product.name} focus areas`}>
@@ -477,6 +505,21 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
       0 0 6px color-mix(in oklab, var(--accent-glow) calc(55% * var(--glow-k)), transparent)
     );
   }
+  /* product logo instead of an icon: same 46px tile, stretched to a pill around the logo.
+     A logo carries no glow (BRAND.md §14), so the icon drop-shadow is switched off. */
+  .pc-icon-logo {
+    width: auto;
+    padding-inline: 0.875rem;
+  }
+  .pc-icon-logo :global(svg) {
+    filter: none;
+  }
+  /* logo image (full-colour artwork with its own shading): shown as supplied */
+  .pc-icon-img img {
+    display: block;
+    width: 2.25rem; /* 36px in the 46px tile */
+    height: 2.25rem;
+  }
   .pc[data-accent="host"] .pc-icon :global(path) {
     fill: color-mix(in oklab, var(--accent-icon) 16%, transparent);
   }
@@ -500,15 +543,25 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
     text-wrap: nowrap;
   }
   /* "by WaryMind" byline: its own line of small tracked caps under the product name */
+  /* "BY ⬢ WARYMIND": tracked caps "by" + the WaryMind lockup itself (mark + wordmark artwork).
+     Lockup 18px tall → its wordmark caps are 0.4 × 18 = 7.2px, the cap height of the 10px "BY",
+     and they sit centred on the mark, so flex centring puts both on one cap line. */
   .pc-by {
-    display: block;
-    margin-top: 0.3125rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem; /* + the 0.22em tracking after "Y" ≈ the wordmark's own letter gap × 2 */
+    width: fit-content;
+    margin-top: 0.375rem;
     font-size: 0.625rem; /* 10px */
-    line-height: 1.2;
+    line-height: 1;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--color-fg-muted);
+  }
+  .pc-by-word {
+    /* trim the line box to the caps (where supported) so centring aligns cap to cap */
+    text-box: trim-both cap alphabetic;
   }
 
   .pc-tagline {
