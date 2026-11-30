@@ -1,17 +1,17 @@
 ---
 /**
- * Hero (#top): headline + CTAs + feature row on the left, the glowing
- * liquid W over the dotted particle wave on the right.
+ * Hero (#top): headline + CTAs + feature row on the left, the product showcase on the right:
+ * a brushed-titanium device standing in a dark mountain lake, cycling through the three
+ * product dashboards (HeroShowcase; tour controls under the device).
  *
  * Layout
- *   ≥ lg  two-column grid ("copy stage" / "features features"); the wave is
- *         positioned against the section (bottom-right, bleeds to the edge).
- *   < lg  single column: copy → W + wave → 2×2 feature grid.
+ *   ≥ lg  two-column grid ("copy stage" / "features features"); the showcase is right-aligned
+ *         in the stage column and overhangs the content column (it owns its width/overhang).
+ *   < lg  single column: copy → showcase (+ controls) → 2×2 / 4-up feature row.
  *
- * The wave wrapper lives inside `.hero-stage`, which is `position: relative`
- * below lg (wave sits under the W) and `static` at lg+ (wave falls through to
- * the section). Nothing between the stage and the section may be positioned
- * or transformed, so the reveal transform sits on `.hero-w` only.
+ * The mountains are baked WebPs (design/tools/generators/terrain/) that bleed out of the
+ * showcase box; .hero's overflow clips them. LiquidW (the platinum hexagon-W) and the hero
+ * particle wave are no longer mounted here; Why / Footer keep the particle-wave motif.
  */
 import { site } from "@/config/site";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
@@ -19,8 +19,7 @@ import ShieldHalf from "@lucide/astro/icons/shield-half";
 import Layers from "@lucide/astro/icons/layers";
 import Cpu from "@lucide/astro/icons/cpu";
 import Zap from "@lucide/astro/icons/zap";
-import LiquidW from "./LiquidW.astro";
-import ParticleWave from "./ParticleWave.astro";
+import HeroShowcase from "./HeroShowcase.astro";
 import OverviewDialog from "./OverviewDialog.astro";
 
 // `accent` = a soft duotone fill drawn under each lucide outline (24×24 space)
@@ -56,7 +55,7 @@ const features = [
 ---
 
 <section id="top" class="hero relative isolate overflow-hidden" aria-labelledby="hero-title">
-  <!-- atmosphere: dark base, warm corner, vignette -->
+  <!-- atmosphere: dark base, cool corner light, vignette -->
   <div class="hero-atmo pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
 
   <div class="hero-grid container-site" data-reveal-group>
@@ -101,16 +100,9 @@ const features = [
       </div>
     </div>
 
-    <!-- visual: glowing W over the particle wave (decorative) -->
-    <div class="hero-stage" aria-hidden="true">
-      <div class="hero-w" data-reveal="scale" data-reveal-delay="0.32">
-        <span class="hero-w-halo"></span>
-        <span class="hero-w-floor"></span>
-        <LiquidW class="relative" />
-      </div>
-      <div class="hero-wave" data-reveal="fade" data-reveal-delay="0.32">
-        <ParticleWave variant="hero" />
-      </div>
+    <!-- visual: product showcase (the region itself is not aria-hidden: it holds controls) -->
+    <div class="hero-stage">
+      <HeroShowcase />
     </div>
 
     <ul class="hero-features relative z-[3]" role="list">
@@ -156,19 +148,19 @@ const features = [
   }
 
   .hero-atmo {
+    --hero-lake: 50% 78%;
     background:
       /* vignette: darken the far edges, keep the centre clean */
       radial-gradient(130% 110% at 55% 38%, transparent 58%, rgb(2 4 6 / 0.5) 100%),
-      /* faint warm ember light washing down the top of the left edge (mockup: ~110px deep, ~230px tall) */
+      /* faint cool light washing down the top of the left edge (mockup: ~110px deep, ~230px tall) */
       radial-gradient(
           7.5rem 14rem at 0 2.5rem,
-          rgb(255 66 0 / 0.1),
-          rgb(255 66 0 / 0.05) 45%,
+          rgb(198 210 228 / 0.045),
+          rgb(198 210 228 / 0.02) 45%,
           transparent 100%
         ),
-      radial-gradient(18rem 12rem at 0 0, rgb(255 80 0 / 0.035), transparent 100%),
-      /* low ember haze along the bottom-right, where the wave lives */
-      radial-gradient(44rem 16rem at 82% 100%, rgb(255 98 0 / 0.07), transparent 72%),
+      /* faint lake glow under the device (the baked mountains carry the bright streak) */
+      radial-gradient(44rem 16rem at var(--hero-lake, 50% 78%), rgb(198 210 228 / 0.03), transparent 72%),
       /* very dark cold base */
       linear-gradient(
           180deg,
@@ -178,6 +170,12 @@ const features = [
         );
   }
 
+  @media (min-width: 64rem) {
+    .hero-atmo {
+      --hero-lake: 72% 88%;
+    }
+  }
+
   .hero-hairline {
     z-index: 4;
     background: linear-gradient(
@@ -185,7 +183,7 @@ const features = [
       transparent 0%,
       rgb(255 255 255 / 0.07) 12%,
       rgb(255 255 255 / 0.09) 50%,
-      rgb(255 170 90 / 0.14) 78%,
+      rgb(198 210 228 / 0.14) 78%,
       transparent 100%
     );
   }
@@ -256,6 +254,8 @@ const features = [
     font-weight: 750;
     letter-spacing: -0.026em;
     word-spacing: 0.03em;
+    /* platinum, so the white .text-gradient-brand accent line reads as the lit word */
+    color: var(--color-brand-300);
   }
   @media (min-width: 40rem) {
     .hero-title {
@@ -263,7 +263,7 @@ const features = [
       font-size: clamp(2.125rem, 2.4vw + 1.03rem, 3.5rem);
     }
   }
-  /* the mockup sets the orange line ~18% larger than the two white lines */
+  /* the mockup sets the accent (metal) line ~18% larger than the two white lines */
   .hero-title-accent {
     display: block;
     width: fit-content;
@@ -335,7 +335,7 @@ const features = [
   }
   .hero-play {
     color: var(--color-brand-500);
-    filter: drop-shadow(0 0 6px rgb(255 138 0 / 0.55));
+    filter: drop-shadow(0 0 6px rgb(198 210 228 / 0.4));
     transition: transform 0.35s var(--ease-out-quart, ease);
   }
   .hero-btn-ghost:hover .hero-play {
@@ -364,116 +364,15 @@ const features = [
     grid-area: stage;
     position: relative;
     margin-top: clamp(2.75rem, 1rem + 6vw, 4rem);
-    padding-bottom: clamp(3rem, 1rem + 9vw, 5.5rem);
   }
-  .hero-w {
-    position: relative;
-    z-index: 2;
-    width: 88%;
-    max-width: 520px;
-    margin-inline: auto;
-  }
-  /* big soft orange glow behind the W */
-  .hero-w-halo {
-    position: absolute;
-    left: -32%;
-    right: -32%;
-    top: -70%;
-    bottom: -80%;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      /* hot core right behind the letter */
-      radial-gradient(36% 30% at 50% 50%, rgb(255 118 0 / 0.15), transparent 100%),
-      /* wide, soft ambient that warms the whole right half */
-      radial-gradient(
-          50% 50% at 50% 52%,
-          rgb(255 104 0 / 0.16),
-          rgb(255 88 0 / 0.075) 48%,
-          rgb(255 80 0 / 0.028) 76%,
-          transparent 100%
-        );
-  }
-  /* warm light pooling on the "floor" just under the W */
-  .hero-w-floor {
-    position: absolute;
-    left: -4%;
-    right: -4%;
-    top: 80%;
-    height: 70%;
-    z-index: -1;
-    pointer-events: none;
-    background: radial-gradient(
-      closest-side,
-      rgb(255 130 10 / 0.5),
-      rgb(255 96 0 / 0.19) 55%,
-      transparent 100%
-    );
-    filter: blur(10px);
-  }
-
-  .hero-wave {
-    position: absolute;
-    z-index: 1;
-    left: calc(-1 * clamp(1rem, 5vw, 3.25rem));
-    right: calc(-1 * clamp(1rem, 5vw, 3.25rem));
-    bottom: 0;
-    height: min(62vw, 24rem);
-    pointer-events: none;
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 0%, #000 30%, #000 100%),
-      linear-gradient(to bottom, transparent 0%, #000 45%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to right, transparent 0%, #000 30%, #000 100%),
-      linear-gradient(to bottom, transparent 0%, #000 45%);
-    mask-composite: intersect;
-  }
-
   @media (min-width: 64rem) {
     .hero-stage {
-      /* static: lets .hero-wave position against the section */
-      position: static;
+      /* the showcase sits at the top of the stage column, flush right (it sets its own
+         width and overhang past the content column) */
       display: flex;
       justify-content: flex-end;
       align-items: flex-start;
       margin: 0;
-      padding: 0;
-    }
-    .hero-w {
-      width: 90%;
-      max-width: none;
-      /* ≈ x 550–965, y 148–323 at 1024 (mockup W incl. its depth: y 145–333) */
-      margin: clamp(1.75rem, 4.6vw, 4.25rem) 0.5rem 0 0;
-    }
-    /* The hero wave preset is authored in a 1024×420 box anchored bottom-right
-       (≈ mockup y 45–465), so give it the full section width and ~90% height:
-       at 1024 it maps 1:1, wider screens scale it up from the right edge. */
-    .hero-wave {
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 90%;
-      -webkit-mask-image:
-        linear-gradient(
-          to right,
-          transparent 0%,
-          transparent 44%,
-          rgb(0 0 0 / 0.3) 56%,
-          rgb(0 0 0 / 0.75) 66%,
-          #000 76%
-        ),
-        linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.6) 30%, #000 50%);
-      mask-image:
-        linear-gradient(
-          to right,
-          transparent 0%,
-          transparent 44%,
-          rgb(0 0 0 / 0.3) 56%,
-          rgb(0 0 0 / 0.75) 66%,
-          #000 76%
-        ),
-        linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.6) 30%, #000 50%);
     }
   }
 
@@ -493,7 +392,7 @@ const features = [
     gap: 0.625rem;
   }
   .hero-feature :global(.hero-feature-icon) {
-    filter: drop-shadow(0 0 7px rgb(255 128 0 / 0.35));
+    filter: drop-shadow(0 0 7px rgb(198 210 228 / 0.22));
   }
   .hero-feature-label {
     font-size: 0.8125rem;
@@ -501,7 +400,7 @@ const features = [
     font-weight: 500;
     letter-spacing: -0.005em;
     color: var(--color-fg-soft, #d5dae1);
-    /* dark halo keeps the labels crisp where the wave's first dots reach them */
+    /* dark halo keeps the labels crisp over the lake light */
     text-shadow:
       0 0 2px rgb(6 10 19 / 0.7),
       0 1px 12px rgb(6 10 19 / 0.9);

@@ -4,12 +4,12 @@
 // (performance.now() around each draw, rebuild excluded), rAF intervals and long tasks:
 // first at the top (hero), then with #why and #site-footer in view.
 //
-//   node design/tools/particle-wave-perf.mjs [width=1440] [height=900] [dpr=1] [url=http://127.0.0.1:4321/]
+//   node design/tools/particle-wave-perf.mjs [width=1440] [height=900] [dpr=1] [url=http://localhost:4321/]
 import { chromium } from "./pw.mjs";
 const width = Number(process.argv[2] ?? 1440),
   height = Number(process.argv[3] ?? 900),
   dpr = Number(process.argv[4] ?? 1);
-const url = process.argv[5] ?? "http://127.0.0.1:4321/";
+const url = process.argv[5] ?? "http://localhost:4321/";
 const browser = await chromium.launch({
   args: ["--enable-gpu-rasterization", "--ignore-gpu-blocklist"],
 });

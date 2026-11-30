@@ -1,0 +1,970 @@
+<!doctype html>
+<!--
+  WaryMind IR console mock — open incident investigation INC-2417 (960 x 600, rendered at 2x).
+  Render: node design/tools/generators/screens/render.mjs warymind-ir
+  All data is fictional and seeded; IPs are documentation ranges only, hosts are generic.
+  Consistency:
+    clock: incident opened 02:14:22 (LSASS alert), "now" 04:28:10, SLA 4h -> due 06:14:22,
+           remaining 1h 46m 12s, elapsed 2h 13m 48s / 4h = 56%.
+    alerts 7 = 2 critical + 4 high + 1 medium; 3 existed at 02:14 -> +4 since opened.
+    affected assets 4 = 2 hosts (build-03, db-02) + 1 account (svc-ci) + 1 IP (203.0.113.24);
+           2 at 02:14 (svc-ci, build-03) -> +2. Graph = those 4 + 2 processes = 6 nodes.
+    evidence 12.1 GB = 8.2 GB memory + 1.4 GB EVTX + 18 MB prefetch + 2.5 GB capture.
+    sidebar: Incidents badge 3 open (INC-2417 critical, INC-2414 high, INC-2409 medium); 2 of them pinned.
+           Section labels kept at 3 (+ Pinned), like leakwatch, so the side-foot stays inside 600px.
+    keep-out: the AI Analyst card's lower-right corner is behind the hero rock, so its Run chips
+           end above y 500 (2 actions) and the card ends on a short left-aligned "Ask a follow-up".
+-->
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>WaryMind IR — INC-2417</title>
+    <link rel="stylesheet" href="shell.css" />
+    <script src="lib.js"></script>
+  </head>
+  <body data-accent="brand">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <aside class="side">
+        <div class="side-brand">
+          <span class="brand-mark"><i class="ic" data-i="activity"></i></span>
+          <div class="brand-text">
+            <!-- no "by WaryMind" line: the name already says it (owner's call) -->
+            <span class="brand-name">WaryMind IR</span>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <div class="nav-label">Respond</div>
+          <a class="nav-item"><i class="ic" data-i="layout-dashboard"></i>Overview</a>
+          <a class="nav-item is-active"><i class="ic" data-i="siren"></i>Incidents<span class="nav-badge is-alert">3</span></a>
+          <a class="nav-item"><i class="ic" data-i="scan-search"></i>Investigations<span class="nav-badge">2</span></a>
+          <a class="nav-item"><i class="ic" data-i="archive"></i>Evidence</a>
+          <a class="nav-item"><i class="ic" data-i="chart-gantt"></i>Timeline</a>
+          <div class="nav-label">Automate</div>
+          <a class="nav-item"><i class="ic" data-i="workflow"></i>Playbooks</a>
+          <a class="nav-item"><i class="ic" data-i="file-chart-column"></i>Reports</a>
+          <div class="nav-label">Pinned</div>
+          <a class="nav-item pin"><span class="pin-dot"><span class="sev crit"></span></span><span class="pin-id">INC-2417</span>build-03</a>
+          <a class="nav-item pin"><span class="pin-dot"><span class="sev med"></span></span><span class="pin-id">INC-2409</span>web-01</a>
+        </nav>
+
+        <div class="side-foot">
+          <a class="nav-item"><i class="ic" data-i="settings"></i>Settings</a>
+          <div class="side-card">
+            <div class="side-card-title"><i class="ic ic-sm acc" data-i="radio-tower"></i>Collectors</div>
+            <div class="side-card-sub">44 of 46 endpoints reporting</div>
+            <div class="meter is-acc" style="--v: 0.957"></div>
+          </div>
+          <div class="user">
+            <span class="avatar">LA</span>
+            <div>
+              <div class="user-name">Lead Analyst</div>
+              <div class="user-role">example.org</div>
+            </div>
+            <i class="ic ic-sm" data-i="chevrons-up-down"></i>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ================= main ================= -->
+      <main class="main">
+        <header class="topbar">
+          <div class="page-head">
+            <h1 class="page-title"><span class="inc-id">INC-2417</span><span class="sep">·</span>Credential theft on build server</h1>
+            <div class="page-sub">
+              <span class="chip crit dot">Critical</span>
+              <span class="state">Investigating</span>
+              <span class="sep">·</span>Opened 02:14
+              <span class="sep">·</span><span class="who"><span class="avatar sm">DK</span>Assigned to DK</span>
+            </div>
+          </div>
+          <div class="top-actions">
+            <div class="ctl search"><i class="ic" data-i="search"></i>Search entities, IOCs…<span class="kbd">Ctrl K</span></div>
+            <div class="ctl"><i class="ic" data-i="calendar"></i>Last 24h<i class="ic chev" data-i="chevron-down"></i></div>
+            <div class="ctl icon-btn"><i class="ic" data-i="bell"></i><span class="dot"></span></div>
+            <span class="avatar">LA</span>
+          </div>
+        </header>
+
+        <section class="content">
+          <!-- ---------- incident facts ---------- -->
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="gauge"></i></span><span class="kpi-label">Risk score</span>
+              <span class="delta is-bad"><i class="ic" data-i="arrow-up-right"></i>+54</span>
+            </div>
+            <div class="kpi-main"><span class="kpi-value">88<small>/100</small></span><div class="kpi-spark" id="sp-risk"></div></div>
+            <div class="kpi-foot">Critical since 02:14 · was 34</div>
+          </div>
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="waypoints"></i></span><span class="kpi-label">Affected assets</span>
+              <span class="delta is-bad"><i class="ic" data-i="arrow-up-right"></i>+2</span>
+            </div>
+            <div class="kpi-main">
+              <span class="kpi-value">4</span>
+              <div class="ent">
+                <span><i class="ic" data-i="user"></i></span>
+                <span class="is-hit"><i class="ic" data-i="server"></i></span>
+                <span class="is-hit"><i class="ic" data-i="database"></i></span>
+                <span class="is-bad"><i class="ic" data-i="globe"></i></span>
+              </div>
+            </div>
+            <div class="kpi-foot">2 hosts · 1 account · 1 IP</div>
+          </div>
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="timer"></i></span><span class="kpi-label">SLA remaining</span>
+              <span class="delta is-flat">of 4h</span>
+            </div>
+            <div class="kpi-main">
+              <span class="kpi-value">1<small>h</small> 46<small>m</small></span>
+              <div class="sla" title="2h 13m of 4h elapsed">
+                <span style="--v: 1"></span><span style="--v: 1"></span><span style="--v: 0.23"></span><span style="--v: 0"></span>
+              </div>
+            </div>
+            <div class="kpi-foot">Due 06:14 · 56% elapsed</div>
+          </div>
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="bell-ring"></i></span><span class="kpi-label">Correlated alerts</span>
+              <span class="delta is-bad"><i class="ic" data-i="arrow-up-right"></i>+4</span>
+            </div>
+            <div class="kpi-main"><span class="kpi-value">7</span><div class="kpi-spark" id="sp-alerts"></div></div>
+            <div class="kpi-foot">2 critical · 4 high · 1 medium</div>
+          </div>
+
+          <!-- ---------- attack timeline (rows 2-3, left) ---------- -->
+          <div class="card c-4 r-2 tl-card">
+            <div class="card-head">
+              <span class="card-title">Attack Timeline</span>
+              <span class="card-sub">5 events</span>
+              <div class="end"><span class="tl-tag"><i class="ic ic-xs" data-i="crosshair"></i>ATT&amp;CK</span></div>
+            </div>
+            <ol class="tl">
+              <li class="tl-item">
+                <span class="tl-node"><i class="ic" data-i="log-in"></i></span>
+                <div class="tl-body">
+                  <div class="tl-top"><span class="tl-time">02:09:41</span><span class="chip acc">Valid Accounts</span></div>
+                  <div class="tl-title">Initial access via VPN</div>
+                  <div class="tl-meta">svc-ci · from 198.51.100.23</div>
+                </div>
+              </li>
+              <li class="tl-item">
+                <span class="tl-node"><i class="ic" data-i="square-terminal"></i></span>
+                <div class="tl-body">
+                  <div class="tl-top"><span class="tl-time">02:11:07</span><span class="chip acc">PowerShell</span></div>
+                  <div class="tl-title">Encoded PowerShell run</div>
+                  <div class="tl-meta">build-03 · powershell.exe -enc</div>
+                </div>
+              </li>
+              <li class="tl-item is-crit">
+                <span class="tl-node"><i class="ic" data-i="key-round"></i></span>
+                <div class="tl-body">
+                  <div class="tl-top"><span class="tl-time">02:14:22</span><span class="chip acc">LSASS Memory</span></div>
+                  <div class="tl-title">LSASS memory access</div>
+                  <div class="tl-meta">build-03 · incident opened</div>
+                </div>
+              </li>
+              <li class="tl-item">
+                <span class="tl-node"><i class="ic" data-i="network"></i></span>
+                <div class="tl-body">
+                  <div class="tl-top"><span class="tl-time">02:26:50</span><span class="chip acc">SMB/Admin Shares</span></div>
+                  <div class="tl-title">Lateral movement to db-02</div>
+                  <div class="tl-meta">svc-ci · ADMIN$ write via SMB</div>
+                </div>
+              </li>
+              <li class="tl-item is-ok">
+                <span class="tl-node"><i class="ic" data-i="shield-check"></i></span>
+                <div class="tl-body">
+                  <div class="tl-top"><span class="tl-time">02:41:33</span><span class="chip ok">Blocked</span></div>
+                  <div class="tl-title">Exfiltration attempt blocked</div>
+                  <div class="tl-meta">db-02 to 203.0.113.24 · 412 MB</div>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- ---------- entity graph (row 2, middle) ---------- -->
+          <div class="card c-4 g-card">
+            <div class="card-head">
+              <span class="card-title">Entity Graph</span>
+              <span class="card-sub">6 nodes</span>
+              <div class="end"><i class="ic more" data-i="maximize-2"></i></div>
+            </div>
+            <div class="graph" id="graph"></div>
+          </div>
+
+          <!-- ---------- AI analyst (rows 2-3, right) ---------- -->
+          <div class="card c-4 r-2 ai">
+            <div class="card-head">
+              <span class="ai-mark"><i class="ic" data-i="sparkles"></i></span>
+              <span class="card-title">AI Analyst</span>
+              <span class="card-sub">updated 2m ago</span>
+              <div class="end"><i class="ic more" data-i="ellipsis"></i></div>
+            </div>
+            <div class="card-body ai-body">
+              <div class="ai-top">
+                <div class="ring" id="conf" style="width: 58px; height: 58px">
+                  <div class="ring-center"><span class="ring-value">94<small>%</small></span></div>
+                </div>
+                <div class="ai-conf">
+                  <b>High confidence</b>
+                  <span>7 alerts · 4 evidence sources</span>
+                  <span class="ai-verdict"><i class="ic ic-xs" data-i="badge-check"></i>True positive</span>
+                </div>
+              </div>
+              <p class="ai-text">
+                Stolen <b>svc-ci</b> credentials ran encoded PowerShell on <b>build-03</b> and moved to <b>db-02</b>.
+                Exfiltration was blocked.
+              </p>
+              <div class="ai-label">Key findings</div>
+              <ol class="ai-find">
+                <li><span class="n">1</span>VPN logon from a new network</li>
+                <li><span class="n">2</span>powershell.exe read LSASS memory</li>
+                <li><span class="n">3</span>412 MB staged on db-02 for upload</li>
+              </ol>
+              <div class="ai-label">Recommended actions</div>
+              <div class="ai-acts">
+                <div class="act">
+                  <i class="ic" data-i="monitor-off"></i><span class="act-t">Isolate build-03</span><span class="btn">Run</span>
+                </div>
+                <div class="act">
+                  <i class="ic" data-i="rotate-ccw-key"></i><span class="act-t">Reset svc-ci credentials</span><span class="btn ghost">Run</span>
+                </div>
+              </div>
+              <!-- bottom of this card sits in the hero's rock keep-out (README "Keep-out zone"):
+                   only short, left-aligned content here -->
+              <div class="ai-ask"><i class="ic" data-i="message-square-text"></i><span>Ask a follow-up</span></div>
+            </div>
+          </div>
+
+          <!-- ---------- evidence (row 3, middle) ---------- -->
+          <div class="card c-4 ev">
+            <div class="card-head">
+              <span class="card-title">Evidence Collected</span>
+              <span class="card-sub">12.1 GB</span>
+              <div class="end"><i class="ic more" data-i="ellipsis"></i></div>
+            </div>
+            <div class="rows compact">
+              <div class="row">
+                <span class="ev-ic"><i class="ic" data-i="memory-stick"></i></span>
+                <div class="cell">
+                  <div class="row-title">Memory image</div>
+                  <div class="row-meta">build-03 · 8.2 GB</div>
+                </div>
+                <span class="chip ok">Hashed</span>
+              </div>
+              <div class="row">
+                <span class="ev-ic"><i class="ic" data-i="scroll-text"></i></span>
+                <div class="cell">
+                  <div class="row-title">EVTX logs</div>
+                  <div class="row-meta">2 hosts · 1.4 GB</div>
+                </div>
+                <span class="chip ok">Parsed</span>
+              </div>
+              <div class="row">
+                <span class="ev-ic"><i class="ic" data-i="file-clock"></i></span>
+                <div class="cell">
+                  <div class="row-title">Prefetch</div>
+                  <div class="row-meta">build-03 · 214 files</div>
+                </div>
+                <span class="chip acc">Parsing</span>
+              </div>
+              <div class="row">
+                <span class="ev-ic"><i class="ic" data-i="ethernet-port"></i></span>
+                <div class="cell">
+                  <div class="row-title">Network capture</div>
+                  <div class="row-meta">db-02 · 2.5 GB</div>
+                </div>
+                <span class="chip low">Uploading</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <style>
+      /* ---------- topbar: incident header ---------- */
+      .inc-id {
+        color: var(--fg-muted);
+        font-weight: 650;
+      }
+      .page-title .sep {
+        padding: 0 6px;
+      }
+      .page-sub {
+        gap: 7px;
+      }
+      .page-sub .sep {
+        padding: 0;
+      }
+      .page-sub .chip {
+        height: 16px;
+        padding: 0 6px;
+        gap: 4px;
+        font-size: 9px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .state {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--fg-soft);
+        font-weight: 600;
+      }
+      .state::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--acc-hi);
+        box-shadow: 0 0 0 2.5px rgb(var(--acc-rgb) / 0.22);
+      }
+      .who {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--fg-muted);
+      }
+      .who .avatar.sm {
+        width: 16px;
+        height: 16px;
+        font-size: 8px;
+        letter-spacing: 0;
+      }
+
+      /* ---------- sidebar: pinned incidents (same pattern as leakwatch) ---------- */
+      .nav-item.pin {
+        height: 26px;
+        gap: 9px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .pin-dot {
+        width: 15px;
+        display: grid;
+        place-items: center;
+      }
+      .pin-dot .sev {
+        width: 6px;
+        height: 6px;
+      }
+      .pin-id {
+        margin-right: -3px;
+        font-weight: 650;
+        color: var(--fg-soft);
+      }
+
+      /* ---------- KPI extras ---------- */
+      .kpi-value small + small {
+        margin-left: 1px;
+      }
+      .ent {
+        margin-left: auto;
+        display: flex;
+        gap: 4px;
+        padding-bottom: 1px;
+      }
+      .ent span {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        color: var(--acc-text);
+        background: rgb(var(--acc-rgb) / 0.08);
+        box-shadow: inset 0 0 0 1px rgb(var(--acc-rgb) / 0.24);
+      }
+      .ent span {
+        position: relative;
+      }
+      .ent span.is-hit::after {
+        content: "";
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--crit);
+        box-shadow: 0 0 0 1.5px var(--card);
+      }
+      .ent span.is-bad {
+        color: var(--high);
+        background: rgb(var(--crit-rgb) / 0.12);
+        box-shadow: inset 0 0 0 1px rgb(var(--crit-rgb) / 0.4);
+      }
+      .ent .ic {
+        width: 11px;
+        height: 11px;
+        stroke-width: 2.1;
+      }
+      /* SLA: 4 one-hour segments, 2h 13m 48s elapsed */
+      .sla {
+        margin-left: auto;
+        margin-bottom: 4px;
+        display: flex;
+        gap: 3px;
+        width: 64px;
+      }
+      .sla span {
+        position: relative;
+        flex: 1;
+        height: 6px;
+        border-radius: 2px;
+        background: rgb(255 255 255 / 0.07);
+        overflow: hidden;
+      }
+      .sla span::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: calc(var(--v) * 100%);
+        background: linear-gradient(90deg, var(--acc-deep), var(--acc-text));
+        box-shadow: 0 0 6px rgb(var(--acc-rgb) / 0.6);
+      }
+
+      /* ---------- attack timeline ---------- */
+      .tl-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 18px;
+        padding: 0 7px 0 6px;
+        border-radius: 9px;
+        font-size: 9.5px;
+        font-weight: 650;
+        letter-spacing: 0.02em;
+        color: var(--acc-text);
+        background: rgb(var(--acc-rgb) / 0.08);
+        box-shadow: inset 0 0 0 1px rgb(var(--acc-rgb) / 0.22);
+        white-space: nowrap;
+      }
+      .tl {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        margin: 0;
+        padding: 2px 0 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .tl::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        top: 16px;
+        bottom: 34px;
+        width: 1px;
+        background: linear-gradient(180deg, rgb(var(--acc-rgb) / 0.5), rgb(var(--acc-rgb) / 0.18));
+      }
+      .tl-item {
+        position: relative;
+        display: grid;
+        grid-template-columns: 25px minmax(0, 1fr);
+        column-gap: 11px;
+      }
+      .tl-node {
+        position: relative;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: var(--acc-text);
+        background: radial-gradient(90% 90% at 30% 20%, rgb(255 255 255 / 0.1), transparent 60%), var(--raised);
+        box-shadow:
+          inset 0 0 0 1px rgb(var(--acc-rgb) / 0.5),
+          0 0 0 3px var(--card),
+          0 0 14px -3px rgb(var(--glow-rgb) / 0.55);
+      }
+      .tl-node .ic {
+        width: 12px;
+        height: 12px;
+        stroke-width: 2;
+      }
+      .tl-item.is-crit .tl-node {
+        color: var(--high);
+        background: linear-gradient(rgb(var(--crit-rgb) / 0.16), rgb(var(--crit-rgb) / 0.16)), var(--raised);
+        box-shadow:
+          inset 0 0 0 1px rgb(var(--crit-rgb) / 0.7),
+          0 0 0 3px var(--card),
+          0 0 14px -2px rgb(var(--crit-rgb) / 0.55);
+      }
+      .tl-item.is-ok .tl-node {
+        color: var(--ok);
+        background: linear-gradient(rgb(var(--ok-rgb) / 0.12), rgb(var(--ok-rgb) / 0.12)), var(--raised);
+        box-shadow:
+          inset 0 0 0 1px rgb(var(--ok-rgb) / 0.55),
+          0 0 0 3px var(--card);
+      }
+      .tl-body {
+        min-width: 0;
+      }
+      .tl-top {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 18px;
+        margin-top: 3px;
+      }
+      .tl-top .chip {
+        margin-left: auto;
+        height: 17px;
+        padding: 0 6px;
+        font-size: 9.5px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+      }
+      .tl-time {
+        font-size: 10px;
+        font-weight: 650;
+        color: var(--fg-subtle);
+        letter-spacing: 0.01em;
+      }
+      .tl-item.is-crit .tl-time {
+        color: var(--high);
+      }
+      .tl-title {
+        margin-top: 3px;
+        font-size: 12px;
+        font-weight: 650;
+        color: var(--fg);
+        letter-spacing: -0.005em;
+        line-height: 1.3;
+      }
+      .tl-meta {
+        margin-top: 1px;
+        font-size: 10px;
+        color: var(--fg-subtle);
+        line-height: 1.3;
+      }
+
+      /* ---------- entity graph ---------- */
+      .graph {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+      }
+      .graph > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .g-node {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transform: translate(-50%, -15px);
+        white-space: nowrap;
+      }
+      .g-dot {
+        position: relative;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: var(--acc-text);
+        background: radial-gradient(90% 90% at 30% 20%, rgb(255 255 255 / 0.12), transparent 60%), var(--raised);
+        box-shadow:
+          inset 0 0 0 1px rgb(var(--acc-rgb) / 0.55),
+          0 0 0 3px var(--card),
+          0 0 16px -3px rgb(var(--glow-rgb) / 0.6);
+      }
+      .g-dot .ic {
+        width: 14px;
+        height: 14px;
+        stroke-width: 1.9;
+      }
+      .g-node.is-hit .g-dot {
+        box-shadow:
+          inset 0 0 0 1px rgb(var(--acc-rgb) / 0.55),
+          0 0 0 3px var(--card),
+          0 0 16px -3px rgb(var(--glow-rgb) / 0.6);
+      }
+      .g-node.is-hit .g-dot::after {
+        content: "";
+        position: absolute;
+        top: -1px;
+        right: -1px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--crit);
+        box-shadow: 0 0 0 2px var(--card);
+      }
+      .g-node.is-bad .g-dot {
+        color: var(--high);
+        background: linear-gradient(rgb(var(--crit-rgb) / 0.15), rgb(var(--crit-rgb) / 0.15)), var(--raised);
+        box-shadow:
+          inset 0 0 0 1px rgb(var(--crit-rgb) / 0.65),
+          0 0 0 3px var(--card),
+          0 0 16px -3px rgb(var(--crit-rgb) / 0.55);
+      }
+      .g-node.is-proc .g-dot {
+        width: 26px;
+        height: 26px;
+        margin: 2px 0;
+        border-radius: 8px;
+      }
+      /* top row: labels above the node, so edges never cross them */
+      .g-node.is-up {
+        transform: translate(-50%, calc(-100% + 15px));
+      }
+      .g-node.is-up .g-dot {
+        order: 3;
+      }
+      .g-node.is-up .g-name {
+        margin-top: 0;
+      }
+      .g-node.is-up .g-type {
+        margin-bottom: 5px;
+      }
+      .g-name {
+        margin-top: 5px;
+        font-size: 10px;
+        font-weight: 650;
+        color: var(--fg-soft);
+        line-height: 1.2;
+      }
+      .g-type {
+        font-size: 9px;
+        font-weight: 550;
+        color: var(--fg-subtle);
+        line-height: 1.25;
+      }
+      .g-edge {
+        fill: none;
+        stroke: rgb(var(--acc-rgb) / 0.62);
+        stroke-width: 1.4;
+        stroke-linecap: round;
+      }
+      .g-edge.is-dash {
+        stroke-dasharray: 3 3;
+      }
+      .g-edge.is-bad {
+        stroke: rgb(var(--crit-rgb) / 0.7);
+      }
+      .g-pill {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        height: 16px;
+        padding: 0 5px;
+        border-radius: 8px;
+        font-size: 9px;
+        font-weight: 650;
+        letter-spacing: 0.02em;
+        color: var(--fg-muted);
+        background: var(--card);
+        box-shadow: inset 0 0 0 1px var(--line-2);
+        white-space: nowrap;
+      }
+      .g-pill.is-ok {
+        width: 17px;
+        height: 17px;
+        padding: 0;
+        justify-content: center;
+        color: var(--ok);
+        background: linear-gradient(rgb(var(--ok-rgb) / 0.12), rgb(var(--ok-rgb) / 0.12)), var(--card);
+        box-shadow: inset 0 0 0 1px rgb(var(--ok-rgb) / 0.5);
+      }
+      .g-pill .ic {
+        width: 9px;
+        height: 9px;
+        stroke-width: 2.4;
+      }
+
+      /* ---------- evidence ---------- */
+      .ev .row {
+        --cols: 26px minmax(0, 1fr) auto;
+      }
+      .ev-ic {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        color: var(--acc-text);
+        background: rgb(var(--acc-rgb) / 0.07);
+        box-shadow: inset 0 0 0 1px var(--line-2);
+      }
+      .ev-ic .ic {
+        width: 13px;
+        height: 13px;
+      }
+      .ev .chip {
+        width: 64px;
+        padding: 0;
+        justify-content: center;
+      }
+
+      /* ---------- AI analyst ---------- */
+      .ai-mark {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        margin-right: -2px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        color: var(--acc-hi);
+        background: linear-gradient(180deg, rgb(var(--acc-rgb) / 0.32), rgb(var(--acc-rgb) / 0.1));
+        box-shadow:
+          inset 0 0 0 1px rgb(var(--acc-rgb) / 0.42),
+          0 0 14px -3px rgb(var(--glow-rgb) / 0.8);
+      }
+      .ai-mark .ic {
+        width: 12px;
+        height: 12px;
+        stroke-width: 2;
+      }
+      .ai::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(260px 140px at 100% 0%, rgb(var(--glow-rgb) / 0.07), transparent 70%);
+      }
+      .ai-top {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .ai-conf {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .ai-conf b {
+        font-size: 12.5px;
+        font-weight: 680;
+        color: var(--fg);
+      }
+      .ai-conf span {
+        font-size: 10px;
+        color: var(--fg-subtle);
+        white-space: nowrap;
+      }
+      .ai-conf .ai-verdict {
+        margin-top: 3px;
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 17px;
+        padding: 0 6px;
+        border-radius: 5px;
+        font-size: 9.5px;
+        font-weight: 650;
+        color: var(--acc-hi);
+        background: rgb(var(--acc-rgb) / 0.12);
+        box-shadow: inset 0 0 0 1px rgb(var(--acc-rgb) / 0.3);
+      }
+      .ai-text {
+        margin-top: 10px;
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--fg-muted);
+      }
+      .ai-text b {
+        color: var(--fg);
+        font-weight: 650;
+      }
+      .ai-label {
+        margin: 10px 0 6px;
+        font-size: 9px;
+        font-weight: 650;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--fg-faint);
+      }
+      .ai-find {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .ai-find li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 550;
+        color: var(--fg-soft);
+        white-space: nowrap;
+      }
+      .ai-find .n {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--acc-text);
+        background: rgb(var(--acc-rgb) / 0.1);
+        box-shadow: inset 0 0 0 1px rgb(var(--acc-rgb) / 0.28);
+      }
+      .ai-acts {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .act {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 28px;
+        padding: 0 4px 0 9px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.015));
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--fg-soft);
+        white-space: nowrap;
+      }
+      .act > .ic {
+        width: 13px;
+        height: 13px;
+        color: var(--acc-text);
+      }
+      .btn {
+        margin-left: auto;
+        height: 20px;
+        padding: 0 10px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 10px;
+        font-weight: 700;
+        color: #0a0d14;
+        background: linear-gradient(180deg, #ffffff 0%, #dfe3e9 55%, #b8bfc9 100%);
+        box-shadow:
+          0 0 0 1px rgb(255 255 255 / 0.18),
+          0 4px 12px -4px rgb(var(--glow-rgb) / 0.7);
+      }
+      .btn.ghost {
+        color: var(--fg-soft);
+        background: rgb(255 255 255 / 0.05);
+        box-shadow: inset 0 0 0 1px var(--line-2);
+      }
+      .ai-ask {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 28px;
+        padding: 0 9px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: rgb(0 0 0 / 0.18);
+        font-size: 10.5px;
+        color: var(--fg-faint);
+        white-space: nowrap;
+      }
+      .ai-ask > .ic {
+        width: 13px;
+        height: 13px;
+        color: var(--fg-subtle);
+      }
+    </style>
+
+    <script>
+      WM.ready(() => {
+        /* ---- KPI sparklines: 02:05 .. 02:49, every 4 min (attack window) ---- */
+        const spark = { color: "var(--acc)" };
+        // risk score: host baseline 34 -> 88 as alerts correlate (delta +54)
+        WM.spark("#sp-risk", [34, 34, 47, 71, 74, 74, 80, 84, 86, 86, 88, 88], spark);
+        // cumulative correlated alerts: 3 at 02:14 (incident opened) -> 7 (delta +4)
+        WM.spark("#sp-alerts", [0, 1, 2, 3, 3, 3, 4, 5, 6, 6, 7, 7], spark);
+        // AI confidence
+        WM.ring("#conf", [{ v: 0.94, color: "var(--acc-text)" }], { width: 5, glow: true });
+
+        /* ---- entity graph: HTML nodes over an SVG edge layer ---- */
+        const el = document.getElementById("graph");
+        const { width: W, height: H } = el.getBoundingClientRect();
+        const colX = [0.17, 0.5, 0.83].map((f) => Math.round(f * W));
+        // top-row labels sit above (~24px), bottom-row labels below (~24px)
+        const rowY = [42, Math.round(H - 46)];
+        const nodes = {
+          user: { x: colX[0], y: rowY[0], icon: "user", name: "svc-ci", type: "account", cls: "is-up" },
+          b03: { x: colX[1], y: rowY[0], icon: "server", name: "build-03", type: "host", cls: "is-up is-hit" },
+          ps: { x: colX[2], y: rowY[0], icon: "square-terminal", name: "powershell.exe", type: "process", cls: "is-up is-proc" },
+          ip: { x: colX[0], y: rowY[1], icon: "globe", name: "203.0.113.24", type: "external IP", cls: "is-bad" },
+          db: { x: colX[1], y: rowY[1], icon: "database", name: "db-02", type: "host", cls: "is-hit" },
+          ls: { x: colX[2], y: rowY[1], icon: "key-round", name: "lsass.exe", type: "process", cls: "is-proc" },
+        };
+        const R = 15 + 5; // node radius + gap before the arrow
+        const svg = WM.svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H }, el);
+        const defs = WM.svgEl("defs", null, svg);
+        const marker = (id, color) => {
+          const m = WM.svgEl("marker", { id, viewBox: "0 0 8 8", refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: "auto" }, defs);
+          WM.svgEl("path", { d: "M0.5,0.8 L7.5,4 L0.5,7.2 Z", style: `fill:${color}` }, m);
+        };
+        marker("arr", "rgb(var(--acc-rgb) / .85)");
+        marker("arr-bad", "rgb(var(--crit-rgb) / .85)");
+        const edge = (a, b, cls, pill) => {
+          const A = nodes[a],
+            B = nodes[b];
+          const dx = B.x - A.x,
+            dy = B.y - A.y,
+            L = Math.hypot(dx, dy);
+          const ux = dx / L,
+            uy = dy / L;
+          const x1 = A.x + ux * R,
+            y1 = A.y + uy * R,
+            x2 = B.x - ux * R,
+            y2 = B.y - uy * R;
+          WM.svgEl(
+            "path",
+            {
+              d: `M${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)}`,
+              class: `g-edge ${cls || ""}`,
+              "marker-end": `url(#${(cls || "").includes("is-bad") ? "arr-bad" : "arr"})`,
+              style: (cls || "").includes("is-bad") ? "" : "filter: drop-shadow(0 0 3px rgb(var(--glow-rgb) / .45))",
+            },
+            svg,
+          );
+          if (pill) {
+            const t = pill.t ?? 0.5; // position along the visible segment
+            const p = document.createElement("span");
+            p.className = `g-pill ${pill.cls || ""}`;
+            p.style.left = `${Math.round(x1 + (x2 - x1) * t)}px`;
+            p.style.top = `${Math.round(y1 + (y2 - y1) * t)}px`;
+            p.innerHTML = (pill.icon ? `<i class="ic" data-i="${pill.icon}"></i>` : "") + (pill.text || "");
+            el.appendChild(p);
+          }
+        };
+        edge("user", "b03", "");
+        edge("b03", "ps", "");
+        edge("ps", "ls", "is-dash", { text: "read", t: 0.36 });
+        edge("ps", "db", "", { text: "SMB", t: 0.62 });
+        edge("db", "ip", "is-bad is-dash", { cls: "is-ok", icon: "shield-check", t: 0.42 });
+        for (const k in nodes) {
+          const n = nodes[k];
+          const d = document.createElement("div");
+          d.className = `g-node ${n.cls || ""}`;
+          d.style.left = `${n.x}px`;
+          d.style.top = `${n.y}px`;
+          d.innerHTML = `<span class="g-dot"><i class="ic" data-i="${n.icon}"></i></span><span class="g-name">${n.name}</span><span class="g-type">${n.type}</span>`;
+          el.appendChild(d);
+        }
+      });
+    </script>
+  </body>
+</html>

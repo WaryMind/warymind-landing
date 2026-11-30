@@ -1,0 +1,951 @@
+---
+/**
+ * HeroShowcase — the hero's right column: a brushed-titanium device, tilted in 3D, standing in
+ * a dark mountain lake and showing the three product dashboards in turn.
+ *
+ *   <HeroShowcase />            (used once, inside Hero.astro's .hero-stage)
+ *
+ * Layers (bottom → top), all sized in cqw / % of the device box (.sc is the container):
+ *   .sc-halo     soft cool ambient behind the device (breathes; still under reduced motion)
+ *   .sc-back     far ranges + haze, ≥ 40rem only (bleeds to the viewport's right edge)
+ *   .sc-device   titanium frame (CSS only) holding a 16:10 screen with 3 stacked screenshots
+ *   .sc-front    the rock band in front of the device, cut out exactly where the device is
+ *   .sc-glint    a slow cool light sweep over the rock faces (masked by the band image itself)
+ *   .sc-contact  static contact light on the water under the device
+ *   .sc-mist     two seamless low-mist layers drifting over the lake at different speeds
+ *   .sc-controls tour controls (rotation button + product tabs), outside every aria-hidden layer
+ *
+ * Ambient motion (prefers-reduced-motion: no-preference only; paused with the tour when the
+ * showcase is offscreen or the tab is hidden): halo breathing, mist drift, rock glint, and on
+ * every product change a short settle (scale/translate → none) plus one glass sheen. Nothing
+ * animates .sc-device, .sc-front or a screenshot <img> at rest: the band is a cutout baked to the
+ * device's pose, and a transform left on the 3D layer would cost the dashboard its sharpness.
+ *
+ * The mountain WebPs are rendered offline by design/tools/generators/terrain/ for THIS pose and
+ * THIS placement (device box = .sc-scene; bands placed in % of it). If you change the pose
+ * (--pose), the device geometry (padding 2.9%, 16:10 screen) or a band's width/left/top, re-run
+ * `node design/tools/generators/terrain/measure.mjs` and re-render (see that folder).
+ *   ≥ 40rem  pose A + desktop band (mountains-1560/3120.webp) + back layer (mountains-back.webp)
+ *   < 40rem  pose B (lighter tilt) + mobile band (mountains-mobile.webp)
+ *
+ * Screenshot contract: public/images/screens/<id>.webp (1920×1200) + <id>-960.webp (960×600);
+ * any 16:10 image dropped over those two files shows up unchanged (object-fit is a no-op).
+ * The front rock covers the screen's lower corners: keep content out of the keep-out zone in
+ * design/tools/generators/screens/README.md. Every image URL carries ?v=<content hash> (v()
+ * below), so a swapped file reaches returning visitors on the next build despite the 7-day
+ * /images/* cache.
+ *
+ * Behaviour lives in src/scripts/hero-showcase.ts (APG tabbed carousel: rotation control first,
+ * 6 s per product, 700 ms crossfade, pauses on hover / offscreen / hidden tab, stops on keyboard
+ * entry, a product pick or pause; reduced motion = no autoplay, instant swaps).
+ * LCP: the front band is fetchpriority high and never opacity-gated; the first screenshot is
+ * eager; slides 2-3 ship blank (data-src / data-srcset) and are hydrated after window load.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createHash } from "node:crypto";
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
+import { products } from "@/config/site";
+
+const ALT: Record<(typeof products)[number]["id"], string> = {
+  "warymind-ir":
+    "WaryMind IR dashboard: an incident investigation with attack timeline, entity graph and AI analyst summary",
+  supremehost:
+    "SupremeHost by WaryMind dashboard: infrastructure overview with hosts, detections, incidents and compliance",
+  leakwatch:
+    "LeakWatch by WaryMind dashboard: firmware analysis of an edge router with findings, risk score and data leakage",
+};
+
+// rendered width of the screen = 0.942 × device width (see .sc --dev-w)
+const SCREEN_SIZES =
+  "(min-width: 90rem) 566px, (min-width: 64rem) calc(45.3vw - 87px), (min-width: 40rem) 513px, 85vw";
+// desktop band = 260% of the device width; mobile band = 124% of it
+const BAND_SIZES = "(min-width: 90rem) 1560px, (min-width: 64rem) calc(125vw - 240px), 1414px";
+// 1×1 transparent GIF: the back layer is not fetched at all below 40rem, and slides 2-3 start blank
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+// cache-busting: /images/* is cached for 7 days, so every file URL carries a hash of its bytes.
+// Runs at build time (and per request in dev) from the project root, like `astro build`.
+const v = (p: string) =>
+  `${p}?v=${createHash("sha1")
+    .update(readFileSync(join(process.cwd(), "public", p)))
+    .digest("hex")
+    .slice(0, 8)}`;
+const screenUrls = (id: string) => ({
+  src: v(`/images/screens/${id}-960.webp`),
+  srcset: `${v(`/images/screens/${id}-960.webp`)} 960w, ${v(`/images/screens/${id}.webp`)} 1920w`,
+});
+const BACK = v("/images/hero/mountains-back.webp");
+const FRONT_SRCSET = `${v("/images/hero/mountains-1560.webp")} 1560w, ${v("/images/hero/mountains-3120.webp")} 3120w`;
+const FRONT_MOBILE = v("/images/hero/mountains-mobile.webp");
+
+const slides = products.map((p, i) => ({
+  id: p.id,
+  name: p.name,
+  accent: p.accent,
+  alt: ALT[p.id],
+  first: i === 0,
+  ...screenUrls(p.id),
+}));
+---
+
+<div
+  class="sc"
+  data-showcase
+  role="region"
+  aria-roledescription="carousel"
+  aria-label="WaryMind product screens"
+>
+  <div class="sc-controls">
+    <div class="sc-pill">
+      <button type="button" class="sc-toggle" data-sc-toggle aria-label="Pause product tour">
+        <Pause class="sc-ic sc-ic-pause" size={14} stroke-width={0} fill="currentColor" aria-hidden="true" />
+        <Play class="sc-ic sc-ic-play" size={14} stroke-width={0} fill="currentColor" aria-hidden="true" />
+      </button>
+      <span class="sc-sep" aria-hidden="true"></span>
+      <div class="sc-tabs" role="tablist" aria-label="Products">
+        {
+          slides.map((s, i) => (
+            <button
+              type="button"
+              class="sc-tab"
+              role="tab"
+              id={`sc-tab-${s.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              aria-controls={`sc-slide-${s.id}`}
+              tabindex={i === 0 ? 0 : -1}
+              data-accent={s.accent}
+            >
+              <span class="sc-dot" aria-hidden="true" />
+              {s.name}
+              <span class="sc-bar" aria-hidden="true">
+                <span class="sc-bar-fill" data-sc-fill />
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="sc-scene">
+    <span class="sc-halo" aria-hidden="true"></span>
+
+    <picture class="sc-back" aria-hidden="true">
+      <source media="(min-width: 40rem)" srcset={BACK} width="2400" height="692" />
+      <img src={BLANK} alt="" width="2400" height="692" decoding="async" fetchpriority="low" />
+    </picture>
+
+    <div class="sc-device">
+      <div class="sc-screen" data-sc-live aria-live="off">
+        {
+          slides.map((s, i) => (
+            <div
+              class:list={["sc-slide", { "is-active": i === 0 }]}
+              id={`sc-slide-${s.id}`}
+              role="tabpanel"
+              aria-labelledby={`sc-tab-${s.id}`}
+              aria-hidden={i === 0 ? undefined : "true"}
+              inert={i !== 0}
+              data-accent={s.accent}
+            >
+              {s.first ? (
+                <img
+                  src={s.src}
+                  srcset={s.srcset}
+                  sizes={SCREEN_SIZES}
+                  width="960"
+                  height="600"
+                  alt={s.alt}
+                  loading="eager"
+                  draggable="false"
+                />
+              ) : (
+                <img
+                  src={BLANK}
+                  data-src={s.src}
+                  data-srcset={s.srcset}
+                  sizes={SCREEN_SIZES}
+                  width="960"
+                  height="600"
+                  alt={s.alt}
+                  loading="lazy"
+                  fetchpriority="low"
+                  decoding="async"
+                  draggable="false"
+                />
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <picture class="sc-front" aria-hidden="true">
+      <source
+        media="(min-width: 40rem)"
+        srcset={FRONT_SRCSET}
+        sizes={BAND_SIZES}
+        width="3120"
+        height="900"
+      />
+      <!-- the LCP element at every width: high priority applies to whichever source is picked -->
+      <img src={FRONT_MOBILE} alt="" width="1200" height="600" fetchpriority="high" />
+    </picture>
+
+    <!-- cool light sweeping over the rock faces; masked by the band image the browser picked -->
+    <span class="sc-glint" aria-hidden="true"></span>
+
+    <span class="sc-contact" aria-hidden="true"></span>
+
+    <!-- low mist drifting over the lake, in front of the rock feet -->
+    <span class="sc-mist" aria-hidden="true">
+      <span class="sc-mist-a"></span>
+      <span class="sc-mist-b"></span>
+    </span>
+  </div>
+</div>
+
+<script>
+  import "@/scripts/hero-showcase";
+</script>
+
+<style>
+  /* ------------------------------------------------------------------ box + pose */
+  .sc {
+    /* device OUTER width; everything else is cqw / % of it */
+    --dev-w: 100%;
+    /* pose B (< 40rem): lighter tilt so the dashboard stays legible on phones */
+    --pose: perspective(266.67cqw) rotateY(-13deg) rotateX(6deg) rotateZ(-2deg);
+    --sc-interval: 6s;
+    --sc-fade: 0.7s;
+    position: relative;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    width: var(--dev-w);
+    margin-inline: auto;
+  }
+  @media (min-width: 40rem) {
+    .sc {
+      --dev-w: min(100%, 34rem);
+      /* pose A: the mountains are baked to exactly this (perspective scales with the box) */
+      --pose: perspective(266.67cqw) rotateY(-20deg) rotateX(8deg) rotateZ(-3deg);
+    }
+  }
+  @media (min-width: 64rem) {
+    .sc {
+      /* 400 px at 1024 → 523 at 1280 → 600 from 1440 */
+      --dev-w: clamp(25rem, 48.08vw - 5.77rem, 37.5rem);
+      flex: none;
+      margin: 0;
+      /* overhang past the content column: 24 px at 1024 → 66 at 1440 → 72 from 1504 */
+      margin-right: calc(-1 * clamp(1.5rem, 1.5rem + (100vw - 64rem) * 0.1, 4.5rem));
+    }
+  }
+
+  .sc-scene {
+    position: relative;
+    isolation: isolate;
+    order: 1;
+  }
+
+  /* ------------------------------------------------------------------ ambient */
+  .sc-halo {
+    position: absolute;
+    z-index: 0;
+    left: -10cqw;
+    top: -12.7cqw;
+    width: 120cqw;
+    height: 90cqw;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgb(198 210 228 / 0.07), rgb(198 210 228 / 0.025) 55%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sc-halo {
+      animation: sc-breathe 7s ease-in-out infinite;
+    }
+    .sc[data-offscreen] .sc-halo {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes sc-breathe {
+    0%,
+    100% {
+      opacity: 0.85;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .sc-back {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .sc-back {
+      display: block;
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+    }
+    .sc-back > img {
+      position: absolute;
+      max-width: none;
+      height: auto;
+      width: 260%;
+      left: -20%;
+      top: var(--back-top, 3.4%);
+    }
+  }
+
+  /* ----------------------------------------------------------- titanium device */
+  .sc-device {
+    position: relative;
+    z-index: 2;
+    /* uniform bezel (padding % resolves against the width on all four sides) */
+    padding: 2.9%;
+    border-radius: 5.6cqw;
+    transform: var(--pose);
+    transform-origin: 50% 50%;
+    background:
+      /* diagonal sheen */
+      linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.1) 48%, transparent 62%),
+      /* brushed grain */
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 2px),
+      /* titanium: lit from behind at the top-left, lake light on the bottom edge */
+      linear-gradient(
+        162deg,
+        #c9cfd7 0%,
+        #9aa1ab 7%,
+        #5f6671 22%,
+        #3a3f48 45%,
+        #2e333b 60%,
+        #4a505a 80%,
+        #9aa1ab 100%
+      );
+    box-shadow:
+      /* chamfers ONLY. Any outset shadow here (even 14 px) enlarges this 3D layer and Chrome then
+         rasterizes it, screenshot included, below device scale on HiDPI screens (blurry dashboard).
+         The device's outer light lives on .sc-scene::before. */
+      inset 0 0 0 1px rgb(255 255 255 / 0.22),
+      inset 0 1.5px 0 rgb(255 255 255 / 0.7),
+      inset 0 -1px 0 rgb(223 227 233 / 0.45);
+  }
+  /* the device's outset light, on its own layer: same box and pose as .sc-device.
+     height = device h / w = (100 - 2 × 2.9) × 10/16 + 2 × 2.9 = 64.675 (% of the width): update it
+     if the bezel padding or the 16:10 screen changes. Never move this onto .sc-device::before or
+     ::after: a pseudo-element of the device joins the device's layer and blurs it again. */
+  .sc-scene::before {
+    content: "";
+    position: absolute;
+    z-index: 2; /* same as the device but earlier in tree order: above .sc-back, under .sc-device */
+    top: 0;
+    left: 0;
+    width: 100cqw;
+    height: 64.675cqw;
+    border-radius: 5.6cqw;
+    transform: var(--pose);
+    transform-origin: 50% 50%;
+    pointer-events: none;
+    box-shadow:
+      /* tight contact shadow under the bottom bezel */
+      0 6px 14px -6px rgb(0 0 0 / 0.6),
+      /* cool rim glow (platinum for every product) */
+      0 0 0 1px rgb(198 210 228 / 0.4),
+      0 0 14px 1px rgb(198 210 228 / 0.38),
+      0 0 48px 4px rgb(198 210 228 / 0.18),
+      0 0 120px 24px rgb(198 210 228 / 0.08);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* transform-free entrance (translate only, no opacity: never gates LCP); the glow rises with it */
+    .sc-device,
+    .sc-scene::before {
+      animation: sc-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+  }
+  @keyframes sc-rise {
+    from {
+      translate: 0 2.2cqw;
+    }
+  }
+  /* specular ring on the outer edge */
+  .sc-device::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      #fff 0%,
+      rgb(223 227 233 / 0.5) 18%,
+      rgb(154 161 171 / 0.12) 45%,
+      rgb(223 227 233 / 0.35) 75%,
+      #fff 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  /* camera dot, centred in the top bezel */
+  .sc-device::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 1.45cqw;
+    width: 0.7cqw;
+    height: 0.7cqw;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: #0b0e13;
+    box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.12);
+  }
+
+  /* ------------------------------------------------------------------- screen */
+  .sc-screen {
+    position: relative;
+    z-index: 2;
+    aspect-ratio: 16 / 10;
+    border-radius: 2.7cqw;
+    overflow: hidden;
+    background: var(--color-ink-900);
+    /* glass edge: black gasket, then a white hairline on the bezel */
+    box-shadow:
+      0 0 0 1.5px #07090d,
+      0 0 0 2.5px rgb(255 255 255 / 0.16);
+  }
+  /* glass: a faint diagonal reflection (≤ +0.085 white) and an inner edge falloff */
+  .sc-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(122deg, rgb(255 255 255 / 0.085) 0%, rgb(255 255 255 / 0.03) 22%, transparent 38%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.04), transparent 18%);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.55),
+      inset 0 0 30px rgb(0 0 0 / 0.35);
+  }
+
+  .sc-slide {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0;
+    /* outgoing slide: stays fully visible under the incoming one, then drops */
+    transition: opacity 0s linear var(--sc-fade);
+  }
+  .sc-slide.is-active {
+    z-index: 1;
+    opacity: 1;
+    transition: opacity var(--sc-fade) ease;
+  }
+  .sc-slide > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+  }
+  /* optional product tint inside the glass only (frame stays platinum) */
+  .sc-slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 40px rgb(var(--sc-acc, 0 0 0) / var(--sc-acc-a, 0));
+  }
+  .sc-slide[data-accent="host"] {
+    --sc-acc: 31 158 255;
+    --sc-acc-a: 0.1;
+  }
+  .sc-slide[data-accent="leak"] {
+    --sc-acc: 139 92 246;
+    --sc-acc-a: 0.1;
+  }
+
+  /* product change: the incoming dashboard settles in from a slight zoom + offset while it fades
+     up, and one glass sheen crosses it. Both END transform-free (the outgoing slide resets only
+     once it is hidden), so the screenshot is rasterized sharp again at rest. The first slide is
+     active in the HTML, so the page loads with no transition (LCP is never gated). */
+  @media (prefers-reduced-motion: no-preference) {
+    .sc-slide {
+      scale: 1.035;
+      translate: 1.6cqw 0;
+      transition:
+        opacity 0s linear var(--sc-fade),
+        scale 0s linear var(--sc-fade),
+        translate 0s linear var(--sc-fade);
+    }
+    .sc-slide.is-active {
+      scale: none;
+      translate: none;
+      transition:
+        opacity var(--sc-fade) ease,
+        scale 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+        translate 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sc-slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        105deg,
+        transparent 30%,
+        rgb(255 255 255 / 0.07) 46%,
+        rgb(255 255 255 / 0.11) 50%,
+        rgb(255 255 255 / 0.07) 54%,
+        transparent 70%
+      );
+      translate: 101% 0;
+    }
+    /* backwards fill only: before its delay it waits off the left edge, after it the pseudo
+       returns to its resting place off the right edge with no animation (and no layer) left */
+    .sc-slide.is-active::before {
+      animation: sc-sheen 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.2s backwards;
+    }
+  }
+  @keyframes sc-sheen {
+    from {
+      translate: -101% 0;
+    }
+    to {
+      translate: 101% 0;
+    }
+  }
+
+  /* -------------------------------------------------------------- front band */
+  .sc-front {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* band geometry: ONE set of values for the band <img> and the glint masked by it */
+  .sc-scene {
+    /* mobile band (< 40rem) */
+    --band-w: 124%;
+    --band-l: -12%;
+    --band-t: var(--band-m-top, 46%);
+    --band-ar: 1200 / 600;
+  }
+  @media (min-width: 40rem) {
+    .sc-scene {
+      --band-w: 260%;
+      --band-l: -86%;
+      --band-t: var(--band-top, 3.4%);
+      --band-ar: 3120 / 900;
+    }
+  }
+  .sc-front > img {
+    position: absolute;
+    max-width: none;
+    height: auto;
+    width: var(--band-w);
+    left: var(--band-l);
+    top: var(--band-t);
+  }
+
+  /* rock glint: a cool light band crossing the rocks every 13 s. The element is the band's twin
+     (same box) and is masked by the band's own luminance, so only lit rock and water catch it
+     and the device cutout (alpha 0) never does. The script sets --glint-mask to the band's
+     currentSrc and then data-glint; without it (no JS / no mask-mode) the glint stays hidden. */
+  .sc-glint {
+    display: none;
+  }
+  @supports (mask-mode: luminance) {
+    @media (prefers-reduced-motion: no-preference) {
+      .sc[data-glint] .sc-glint {
+        display: block;
+        position: absolute;
+        z-index: 4;
+        width: var(--band-w);
+        left: var(--band-l);
+        top: var(--band-t);
+        aspect-ratio: var(--band-ar);
+        overflow: hidden;
+        pointer-events: none;
+        mask-image: var(--glint-mask);
+        mask-mode: luminance;
+        mask-size: 100% 100%;
+        mask-repeat: no-repeat;
+        mix-blend-mode: plus-lighter;
+      }
+    }
+  }
+  .sc-glint::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 22%;
+    background: linear-gradient(100deg, transparent 10%, rgb(198 210 228 / 0.7) 50%, transparent 90%);
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sc-glint::before {
+      animation: sc-glint 13s cubic-bezier(0.45, 0, 0.35, 1) 1.6s infinite;
+    }
+    .sc[data-offscreen] .sc-glint::before {
+      animation-play-state: paused;
+    }
+  }
+  /* sweep in the first ~6 s (100% → 360% of its own width ≈ the visible part of the band), rest */
+  @keyframes sc-glint {
+    0% {
+      translate: 100% 0;
+      opacity: 0;
+    }
+    6%,
+    40% {
+      opacity: 1;
+    }
+    46%,
+    100% {
+      translate: 360% 0;
+      opacity: 0;
+    }
+  }
+
+  /* lake mist: two repeat-x layers whose period is --t, each drifting exactly one period per
+     loop (seamless), at different speeds for depth. Faded at both ends and top / bottom. */
+  .sc-mist {
+    position: absolute;
+    z-index: 5;
+    left: -30cqw;
+    width: 154cqw;
+    top: 48cqw;
+    height: 28cqw;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask:
+      linear-gradient(90deg, transparent, #000 24%, #000 86%, transparent),
+      linear-gradient(180deg, transparent, #000 48%, #000 64%, transparent);
+    -webkit-mask-composite: source-in;
+    mask:
+      linear-gradient(90deg, transparent, #000 24%, #000 86%, transparent),
+      linear-gradient(180deg, transparent, #000 48%, #000 64%, transparent);
+    mask-composite: intersect;
+  }
+  .sc-mist > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% + var(--t));
+    height: 100%;
+    background-repeat: repeat-x;
+    background-size: var(--t) 100%;
+  }
+  .sc-mist-a {
+    --t: 96cqw;
+    background-image:
+      radial-gradient(ellipse 22% 15% at 24% 60%, rgb(198 210 228 / 0.12), rgb(198 210 228 / 0.05) 55%, transparent),
+      radial-gradient(ellipse 20% 12% at 72% 70%, rgb(198 210 228 / 0.09), rgb(198 210 228 / 0.035) 55%, transparent);
+  }
+  .sc-mist-b {
+    --t: 132cqw;
+    background-image:
+      radial-gradient(ellipse 26% 11% at 40% 52%, rgb(198 210 228 / 0.08), rgb(198 210 228 / 0.03) 55%, transparent),
+      radial-gradient(ellipse 14% 9% at 84% 66%, rgb(198 210 228 / 0.07), transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sc-mist-a {
+      animation: sc-drift 44s linear infinite;
+    }
+    .sc-mist-b {
+      animation: sc-drift 80s linear infinite;
+    }
+    .sc[data-offscreen] .sc-mist > span {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes sc-drift {
+    to {
+      translate: calc(-1 * var(--t)) 0;
+    }
+  }
+
+  /* contact light on the water under the device (above the band) */
+  .sc-contact {
+    position: absolute;
+    z-index: 5;
+    left: 6.5cqw;
+    top: 57cqw;
+    width: 90cqw;
+    height: 16cqw;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgb(198 210 228 / 0.1), transparent);
+    mix-blend-mode: screen;
+  }
+
+  /* ----------------------------------------------------------------- controls */
+  .sc-controls {
+    order: 2;
+    position: relative;
+    z-index: 6;
+    display: flex;
+    justify-content: center;
+    margin-top: max(0.75rem, 3.5cqw);
+    /* hidden (space kept, no CLS) until the script is running */
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .sc[data-ready] .sc-controls {
+    visibility: visible;
+    opacity: 1;
+  }
+  @media (scripting: none) {
+    .sc-controls {
+      visibility: hidden !important;
+    }
+  }
+  @media (min-width: 40rem) {
+    /* centre under the projected device (its bottom edge sits ~1.5% right of the box centre) */
+    .sc-controls {
+      translate: 1.5cqw 0;
+    }
+  }
+
+  .sc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 2.5rem;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgb(10 16 28 / 0.6);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 10px 28px -8px rgb(0 0 0 / 0.55);
+  }
+
+  .sc-toggle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    color: var(--color-brand-300);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .sc-toggle:hover {
+    color: #fff;
+    background: rgb(255 255 255 / 0.08);
+  }
+  .sc-toggle :global(.sc-ic) {
+    grid-area: 1 / 1;
+  }
+  .sc-toggle :global(.sc-ic-play) {
+    translate: 1px 0;
+  }
+  .sc-toggle[data-state="playing"] :global(.sc-ic-play),
+  .sc-toggle:not([data-state="playing"]) :global(.sc-ic-pause) {
+    visibility: hidden;
+  }
+
+  .sc-sep {
+    flex: none;
+    width: 1px;
+    height: 1.125rem;
+    margin: 0 3px 0 2px;
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .sc-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 100%;
+  }
+  .sc-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 0.78125rem; /* 12.5px */
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    color: var(--color-fg-muted);
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .sc-tab:hover {
+    color: var(--color-fg-soft);
+  }
+  .sc-tab[aria-selected="true"] {
+    color: var(--color-fg);
+    background: rgb(255 255 255 / 0.07);
+  }
+  .sc-tab[data-accent="brand"] {
+    --dot: var(--color-brand-300);
+  }
+  .sc-tab[data-accent="host"] {
+    --dot: var(--color-host-400);
+  }
+  .sc-tab[data-accent="leak"] {
+    --dot: var(--color-leak-400);
+  }
+  .sc-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--dot);
+    opacity: 0.4;
+    transition: opacity 0.2s ease;
+  }
+  .sc-tab[aria-selected="true"] .sc-dot {
+    opacity: 1;
+  }
+
+  /* 6 s progress on the active product; the script advances on its animationend */
+  .sc-bar {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 3px;
+    height: 2px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 0.1);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .sc-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--dot);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  .sc[data-auto="on"] .sc-tab[aria-selected="true"] .sc-bar {
+    opacity: 1;
+  }
+  /* longhands, not the `animation` shorthand: the shorthand resets animation-play-state to running
+     and, being more specific, would beat the hold rule below, so holds would not pause the bar */
+  .sc[data-auto="on"] .sc-tab[aria-selected="true"] .sc-bar-fill {
+    animation-name: sc-progress;
+    animation-duration: var(--sc-interval);
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+  .sc[data-hold] .sc-bar-fill {
+    animation-play-state: paused;
+  }
+  /* the selected tab keeps a visible accent underline when the tour is stopped (pick / pause /
+     keyboard entry / reduced motion); [data-auto="off"], not :not([data-auto="on"]), so the
+     server-rendered state (no data-auto yet) shows an empty track, not a full bar */
+  .sc-tab[aria-selected="true"] .sc-bar {
+    opacity: 1;
+  }
+  .sc[data-auto="off"] .sc-tab[aria-selected="true"] .sc-bar-fill {
+    transform: scaleX(1);
+  }
+  /* High Contrast: author colours are forced to Canvas, so mark the selected tab with system colours.
+     fca:none is required, or the text backplate paints Canvas over the HighlightText label; it is
+     inherited, so the progress bar and the focus ring inside it get system colours explicitly.
+     (Must stay after .sc-tab:hover.) */
+  @media (forced-colors: active) {
+    .sc-tab[aria-selected="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .sc-tab[aria-selected="true"] .sc-dot {
+      background: HighlightText;
+      opacity: 1;
+    }
+    .sc-tab[aria-selected="true"] .sc-bar {
+      background: transparent;
+    }
+    .sc-tab[aria-selected="true"] .sc-bar-fill {
+      background: HighlightText;
+    }
+    .sc-tab[aria-selected="true"]:focus-visible {
+      outline-color: CanvasText;
+    }
+  }
+  @keyframes sc-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* focus rings stay round and visible on the glass */
+  .sc-toggle:focus-visible,
+  .sc-tab:focus-visible {
+    border-radius: 999px;
+    outline: 2px solid var(--color-brand-300);
+    outline-offset: 1px;
+  }
+
+  /* phones: a compact pill that fits the 288 px column of a 320 viewport without wrapping */
+  @media (max-width: 29.99rem) {
+    .sc-pill {
+      gap: 0;
+      padding: 3px;
+    }
+    .sc-toggle {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+    .sc-sep {
+      margin: 0 1px;
+    }
+    .sc-tabs {
+      gap: 0;
+    }
+    .sc-tab {
+      gap: 0;
+      padding: 0 7px;
+      font-size: 0.71875rem; /* 11.5px */
+    }
+    .sc-dot {
+      display: none;
+    }
+    .sc-bar {
+      left: 7px;
+      right: 7px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sc-slide,
+    .sc-slide.is-active,
+    .sc-controls,
+    .sc-tab,
+    .sc-dot,
+    .sc-toggle {
+      transition: none;
+    }
+  }
+</style>

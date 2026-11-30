@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>WaryMind hero terrain generator</title>
+<style>
+  html, body { margin: 0; background: #060a13; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<script id="vs" type="x-shader/x-vertex">#version 300 es
+in vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+</script>
+<script id="fs" type="x-shader/x-fragment">#version 300 es
+// Hero terrain (design/tools/generators/terrain): rocky massifs flanking a still black-water
+// plain, lit by the device's cool spill light. Ray-marched heightfield (octaves LOD'd to the
+// pixel footprint), slope-aware strata on steep faces, in-shader supersampling, straight
+// (non-premultiplied) alpha out, cool-clamped (R <= B - margin, G <= B) before encoding.
+precision highp float;
+precision highp int;
+out vec4 fragColor;
+
+uniform vec2  uOut;          // output size (px)
+uniform vec3  uCamPos;
+uniform vec3  uCamF, uCamR, uCamU;
+uniform float uTanH, uTanV;  // half extents of the image plane at distance 1
+uniform int   uSS;           // subsamples per axis
+uniform uint  uSeed;
+uniform vec2  uSeedOff;
+uniform vec2  uOrigin;       // terrain-noise origin (keeps noise coordinates small)
+uniform float uPixAng;       // angular size of one output pixel (rad)
+uniform float uLodPx;        // drop noise octaves whose wavelength is below this many output px
+
+uniform int   uNM;
+uniform vec4  uMA[8];        // x, z, height, sink
+uniform vec4  uMB[8];        // rx, rz, shape exponent, ridge amount
+uniform float uFreq;         // base noise frequency (1/world unit)
+uniform float uWarp;
+uniform float uErode, uRidgeMix, uGain, uMassMix, uNoiseKind, uBase;
+uniform float uHmax;
+uniform vec4  uRadial;       // spur amount, spoke scale, spoke warp (x radius), 2nd-octave weight
+
+uniform int   uNL;
+uniform vec4  uL[8];         // xyz, intensity
+uniform vec4  uLX[8];        // casts shadow (0/1), unused, radius, unused
+uniform vec3  uLCol;         // linear light colour (glow #C6D2E4)
+uniform vec3  uAmbCol;       // linear ambient (sky) radiance
+uniform vec3  uAlbedo;       // rock albedo (linear)
+uniform vec3  uWaterCol;     // water body colour (linear)
+uniform vec3  uSkyRefl;      // what the water reflects where there is no terrain (linear)
+uniform vec3  uHazeCol;      // haze colour (linear)
+uniform float uHaze;         // haze density (1/world unit)
+uniform float uInscat;       // light in-scatter in the haze
+uniform float uSpec, uRough, uGlint, uGlintRough, uRim, uDiffuse, uWrap, uAO, uSparkle;
+uniform float uRipple, uRippleScale, uReflGain, uReflDark;
+uniform vec4  uDevRect;      // device emitter rect on the plane z = uDevZ: xL, xR, yBottom, yTop (world)
+uniform vec4  uGlow;         // intensity, bottom-rim falloff (x height), centre focus (x width), full-width floor (0..1)
+uniform vec4  uStreak;       // ripple gain for the streak, vertical spread, horizontal spread, taps
+uniform vec2  uWaterFar;     // water alpha fades out between these world z
+uniform float uExposure, uShoulder;
+uniform vec4  uFadeA;        // top0, top1, left0, left1   (output-normalised)
+uniform vec4  uFadeB;        // right0, right1, bottom0, bottom1
+uniform vec4  uFadeC;        // bottom-left: bottom0, bottom1 used at x <= x0, blended to uFadeB.zw by x1
+uniform int   uOctM, uOctN, uOctS, uOctR;
+uniform vec2  uDevQ[4];      // device quad tl, tr, br, bl (output-normalised); scene behind it is cut out
+uniform float uDevZ;         // device depth (world z)
+uniform float uDevMask;      // 1 = cut out what lies behind the device
+uniform float uWater;        // 1 = water plane on, 0 = terrain only (back layer)
+uniform float uCool;         // cool clamp margin in 8-bit sRGB levels: R <= B(1 - uCoolK) - uCool, G <= B(1 - uCoolK/2)
+uniform float uCoolK;
+uniform vec4  uSteep;        // steep-face strata: slope from, slope to (1 - n.y), cycles per device width, bump
+uniform float uSteepAlb;     // albedo variation carried by the strata (0..1)
+uniform float uDevWU;        // device width in world units
+uniform float uBaseMist;     // terrain alpha rises from 0 at the water line over this height (device widths)
+
+const float PI = 3.14159265;
+
+// ------------------------------------------------------------------ hashing / noise (integer, deterministic)
+uint pcg(uint v) {
+  uint s = v * 747796405u + 2891336453u;
+  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+  return (w >> 22u) ^ w;
+}
+vec2 grad2(ivec2 p) {
+  uint h = pcg(uint(p.x + 65536) ^ pcg(uint(p.y + 65536) ^ uSeed));
+  return vec2(float(h & 0xffffu), float(h >> 16u)) * (2.0 / 65535.0) - 1.0;
+}
+float hash12(ivec2 p) {
+  return float(pcg(uint(p.x + 65536) ^ pcg(uint(p.y + 65536) ^ (uSeed * 7u + 3u)))) * (1.0 / 4294967295.0);
+}
+float gnoise(vec2 x) {
+  vec2 fl = floor(x);
+  ivec2 i = ivec2(fl);
+  vec2 f = x - fl;
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  float a = dot(grad2(i), f);
+  float b = dot(grad2(i + ivec2(1, 0)), f - vec2(1.0, 0.0));
+  float c = dot(grad2(i + ivec2(0, 1)), f - vec2(0.0, 1.0));
+  float d = dot(grad2(i + ivec2(1, 1)), f - vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+const mat2 OCT = mat2(1.62, -1.18, 1.18, 1.62); // x2.0, ~36deg
+// gradient noise with analytic derivatives (value, d/dx, d/dy)
+vec3 noised(vec2 x) {
+  vec2 fl = floor(x);
+  ivec2 i = ivec2(fl);
+  vec2 f = x - fl;
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+  vec2 ga = grad2(i), gb = grad2(i + ivec2(1, 0)), gc = grad2(i + ivec2(0, 1)), gd = grad2(i + ivec2(1, 1));
+  float va = dot(ga, f), vb = dot(gb, f - vec2(1.0, 0.0)), vc = dot(gc, f - vec2(0.0, 1.0)), vd = dot(gd, f - vec2(1.0, 1.0));
+  float v = va + u.x * (vb - va) + u.y * (vc - va) + u.x * u.y * (va - vb - vc + vd);
+  vec2 d = ga + u.x * (gb - ga) + u.y * (gc - ga) + u.x * u.y * (ga - gb - gc + gd) +
+           du * (u.yx * (va - vb - vc + vd) + vec2(vb, vc) - va);
+  return vec3(v, d);
+}
+
+// octave count that keeps the finest octave above uLodPx output pixels at distance t
+float lodOct(float t, int maxO) {
+  float fp = max(t * uPixAng, 1e-7);
+  float o = log2(1.0 / (uFreq * fp * uLodPx)) + 1.0;
+  return clamp(o, 2.0, float(maxO));
+}
+
+// ridged multifractal: crisp crests, crag detail riding on the crests (fractional last octave)
+float ridged(vec2 p, float oct) {
+  float s = 0.0, a = 0.5, w = 1.0;
+  for (int i = 0; i < 16; i++) {
+    float fi = float(i);
+    if (fi >= oct) break;
+    float k = clamp(oct - fi, 0.0, 1.0);
+    float n = 1.0 - abs(gnoise(p) * 1.55);
+    n = clamp(n, 0.0, 1.0);
+    n *= n;
+    s += a * n * w * k;
+    w = clamp(n * 1.7, 0.0, 1.0);
+    a *= 0.5;
+    p = OCT * p + vec2(1.7, 9.2);
+  }
+  return s;
+}
+
+// derivative-damped ("eroded") fbm with ridged crests: smooth gullies, sharp ridgelines
+float eroded(vec2 p, float oct) {
+  float a = 0.0, b = 0.5;
+  vec2 d = vec2(0.0);
+  for (int i = 0; i < 16; i++) {
+    float fi = float(i);
+    if (fi >= oct) break;
+    float k = clamp(oct - fi, 0.0, 1.0);
+    vec3 n = noised(p);
+    float s = n.x >= 0.0 ? 1.0 : -1.0;
+    float r = 0.7 - abs(n.x);
+    vec2 rd = -s * n.yz;
+    d += rd * uErode * k;
+    a += b * k * mix(n.x, r, uRidgeMix) / (1.0 + dot(d, d));
+    b *= uGain;
+    p = OCT * p + vec2(1.7, 9.2);
+  }
+  return a;
+}
+
+// ------------------------------------------------------------------ terrain
+float terrain(vec2 xz, float oct) {
+  vec2 p = (xz - uOrigin) * uFreq + uSeedOff;
+  vec2 wv = vec2(gnoise(p * 0.45 + vec2(3.1, 7.4)), gnoise(p * 0.45 + vec2(8.3, 2.9)));
+  vec2 pw = p + wv * uWarp;
+  float r = uNoiseKind > 0.5 ? eroded(pw, oct) : ridged(pw, oct);
+  float h = -0.3;
+  for (int i = 0; i < 8; i++) {
+    if (i >= uNM) break;
+    vec2 d = (xz - uMA[i].xy) / uMB[i].xy;
+    float dd = dot(d, d) * (1.0 + 0.35 * wv.x);
+    float mc = clamp(1.0 - sqrt(max(dd, 0.0)), 0.0, 1.0);   // cone: one dominant summit
+    float md = clamp(1.0 - dd, 0.0, 1.0);                     // dome: massive shoulders
+    float m = mix(mc, md, uMassMix);
+    float hm = uMA[i].z * pow(m, uMB[i].z) * (uBase + uMB[i].w * r);
+    if (uRadial.x > 0.0 && m > 0.0) {
+      // spurs and gullies radiating from the summit: ridged noise sampled around the circle
+      vec2 dW = d + wv * uRadial.z;
+      float rho = length(dW);
+      vec2 dir = dW / max(rho, 1e-4);
+      vec2 q = dir * uRadial.y + vec2(float(i) * 17.3, float(i) * 5.1) + uSeedOff;
+      float n1 = 1.0 - abs(gnoise(q + rho * vec2(0.7, -0.4)));
+      float n2 = 1.0 - abs(gnoise(q * 2.13 + rho * vec2(-1.3, 0.9) + 3.7));
+      float rr = (n1 * n1 + uRadial.w * n2 * n2) / (1.0 + uRadial.w);
+      float rk = smoothstep(0.0, 0.3, rho);
+      hm *= mix(1.0, 0.42 + 0.58 * rr, uRadial.x * rk);
+    }
+    h = max(h, hm - uMA[i].w);
+  }
+  return h;
+}
+
+// conservative horizontal distance to any terrain feature (<= 0 inside a footprint)
+float footDist(vec2 xz) {
+  float d = 1e9;
+  for (int i = 0; i < 8; i++) {
+    if (i >= uNM) break;
+    vec2 q = (xz - uMA[i].xy) / (uMB[i].xy * 1.25);
+    d = min(d, (length(q) - 1.0) * min(uMB[i].x, uMB[i].y) * 1.25);
+  }
+  return d;
+}
+
+bool marchTerrain(vec3 ro, vec3 rd, float tmin, float tmax, int maxOct, float tBase, out float tHit) {
+  float t = tmin, tPrev = tmin;
+  float hl = length(rd.xz) + 1e-5;
+  for (int i = 0; i < 700; i++) {
+    if (t > tmax) return false;
+    vec3 p = ro + rd * t;
+    if (p.y > uHmax && rd.y >= 0.0) return false;
+    float fd = footDist(p.xz);
+    if (fd > 0.02) {
+      tPrev = t;
+      t += max(fd / hl, 0.002 * t + 0.002);
+      continue;
+    }
+    float oc = lodOct(tBase + t, maxOct);
+    float d = p.y - terrain(p.xz, oc);
+    if (d < 0.0) {
+      float a = tPrev, b = t;
+      for (int k = 0; k < 10; k++) {
+        float m = 0.5 * (a + b);
+        vec3 q = ro + rd * m;
+        if (q.y - terrain(q.xz, oc) < 0.0) b = m; else a = m;
+      }
+      tHit = b;
+      return true;
+    }
+    tPrev = t;
+    t += max(d * 0.32, 0.0006 * t + 0.0004);
+  }
+  return false;
+}
+
+float softShadow(vec3 ro, vec3 rd, float tmax) {
+  float res = 1.0;
+  float t = 0.004;
+  for (int i = 0; i < 40; i++) {
+    if (t > tmax) break;
+    vec3 p = ro + rd * t;
+    if (p.y > uHmax) break;
+    float d = p.y - terrain(p.xz, float(uOctS));
+    res = min(res, 10.0 * d / t);
+    if (res < 0.001) return 0.0;
+    t += clamp(d * 0.6, 0.01, 0.25);
+  }
+  return clamp(res, 0.0, 1.0);
+}
+
+vec3 calcNormal(vec3 p, float t, float oct) {
+  float e = max(t * uPixAng * 0.5, 0.0002);
+  float hx0 = terrain(p.xz - vec2(e, 0.0), oct), hx1 = terrain(p.xz + vec2(e, 0.0), oct);
+  float hz0 = terrain(p.xz - vec2(0.0, e), oct), hz1 = terrain(p.xz + vec2(0.0, e), oct);
+  return normalize(vec3(hx0 - hx1, 2.0 * e, hz0 - hz1));
+}
+
+// ------------------------------------------------------------------ shading
+float ggx(float nh, float a) {
+  float a2 = a * a;
+  float d = nh * nh * (a2 - 1.0) + 1.0;
+  return a2 / (PI * d * d);
+}
+
+vec3 shadeRock(vec3 p, vec3 n, vec3 V, float t, float octN, bool cheap) {
+  // crest / cavity measure: fine height vs a local average (convex > 0)
+  float r0 = max(t * uPixAng * 3.0, 0.004);
+  float hc = terrain(p.xz, octN);
+  float ha = 0.25 * (terrain(p.xz + vec2(r0, 0.0), octN) + terrain(p.xz - vec2(r0, 0.0), octN) +
+                     terrain(p.xz + vec2(0.0, r0), octN) + terrain(p.xz - vec2(0.0, r0), octN));
+  float convex = clamp((hc - ha) / r0 * 2.5, -1.0, 1.0);
+  float R1 = 0.12;
+  float hb = 0.25 * (terrain(p.xz + vec2(R1, 0.0), 4.0) + terrain(p.xz - vec2(R1, 0.0), 4.0) +
+                     terrain(p.xz + vec2(0.0, R1), 4.0) + terrain(p.xz - vec2(0.0, R1), 4.0));
+  float ao = clamp(0.62 + (hc - hb) * uAO, 0.2, 1.0) * (0.75 + 0.25 * clamp(convex + 0.5, 0.0, 1.0));
+  float crest = smoothstep(0.08, 0.65, convex);
+
+  // basalt / graphite with faint tonal variation
+  float var = gnoise(p.xz * 9.0 + 4.0) * 0.5 + 0.5;
+  vec3 alb = uAlbedo * (0.78 + 0.44 * var);
+
+  // steep faces: a heightfield stretches its detail vertically there (smear). Add strata /
+  // fracture detail sampled ON the face (horizontal along-face axis x height), as bump + albedo.
+  float st = uSteep.w > 0.0 ? smoothstep(uSteep.x, uSteep.y, 1.0 - n.y) : 0.0;
+  if (st > 0.0) {
+    vec2 hz = normalize(n.xz + vec2(1e-5, 0.0));
+    vec2 tg = vec2(-hz.y, hz.x);
+    vec3 T = vec3(tg.x, 0.0, tg.y);
+    vec3 B = normalize(vec3(0.0, 1.0, 0.0) - n * n.y);
+    float f = uSteep.z / uDevWU;                       // cycles per world unit along the face
+    const float SQ = 2.4;                              // strata: finer vertically than across
+    vec2 q = vec2(dot(p.xz - uOrigin, tg), p.y) * f * vec2(1.0, SQ) + uSeedOff * 1.7;
+    float fp = max(t * uPixAng, 1e-7);                 // world size of one design pixel
+    float l1 = clamp(1.0 / (f * SQ * fp * 4.0) - 1.0, 0.0, 1.0);
+    float l2 = clamp(1.0 / (f * SQ * 2.07 * fp * 4.0) - 1.0, 0.0, 1.0);
+    vec3 a = noised(q);
+    vec3 b = noised(mat2(1.6, -1.2, 1.2, 1.6) * q * 1.29 + vec2(5.3, 1.1));
+    vec2 g = a.yz * l1 + 0.5 * b.yz * l2;
+    n = normalize(n - st * uSteep.w * 0.12 * (g.x * T + g.y * SQ * B));
+    float rn = 1.0 - abs(a.x * l1 + 0.5 * b.x * l2);
+    alb *= mix(1.0, 0.7 + 0.55 * rn * rn, st * uSteepAlb);
+  }
+
+  // navy sky ambient from above, a little less on faces turned down toward the water
+  vec3 col = alb * uAmbCol * (0.55 + 0.45 * n.y) * ao;
+  float nv = max(dot(n, V), 1e-3);
+  ivec2 cell = ivec2(floor(p.xz * 61.0));
+  for (int i = 0; i < 8; i++) {
+    if (i >= uNL) break;
+    vec3 Lv = uL[i].xyz - p;
+    float d2 = dot(Lv, Lv);
+    float dl = sqrt(d2);
+    vec3 l = Lv / dl;
+    float ndl = dot(n, l);
+    float ndlw = clamp((ndl + uWrap) / (1.0 + uWrap), 0.0, 1.0);
+    if (ndlw <= 0.0) continue;
+    float sh = 1.0;
+    if (uLX[i].x > 0.5 && !cheap) sh = softShadow(p + n * 0.003, l, dl);
+    float rad = uLX[i].z;
+    vec3 E = uLCol * uL[i].w / (d2 + rad * rad) * sh;
+    col += alb * ndlw * E * ao * uDiffuse;
+    if (ndl > 0.0) {
+      vec3 hv = normalize(l + V);
+      float nh = max(dot(n, hv), 0.0);
+      float vh = max(dot(V, hv), 0.0);
+      float F = 0.04 + 0.96 * pow(1.0 - vh, 5.0);
+      float k = uRough * uRough * 0.5;
+      float G = (nv / (nv * (1.0 - k) + k)) * (ndl / (ndl * (1.0 - k) + k));
+      // wet-basalt sheen on the facets
+      float spec = ggx(nh, uRough * uRough) * F * G / (4.0 * nv * ndl + 1e-4);
+      col += E * ndl * spec * uSpec;
+      // white glints: only the sharpest crests carry a tight lobe
+      float g = cheap ? 0.0 : ggx(nh, uGlintRough * uGlintRough) * F / (4.0 * nv * ndl + 1e-4);
+      float sp = 1.0 - uSparkle + uSparkle * smoothstep(0.6, 0.95, hash12(cell + ivec2(i * 17, 0)));
+      col += mix(E, vec3(dot(E, vec3(0.3333))), 0.6) * ndl * g * uGlint * crest * crest * sp;
+      // rim: grazing crest edges that face the light
+      float rim = pow(1.0 - nv, 3.0) * ndl;
+      col += E * rim * uRim * mix(0.12, 1.0, crest);
+    }
+  }
+  return col;
+}
+
+vec3 applyHaze(vec3 col, vec3 ro, vec3 rd, float t) {
+  float f = 1.0 - exp(-t * uHaze);
+  col = mix(col, uHazeCol, f);
+  // single-scatter of the device light in the haze (closed form for a point light)
+  vec3 add = vec3(0.0);
+  for (int i = 0; i < 8; i++) {
+    if (i >= uNL) break;
+    vec3 lo = uL[i].xyz - ro;
+    float b = dot(lo, rd);
+    float h2 = max(dot(lo, lo) - b * b, 1e-4);
+    float h = sqrt(h2);
+    float I = (atan((t - b) / h) + atan(b / h)) / h;
+    add += uLCol * uL[i].w * I;
+  }
+  return col + add * uInscat * uHaze;
+}
+
+// still-water micro ripples: gradient of a horizontally stretched noise (fades with footprint)
+vec2 rippleGrad(vec2 xz, float t) {
+  vec2 g = vec2(0.0);
+  float fp = t * uPixAng;
+  float a = 1.0;
+  vec2 S = vec2(0.9, 3.4) * uRippleScale;      // crests run along x → normals tilt mostly in z
+  vec2 p = (xz - uOrigin) * S + uSeedOff * 3.0;
+  float f = 1.0;
+  for (int i = 0; i < 4; i++) {
+    float wl = 1.0 / (S.y * f);                 // wavelength along z (world)
+    float fade = clamp(wl / (fp * 6.0) - 1.0, 0.0, 1.0);
+    vec3 n = noised(p);
+    g += a * fade * n.yz * S * f;
+    a *= 0.5;
+    f *= 1.9;
+    p = mat2(1.6, -1.1, 1.1, 1.6) * p + vec2(3.3, 1.9);
+  }
+  return g * 0.01;
+}
+
+// the device as an emitter on the plane z = uDevZ (bright bottom rim, dim screen), seen along d
+float devEmit(vec3 o, vec3 d) {
+  if (d.z <= 1e-4) return 0.0;
+  float tz = (uDevZ - o.z) / d.z;
+  if (tz <= 0.0) return 0.0;
+  vec3 q = o + d * tz;
+  float xn = (q.x - uDevRect.x) / (uDevRect.y - uDevRect.x);
+  float yn = (q.y - uDevRect.z) / (uDevRect.w - uDevRect.z);
+  float win = smoothstep(-0.06, 0.06, xn) * (1.0 - smoothstep(0.94, 1.06, xn)) *
+              smoothstep(-0.05, 0.03, yn) * (1.0 - smoothstep(0.9, 1.05, yn));
+  float rim = exp(-max(yn, 0.0) / uGlow.y);
+  float focus = exp(-pow((xn - 0.5) / uGlow.z, 2.0));
+  return uGlow.x * win * rim * mix(focus, 1.0, uGlow.w);
+}
+
+float crossz(vec2 a, vec2 b) { return a.x * b.y - a.y * b.x; }
+bool inDevice(vec2 st) {
+  float s0 = crossz(uDevQ[1] - uDevQ[0], st - uDevQ[0]);
+  float s1 = crossz(uDevQ[2] - uDevQ[1], st - uDevQ[1]);
+  float s2 = crossz(uDevQ[3] - uDevQ[2], st - uDevQ[2]);
+  float s3 = crossz(uDevQ[0] - uDevQ[3], st - uDevQ[3]);
+  return (s0 >= 0.0 && s1 >= 0.0 && s2 >= 0.0 && s3 >= 0.0) || (s0 <= 0.0 && s1 <= 0.0 && s2 <= 0.0 && s3 <= 0.0);
+}
+
+// linear colour + coverage (0 sky / 1 surface)
+vec4 sampleScene(vec2 uv) {
+  bool behindDev = uDevMask > 0.5 && inDevice(uv);
+  vec3 ro = uCamPos;
+  vec3 rd = normalize(uCamF + (2.0 * uv.x - 1.0) * uTanH * uCamR + (1.0 - 2.0 * uv.y) * uTanV * uCamU);
+  float tWater = rd.y < 0.0 ? (0.0 - ro.y) / rd.y : 1e9;
+  float tMax = min(tWater, 140.0);
+  float tHit;
+  if (marchTerrain(ro, rd, 0.3, tMax, uOctM, 0.0, tHit)) {
+    vec3 p = ro + rd * tHit;
+    if (behindDev && p.z > uDevZ) return vec4(0.0);
+    float oc = lodOct(tHit, uOctN);
+    vec3 n = calcNormal(p, tHit, oc);
+    vec3 col = shadeRock(p, n, -rd, tHit, oc, false);
+    float am = uBaseMist > 0.0 ? smoothstep(0.0, uBaseMist * uDevWU, p.y) : 1.0;
+    return vec4(applyHaze(col, ro, rd, tHit), am);
+  }
+  if (tWater < 1e8 && uWater > 0.5) {
+    vec3 p = ro + rd * tWater;
+    if (behindDev && p.z > uDevZ) return vec4(0.0);
+    vec2 g = rippleGrad(p.xz, tWater);
+    vec3 V = -rd;
+    // terrain reflection: near-mirror (tiny ripple) so the rock reads as still water
+    vec3 nw = normalize(vec3(-g.x * uRipple, 1.0, -g.y * uRipple));
+    float nv = max(dot(nw, V), 1e-3);
+    vec3 rr = reflect(rd, nw);
+    rr.y = abs(rr.y);
+    float F = 0.02 + 0.98 * pow(1.0 - nv, 5.0);
+    vec3 refl = uSkyRefl;
+    float t2;
+    if (marchTerrain(p + vec3(0.0, 0.0005, 0.0), rr, 0.002, 60.0, uOctR, tWater, t2)) {
+      vec3 q = p + rr * t2;
+      float oc = lodOct(tWater + t2, uOctR);
+      vec3 n2 = calcNormal(q, tWater + t2, oc);
+      refl = shadeRock(q, n2, -rr, tWater + t2, oc, true);
+      refl = applyHaze(refl, p, rr, t2);
+      // still water darkens what it mirrors, more so further from the shore line
+      refl *= exp(-t2 * uReflDark);
+      refl = min(refl, vec3(0.35));
+    }
+    vec3 col = uWaterCol * (1.0 - F) + refl * F * uReflGain;
+    // the device's glow mirrored in the water: a soft vertical streak (rippled, multi-tap)
+    int taps = int(uStreak.w);
+    float s = 0.0;
+    for (int k = 0; k < 16; k++) {
+      if (k >= taps) break;
+      vec2 j = vec2(fract(float(k) * 0.7548777 + 0.31), fract(float(k) * 0.5698403 + 0.17)) - 0.5;
+      vec3 nk = normalize(vec3(-(g.x * uStreak.x + j.x * uStreak.z), 1.0, -(g.y * uStreak.x + j.y * uStreak.y)));
+      vec3 rk = reflect(rd, nk);
+      float Fk = 0.02 + 0.98 * pow(1.0 - max(dot(nk, V), 1e-3), 5.0);
+      s += devEmit(p, rk) * Fk;
+    }
+    col += uLCol * s / max(float(taps), 1.0);
+    col = applyHaze(col, ro, rd, tWater);
+    float a = 1.0 - smoothstep(uWaterFar.x, uWaterFar.y, p.z);
+    return vec4(col, a);
+  }
+  return vec4(0.0);
+}
+
+// tone curve: linear toe (keeps the dark rock tones exact), smooth shoulder above uShoulder
+vec3 tonemap(vec3 x) {
+  float k = uShoulder;
+  vec3 hi = k + (1.0 - k) * (1.0 - exp(-(x - k) / (1.0 - k)));
+  return mix(x, hi, step(k, x));
+}
+vec3 toSrgb(vec3 c) {
+  c = clamp(c, 0.0, 1.0);
+  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+}
+
+void main() {
+  vec2 px = vec2(gl_FragCoord.x, uOut.y - gl_FragCoord.y); // top-left origin, pixel centre at +0.5
+  vec3 acc = vec3(0.0);
+  float cov = 0.0;
+  int n = uSS;
+  float wsum = 0.0;
+  // tent-weighted grid over a 1.5 px footprint (cleaner than a box on glints)
+  for (int j = 0; j < 8; j++) {
+    if (j >= n) break;
+    for (int i = 0; i < 8; i++) {
+      if (i >= n) break;
+      vec2 o = (vec2(float(i), float(j)) + 0.5) / float(n) - 0.5;   // -0.5..0.5
+      o *= 1.5;
+      float w = (1.0 - abs(o.x) / 1.5) * (1.0 - abs(o.y) / 1.5);
+      vec2 uv = (px + o) / uOut;
+      vec4 s = sampleScene(uv);
+      vec3 c = tonemap(s.rgb * uExposure);   // tonemap per sample (keeps glints from ringing)
+      acc += c * s.a * w;
+      cov += s.a * w;
+      wsum += w;
+    }
+  }
+  float a = cov / wsum;
+  vec3 c = cov > 0.0 ? acc / cov : vec3(0.0);
+  // never let a pixel go warm: light, ambient and haze are all blue-dominant; guard anyway
+  c.r = min(c.r, c.b);
+  c.g = min(c.g, max(c.b, c.r));
+  vec2 st = px / uOut;
+  float fade = smoothstep(uFadeA.x, uFadeA.y, st.y) * smoothstep(uFadeA.z, uFadeA.w, st.x);
+  if (uFadeB.y > uFadeB.x) fade *= 1.0 - smoothstep(uFadeB.x, uFadeB.y, st.x);
+  // bottom fade: starts earlier on the left (keeps the feature labels clear), uFadeB.zw on the right
+  float bl = 1.0 - smoothstep(uFadeC.z, uFadeC.w, st.x);
+  vec2 bf = mix(uFadeB.zw, uFadeC.xy, bl);
+  if (bf.y > bf.x) fade *= 1.0 - smoothstep(bf.x, bf.y, st.y);
+  a *= fade;
+  vec3 srgb = toSrgb(c);
+  // cool clamp on the 8-bit values the encoder will see: R <= B - margin, G <= B, and a small
+  // proportional tilt (uCoolK) so mid-grey glints keep a margin larger than WebP's 4:2:0 chroma
+  // rounding (the brand glow #C6D2E4 itself has R/B 0.87, G/B 0.92)
+  srgb.r = min(srgb.r, max(srgb.b * (1.0 - uCoolK) - uCool / 255.0, 0.0));
+  srgb.g = min(srgb.g, srgb.b * (1.0 - 0.5 * uCoolK));
+  if (a <= 0.0) srgb = vec3(0.0);
+  fragColor = vec4(srgb, a);
+}
+</script>
+<script>
+"use strict";
+const D2R = Math.PI / 180;
+const srgbToLin = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+const hexLin = (h) => {
+  const n = parseInt(h.replace("#", ""), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => srgbToLin(v / 255));
+};
+const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+
+function camera(P) {
+  const W = P.width, H = P.height, aspect = W / H;
+  const dev = P.device;
+  const span = dev.u1 - dev.u0;
+  // framing is defined by the device: it spans camera.devFov degrees horizontally
+  const tanH = Math.tan((P.camera.devFov * D2R) / 2) / span, tanV = tanH / aspect;
+  // scene positions are device-relative: du in device widths from the device's left edge,
+  // dv in device widths below (+) / above (-) the device's bottom edge (image space)
+  const U = (du) => dev.u0 + du * span;
+  const V = (dv) => dev.vBottom + dv * span * aspect;
+  const horizonV = V(P.camera.horizon);
+  const pitch = Math.atan((horizonV - 0.5) * 2 * tanV);
+  const F = [0, Math.sin(pitch), Math.cos(pitch)];
+  const R = [1, 0, 0];
+  const Up = [0, Math.cos(pitch), -Math.sin(pitch)];
+  const pos = [0, P.camera.height, 0];
+  const ray = (u, v) => norm([0, 1, 2].map((k) => F[k] + (2 * u - 1) * tanH * R[k] + (1 - 2 * v) * tanV * Up[k]));
+  const atDepth = (u, v, z) => { const d = ray(u, v); const t = (z - pos[2]) / d[2]; return pos.map((p, k) => p + d[k] * t); };
+  return { W, H, tanH, tanV, pitch, F, R, U: Up, Ufn: U, Vfn: V, horizonV, pos, ray, atDepth, pixAng: (2 * tanH) / W };
+}
+
+function sceneFromParams(P) {
+  const cam = camera(P);
+  const dev = P.device;
+  const z0 = dev.depth;
+  const U = cam.Ufn, V = cam.Vfn;
+  const pL = cam.atDepth(dev.u0, dev.vBottom, z0), pR = cam.atDepth(dev.u1, dev.vBottom, z0);
+  const devW = pR[0] - pL[0];
+  const devX = (pL[0] + pR[0]) / 2;
+  const MA = [], MB = [];
+  for (const m of P.massifs) {
+    const z = m.depth;
+    const base = cam.atDepth(U(m.du), cam.horizonV, z);
+    const top = cam.atDepth(U(m.du), V(m.dv), z);
+    const sink = (m.sink ?? 0.05) * devW;
+    MA.push(base[0], z, (top[1] + sink) / ((P.terrain.base ?? 0.25) + (m.ridge ?? 0.85) * (P.terrain.peakNorm ?? 0.75)), sink);
+    MB.push(m.rx * devW, m.rz * devW, m.shape ?? 1.0, m.ridge ?? 0.85);
+  }
+  while (MA.length < 32) MA.push(0, 0, 0, 0), MB.push(1, 1, 1, 0);
+  // lights: {u, v} = normalised OUTPUT-image position (preferred), or device-relative {du, dv}
+  const lights = P.lights;
+  const L = [], LX = [], lightsUV = [];
+  for (const l of lights) {
+    const lu = l.u ?? U(l.du), lv = l.v ?? V(l.dv);
+    lightsUV.push({ u: +lu.toFixed(4), v: +lv.toFixed(4), depth: l.depth ?? z0, intensity: l.intensity });
+    const p = cam.atDepth(lu, lv, l.depth ?? z0);
+    L.push(p[0], p[1], p[2], l.intensity);
+    LX.push(l.shadow ?? 1, 0, (l.radius ?? 0.35) * devW, 0);
+  }
+  while (L.length < 32) L.push(0, 0, 0, 0), LX.push(0, 0, 0, 0);
+  let hmax = -1;
+  for (let i = 0; i < P.massifs.length; i++) hmax = Math.max(hmax, MA[i * 4 + 2] * ((P.terrain.base ?? 0.25) + MB[i * 4 + 3] * 1.1));
+  hmax += 0.05;
+  // device emitter rect on its plane (for the water streak)
+  const q = dev.quad;
+  const vTop = q ? Math.min(q.tl[1], q.tr[1]) : dev.vBottom - 0.6;
+  const pT = cam.atDepth((dev.u0 + dev.u1) / 2, vTop, z0);
+  const devRect = [pL[0], pR[0], pL[1], pT[1]];
+  return { cam, MA, MB, L, LX, lightsUV, nL: lights.length, nM: P.massifs.length, hmax, devW, devX, devRect, origin: [devX, z0] };
+}
+
+let gl, prog, canvas;
+function setup(W, H) {
+  canvas = document.getElementById("gl");
+  canvas.width = W; canvas.height = H;
+  gl = canvas.getContext("webgl2", { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false, alpha: true });
+  const sh = (type, src) => {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, document.getElementById("vs").textContent));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, document.getElementById("fs").textContent));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "aPos");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+}
+
+function uniforms(P, S) {
+  const u = (n) => gl.getUniformLocation(prog, n);
+  const c = S.cam;
+  gl.uniform2f(u("uOut"), P.width, P.height);
+  gl.uniform3fv(u("uCamPos"), c.pos);
+  gl.uniform3fv(u("uCamF"), c.F); gl.uniform3fv(u("uCamR"), c.R); gl.uniform3fv(u("uCamU"), c.U);
+  gl.uniform1f(u("uTanH"), c.tanH); gl.uniform1f(u("uTanV"), c.tanV);
+  gl.uniform1i(u("uSS"), P.ss);
+  // seed → integer hash salt + a small domain offset (kept small for float precision)
+  const seed = P.seed >>> 0;
+  gl.uniform1ui(u("uSeed"), (seed * 2654435761) >>> 0);
+  gl.uniform2f(u("uSeedOff"), ((seed * 37) % 61) + 0.37, ((seed * 53) % 59) + 0.71);
+  gl.uniform2f(u("uOrigin"), S.origin[0], S.origin[1]);
+  // LOD is defined against the DESIGN resolution (lodWidth), so a 1x preview shows the same
+  // geometry as the 2x master (just less resolved)
+  gl.uniform1f(u("uPixAng"), (2 * c.tanH) / (P.lodWidth ?? P.width));
+  gl.uniform1f(u("uLodPx"), P.terrain.lodPx ?? 2.0);
+  gl.uniform1i(u("uNM"), S.nM);
+  gl.uniform4fv(u("uMA"), S.MA); gl.uniform4fv(u("uMB"), S.MB);
+  gl.uniform1f(u("uFreq"), P.terrain.freq / S.devW);
+  gl.uniform1f(u("uWarp"), P.terrain.warp);
+  gl.uniform1f(u("uErode"), P.terrain.erode ?? 1.0);
+  gl.uniform1f(u("uRidgeMix"), P.terrain.ridgeMix ?? 0.5);
+  gl.uniform1f(u("uGain"), P.terrain.gain ?? 0.5);
+  gl.uniform1f(u("uMassMix"), P.terrain.massMix ?? 0.4);
+  gl.uniform1f(u("uNoiseKind"), P.terrain.noise === "eroded" ? 1 : 0);
+  gl.uniform1f(u("uBase"), P.terrain.base ?? 0.25);
+  gl.uniform1f(u("uHmax"), S.hmax);
+  const rd = P.terrain.radial ?? {};
+  gl.uniform4f(u("uRadial"), rd.amount ?? 0, rd.spokes ?? 3.0, rd.warp ?? 0.25, rd.octave2 ?? 0.5);
+  gl.uniform1i(u("uNL"), S.nL);
+  gl.uniform4fv(u("uL"), S.L); gl.uniform4fv(u("uLX"), S.LX);
+  const s = P.shade;
+  gl.uniform3fv(u("uLCol"), hexLin(s.light));
+  gl.uniform3fv(u("uAmbCol"), hexLin(s.ambient).map((v) => v * s.ambientGain));
+  gl.uniform3fv(u("uAlbedo"), hexLin(s.albedo));
+  gl.uniform3fv(u("uWaterCol"), hexLin(s.water));
+  gl.uniform3fv(u("uSkyRefl"), hexLin(s.skyRefl));
+  gl.uniform3fv(u("uHazeCol"), hexLin(s.hazeColor));
+  gl.uniform1f(u("uHaze"), P.haze / S.devW);
+  gl.uniform1f(u("uInscat"), s.inscatter);
+  gl.uniform1f(u("uSpec"), s.spec); gl.uniform1f(u("uRough"), s.rough);
+  gl.uniform1f(u("uGlint"), s.glint); gl.uniform1f(u("uGlintRough"), s.glintRough ?? 0.12);
+  gl.uniform1f(u("uRim"), s.rim);
+  gl.uniform1f(u("uDiffuse"), s.diffuse ?? 1.0);
+  gl.uniform1f(u("uWrap"), s.wrap ?? 0.1);
+  gl.uniform1f(u("uAO"), s.ao ?? 4.0);
+  gl.uniform1f(u("uSparkle"), s.sparkle ?? 0.0);
+  gl.uniform1f(u("uRipple"), s.ripple);
+  gl.uniform1f(u("uRippleScale"), (s.rippleScale ?? 1.0) / S.devW);
+  gl.uniform1f(u("uReflGain"), s.reflGain ?? 1.0);
+  gl.uniform1f(u("uReflDark"), (s.reflDark ?? 0.0) / S.devW);
+  gl.uniform4f(u("uDevRect"), ...S.devRect);
+  const gw = s.glow ?? {};
+  gl.uniform4f(u("uGlow"), gw.intensity ?? 1.0, gw.rim ?? 0.08, gw.focus ?? 0.1, gw.floor ?? 0.08);
+  const sk = s.streak ?? {};
+  gl.uniform4f(u("uStreak"), sk.ripple ?? 1.0, sk.spreadV ?? 0.05, sk.spreadH ?? 0.01, sk.taps ?? 8);
+  const wf = s.waterFar ?? [99, 100];
+  gl.uniform2f(u("uWaterFar"), P.device.depth + wf[0] * S.devW, P.device.depth + wf[1] * S.devW);
+  gl.uniform1f(u("uExposure"), s.exposure);
+  gl.uniform1f(u("uShoulder"), s.shoulder ?? 0.55);
+  const f = P.fade;
+  gl.uniform4f(u("uFadeA"), f.top[0], f.top[1], f.left[0], f.left[1]);
+  const bot = f.bottom ?? [1, 1];
+  gl.uniform4f(u("uFadeB"), (f.right ?? [1, 1])[0], (f.right ?? [1, 1])[1], bot[0], bot[1]);
+  const bl = f.bottomLeft ?? { y: bot, x: [0, 0] };
+  gl.uniform4f(u("uFadeC"), bl.y[0], bl.y[1], bl.x[0], bl.x[1]);
+  gl.uniform1i(u("uOctM"), P.terrain.octMarch); gl.uniform1i(u("uOctN"), P.terrain.octNormal);
+  gl.uniform1i(u("uOctS"), P.terrain.octShadow); gl.uniform1i(u("uOctR"), P.terrain.octRefl);
+  const q = P.device.quad;
+  if (q) {
+    gl.uniform2fv(u("uDevQ"), [...q.tl, ...q.tr, ...q.br, ...q.bl]);
+    gl.uniform1f(u("uDevMask"), 1);
+  } else gl.uniform1f(u("uDevMask"), 0);
+  gl.uniform1f(u("uDevZ"), P.device.depth);
+  gl.uniform1f(u("uWater"), P.water === false ? 0 : 1);
+  gl.uniform1f(u("uCool"), P.cool ?? 2);
+  gl.uniform1f(u("uCoolK"), P.coolK ?? 0);
+  const sd = P.terrain.steep ?? {};
+  gl.uniform4f(u("uSteep"), sd.from ?? 0.35, sd.to ?? 0.75, sd.freq ?? 40, sd.bump ?? 0);
+  gl.uniform1f(u("uSteepAlb"), sd.albedo ?? 0.5);
+  gl.uniform1f(u("uDevWU"), S.devW);
+  gl.uniform1f(u("uBaseMist"), P.baseMist ?? 0);
+}
+
+const tick = () => new Promise((r) => setTimeout(r, 0));
+const blobB64 = (blob) => new Promise((res) => {
+  const fr = new FileReader();
+  fr.onload = () => res(String(fr.result).split(",")[1]);
+  fr.readAsDataURL(blob);
+});
+
+window.renderTerrain = async function (P) {
+  const t0 = performance.now();
+  setup(P.width, P.height);
+  const S = sceneFromParams(P);
+  uniforms(P, S);
+  gl.viewport(0, 0, P.width, P.height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.SCISSOR_TEST);
+  const T = P.tile ?? 128;
+  // optional crop [x, y, w, h] in output px (top-left origin): render only that window
+  const C = P.crop ?? [0, 0, P.width, P.height];
+  const gx0 = C[0], gy0 = P.height - C[1] - C[3], gx1 = C[0] + C[2], gy1 = P.height - C[1];
+  for (let y = gy0; y < gy1; y += T) {
+    for (let x = gx0; x < gx1; x += T) {
+      gl.scissor(x, y, Math.min(T, gx1 - x), Math.min(T, gy1 - y));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.finish();
+      if (gl.isContextLost()) throw new Error("context lost");
+    }
+    await tick();
+  }
+  gl.disable(gl.SCISSOR_TEST);
+  const renderMs = performance.now() - t0;
+  const out = { renderMs, scene: { devW: S.devW, devX: S.devX, hmax: S.hmax, horizonV: S.cam.horizonV, pitchDeg: S.cam.pitch / D2R, devRect: S.devRect, lightsUV: S.lightsUV, lights: S.L.slice(0, S.nL * 4), massifs: S.MA.slice(0, S.nM * 4) } };
+  if (P.crop) {
+    const cc = new OffscreenCanvas(C[2], C[3]);
+    const cg = cc.getContext("2d");
+    cg.fillStyle = P.bg; cg.fillRect(0, 0, C[2], C[3]);
+    const bmp = await createImageBitmap(canvas, C[0], C[1], C[2], C[3]);
+    cg.drawImage(bmp, 0, 0);
+    out.cropPng = await blobB64(await cc.convertToBlob({ type: "image/png" }));
+    out.webp = [];
+    return out;
+  }
+  // encoding is driven from Node (render.mjs: quality binary search to a byte budget)
+  out.webp = [];
+  return out;
+};
+
+// encode the current render at quality q (same pixels + same q -> same bytes)
+window.encode = async function (q) {
+  const blob = await new Promise((r) => canvas.toBlob(r, "image/webp", q));
+  return { q, bytes: blob.size, b64: await blobB64(blob) };
+};
+
+// 1x derivative of a decoded master: high-quality premultiplied downsample, cool clamp again
+let down = null;
+window.prepDown = async function (b64, W, H, cool, coolK = 0) {
+  const blob = await (await fetch("data:image/webp;base64," + b64)).blob();
+  const bmp = await createImageBitmap(blob, { premultiplyAlpha: "premultiply", colorSpaceConversion: "none", resizeWidth: W, resizeHeight: H, resizeQuality: "high" });
+  down = document.createElement("canvas");
+  down.width = W; down.height = H;
+  const g = down.getContext("2d", { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0);
+  const img = g.getImageData(0, 0, W, H);
+  const d = img.data;
+  let clamped = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) { d[i] = d[i + 1] = d[i + 2] = 0; continue; }
+    const r = Math.min(d[i], Math.max(Math.round(d[i + 2] * (1 - coolK)) - cool, 0));
+    const gg = Math.min(d[i + 1], Math.round(d[i + 2] * (1 - coolK / 2)));
+    if (r !== d[i] || gg !== d[i + 1]) clamped++;
+    d[i] = r; d[i + 1] = gg;
+  }
+  g.putImageData(img, 0, 0);
+  return { W, H, clamped };
+};
+window.encodeDown = async function (q) {
+  const blob = await new Promise((r) => down.toBlob(r, "image/webp", q));
+  return { q, bytes: blob.size, b64: await blobB64(blob) };
+};
+
+// decode a WebP back and audit what was actually encoded (alpha + warm pixels + fades)
+window.auditWebp = async function (b64, bgHex, fade, overlay) {
+  const blob = await (await fetch("data:image/webp;base64," + b64)).blob();
+  const bmp = await createImageBitmap(blob, { premultiplyAlpha: "none", colorSpaceConversion: "none" });
+  const W = bmp.width, H = bmp.height;
+  const c = new OffscreenCanvas(W, H);
+  const g = c.getContext("2d");
+  g.drawImage(bmp, 0, 0);
+  const d = g.getImageData(0, 0, W, H).data;
+  let a0 = 0, a255 = 0, warmStrict = 0, warmProj = 0, visible = 0, maxRB = -999;
+  let a8 = 0, warm8 = 0, maxRB8 = -999, maxGB8 = -999;
+  let topRowMax = 0, leftColMax = 0;
+  for (let x = 0; x < W; x++) topRowMax = Math.max(topRowMax, d[x * 4 + 3]);
+  for (let y = 0; y < H; y++) leftColMax = Math.max(leftColMax, d[y * W * 4 + 3]);
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], gg = d[i + 1], b = d[i + 2], a = d[i + 3];
+    if (a === 0) a0++;
+    if (a === 255) a255++;
+    if (a >= 8) {
+      a8++;
+      if (r > b) warm8++;
+      if (r - b > maxRB8) maxRB8 = r - b;
+      if (gg - b > maxGB8) maxGB8 = gg - b;
+    }
+    if (a >= 32) {
+      visible++;
+      if (r - b > 2) warmStrict++;
+      if (r - b > maxRB) maxRB = r - b;
+      if (r - b >= 18 && gg > b) warmProj++;
+    }
+  }
+  let botRowMax = 0, rightColMax = 0;
+  for (let x = 0; x < W; x++) botRowMax = Math.max(botRowMax, d[((H - 1) * W + x) * 4 + 3]);
+  for (let y = 0; y < H; y++) rightColMax = Math.max(rightColMax, d[(y * W + W - 1) * 4 + 3]);
+  // left-fade monotonicity on the bottom row band (rock/water rows)
+  const rowsChecked = [Math.floor(H * 0.92), Math.floor(H * 0.96)];
+  let monoViol = 0;
+  for (const y of rowsChecked) {
+    let prev = -1;
+    const x1 = Math.floor(W * fade.left[1]);
+    for (let x = 0; x <= x1; x++) {
+      const a = d[(y * W + x) * 4 + 3];
+      if (a + 1 < prev) monoViol++;
+      prev = Math.max(prev, a);
+    }
+  }
+  // composite over the page background for a preview PNG
+  const pc = new OffscreenCanvas(W, H);
+  const pg = pc.getContext("2d");
+  pg.fillStyle = bgHex;
+  pg.fillRect(0, 0, W, H);
+  const bmp2 = await createImageBitmap(blob);
+  pg.drawImage(bmp2, 0, 0);
+  const png = await blobB64(await pc.convertToBlob({ type: "image/png" }));
+  let overlayPng = null;
+  if (overlay) {
+    // placeholder device quad UNDER the mountains (same z-order as the composite)
+    const q = overlay;
+    pg.fillStyle = bgHex;
+    pg.fillRect(0, 0, W, H);
+    pg.beginPath();
+    pg.moveTo(q.tl[0] * W, q.tl[1] * H); pg.lineTo(q.tr[0] * W, q.tr[1] * H);
+    pg.lineTo(q.br[0] * W, q.br[1] * H); pg.lineTo(q.bl[0] * W, q.bl[1] * H); pg.closePath();
+    pg.fillStyle = "rgb(16,22,32)"; pg.fill();
+    pg.lineWidth = Math.max(2, W / 300); pg.strokeStyle = "rgba(223,227,233,0.9)"; pg.stroke();
+    pg.drawImage(bmp2, 0, 0);
+    overlayPng = await blobB64(await pc.convertToBlob({ type: "image/png" }));
+  }
+  return { W, H, a0, a255, visible, warmStrict, warmProj, maxRB, alpha8: { n: a8, warm: warm8, maxRminusB: maxRB8, maxGminusB: maxGB8 }, topRowMax, leftColMax, botRowMax, rightColMax, monoViol, png, overlayPng };
+};
+window.ready = true;
+</script>
+</body>
+</html>

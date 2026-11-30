@@ -15,7 +15,7 @@
  *     Per frame a point costs a handful of multiply-adds — the sines use angle
  *     addition on precomputed sin/cos, so there is no trig in the hot loop.
  *   - Features can be "emissive": a static glow band along their crest, which
- *     is what draws the bright amber ridge lines. Everything else is lit by
+ *     is what draws the bright platinum ridge lines. Everything else is lit by
  *     height and by a floating-horizon "graze" term (points sitting on the
  *     current silhouette light up, back faces are hidden).
  *   - Dots are drawn additively ("lighter"), batched by colour bucket: one
@@ -164,7 +164,7 @@ interface Preset {
   /** dots on an emissive band grow by up to this fraction */
   emisSize: number;
   /** points whose emissive weight exceeds this use `palette`, the rest `surface` */
-  warmAt: number;
+  litAt: number;
   /** depth fog exponent (bigger → far rows fade faster) */
   fogPow: number;
   /** dimming of the nearest rows: strength and depth range (0..1 of zNear..zFar) */
@@ -216,45 +216,49 @@ const MAX_HALOS = 420;
 const HALO_LEVELS = 8; // halo alpha steps (one globalAlpha change per step)
 const HORIZON_BIN = 2; // CSS px per floating-horizon bin
 
-// warm ramp: dim ember → orange #FF7A00 → amber #FFB347 → pale gold
-const WARM: readonly Stop[] = [
-  [0.0, 120, 48, 8, 0.0],
-  [0.12, 150, 58, 6, 0.4],
-  [0.3, 214, 86, 4, 0.72],
-  [0.5, 255, 122, 0, 0.92],
-  [0.7, 255, 150, 36, 1],
-  [0.86, 255, 179, 71, 1],
-  [1.0, 255, 196, 120, 1],
+// Brand PLATINUM (no hue): lit crests are brushed metal, graphite → silver
+// #9AA1AB → platinum #DFE3E9 → white specular. The dots are drawn additively,
+// so these sit darker than a flat swatch and only the very top reaches white.
+const PLATINUM: readonly Stop[] = [
+  [0.0, 58, 66, 80, 0.0],
+  [0.12, 78, 86, 100, 0.36],
+  [0.3, 116, 124, 138, 0.62],
+  [0.5, 160, 168, 180, 0.8],
+  [0.7, 200, 207, 217, 0.9],
+  [0.86, 226, 230, 236, 0.95],
+  [1.0, 255, 255, 255, 1],
 ];
 
-// deeper ember for the why arch (its halos add the amber)
-const EMBER: readonly Stop[] = [
-  [0.0, 120, 44, 6, 0.0],
-  [0.15, 170, 58, 4, 0.5],
-  [0.4, 235, 88, 0, 0.85],
-  [0.65, 255, 104, 0, 1],
-  [0.85, 255, 128, 14, 1],
-  [1.0, 255, 156, 48, 1],
+// emissive steel for the why arch: cool glow #C6D2E4 running up to white, so the
+// arch separates from the neutral surface by tint and brightness
+const STEEL: readonly Stop[] = [
+  [0.0, 52, 62, 80, 0.0],
+  [0.15, 84, 98, 122, 0.5],
+  [0.4, 140, 156, 182, 0.82],
+  [0.65, 190, 204, 226, 0.95],
+  [0.85, 222, 230, 242, 1],
+  [1.0, 250, 252, 255, 1],
 ];
 
-// plain surface dots: dim brown → muted copper → warm peach
+// plain surface dots: dim graphite → cool slate → soft silver
 const SURFACE: readonly Stop[] = [
-  [0.0, 80, 50, 36, 0.0],
-  [0.15, 112, 70, 48, 0.4],
-  [0.35, 168, 96, 56, 0.62],
-  [0.6, 226, 136, 72, 0.85],
-  [0.8, 255, 168, 96, 1],
-  [1.0, 255, 214, 170, 1],
+  [0.0, 40, 46, 58, 0.0],
+  [0.15, 58, 65, 78, 0.38],
+  [0.35, 86, 94, 108, 0.58],
+  [0.6, 124, 132, 146, 0.78],
+  [0.8, 164, 172, 184, 0.92],
+  [1.0, 208, 214, 224, 1],
 ];
 
-// pale, slightly cool-white surface (why card: the hill's fine dots)
+// neutral graphite → silver surface (why card: the hill's fine dots), kept below
+// the steel arch in brightness
 const PALE: readonly Stop[] = [
-  [0.0, 90, 70, 64, 0.0],
-  [0.15, 120, 92, 82, 0.38],
-  [0.35, 170, 128, 108, 0.6],
-  [0.6, 222, 172, 140, 0.82],
-  [0.8, 255, 204, 168, 0.95],
-  [1.0, 255, 232, 210, 1],
+  [0.0, 50, 54, 62, 0.0],
+  [0.15, 72, 77, 86, 0.34],
+  [0.35, 104, 110, 120, 0.52],
+  [0.6, 146, 152, 162, 0.7],
+  [0.8, 182, 188, 196, 0.82],
+  [1.0, 218, 222, 228, 0.9],
 ];
 
 const HALF_PI = Math.PI / 2;
@@ -269,7 +273,7 @@ const PRESETS: Record<Variant, Preset> = {
     minHeightFill: 1,
     F: 520,
     cx: 512,
-    cy: 307,
+    cy: 322,
     camY: 0.4,
     roll: -0.12,
     zNear: 1.05,
@@ -316,7 +320,7 @@ const PRESETS: Record<Variant, Preset> = {
     grazeW: 4,
     emis: 1.1,
     emisSize: 0.35,
-    warmAt: 0.12,
+    litAt: 0.12,
     fogPow: 0.9,
     nearDim: 0.6,
     nearDepth: 0.25,
@@ -337,19 +341,19 @@ const PRESETS: Record<Variant, Preset> = {
       [0.62, 0.35],
       [1, 1],
     ],
-    rimRgb: [255, 122, 0],
-    palette: WARM,
+    rimRgb: [198, 210, 228],
+    palette: PLATINUM,
     surface: SURFACE,
     dotAlpha: 1,
     lines: 0,
     lineBase: 0,
     linePow: 1,
     lineWidth: 0.5,
-    lineRgb: [255, 112, 0],
+    lineRgb: [184, 191, 201],
     lineRamp: [],
-    // warm haze hugging the crest on the right
+    // cool haze hugging the crest on the right
     glows: [
-      { x: 905, y: 285, rx: 230, ry: 42, rot: -0.36, a: 0.09, rgb: [255, 104, 0], pulse: 0.12 },
+      { x: 905, y: 285, rx: 230, ry: 42, rot: -0.36, a: 0.05, rgb: [198, 210, 228], pulse: 0.12 },
     ],
     parallax: 10,
     t0: 2.5,
@@ -412,7 +416,7 @@ const PRESETS: Record<Variant, Preset> = {
     grazeW: 2,
     emis: 0.55,
     emisSize: 1.2,
-    warmAt: 0.1,
+    litAt: 0.1,
     fogPow: 1.2,
     nearDim: 0.35,
     nearDepth: 0.15,
@@ -435,24 +439,24 @@ const PRESETS: Record<Variant, Preset> = {
       [0.8, 0.1],
       [1, 0],
     ],
-    rimRgb: [255, 196, 150],
-    palette: EMBER,
+    rimRgb: [223, 227, 233],
+    palette: STEEL,
     surface: PALE,
     dotAlpha: 1,
     lines: 0,
     lineBase: 0,
     linePow: 1,
     lineWidth: 0.5,
-    lineRgb: [255, 112, 0],
+    lineRgb: [184, 191, 201],
     lineRamp: [],
     glows: [
-      // smoky ember plume behind the swell (upper left)
-      { x: 112, y: 40, rx: 70, ry: 11, rot: -0.42, a: 0.55, rgb: [255, 104, 10], pulse: 0.12 },
-      { x: 150, y: 30, rx: 40, ry: 7, rot: -0.2, a: 0.35, rgb: [255, 130, 30] },
+      // soft cool plume behind the swell (upper left)
+      { x: 112, y: 40, rx: 70, ry: 11, rot: -0.42, a: 0.2, rgb: [198, 210, 228], pulse: 0.12 },
+      { x: 150, y: 30, rx: 40, ry: 7, rot: -0.2, a: 0.13, rgb: [223, 227, 233] },
       // faint streak on the far swell's crest (right)
-      { x: 356, y: 64, rx: 46, ry: 6, rot: -0.12, a: 0.32, rgb: [255, 110, 16], pulse: 0.15 },
-      // warm bloom under the arch crest
-      { x: 250, y: 112, rx: 80, ry: 16, rot: 0.05, a: 0.16, rgb: [255, 112, 0] },
+      { x: 356, y: 64, rx: 46, ry: 6, rot: -0.12, a: 0.12, rgb: [198, 210, 228], pulse: 0.15 },
+      // cool bloom under the arch crest
+      { x: 250, y: 112, rx: 80, ry: 16, rot: 0.05, a: 0.07, rgb: [198, 210, 228] },
     ],
     parallax: 0,
     t0: 5,
@@ -508,7 +512,7 @@ const PRESETS: Record<Variant, Preset> = {
     grazeW: 1,
     emis: 0,
     emisSize: 0,
-    warmAt: 2,
+    litAt: 2,
     fogPow: -0.6,
     nearDim: 0,
     nearDepth: 0,
@@ -521,10 +525,10 @@ const PRESETS: Record<Variant, Preset> = {
     haloAlpha: 0,
     // dimmer than before: mockup crest ≈ 40–80 lum, fibre body ≈ 15–30
     rim: [
-      [16, 0.06],
-      [6, 0.1],
-      [2.2, 0.16],
-      [1.1, 0.3],
+      [16, 0.03],
+      [6, 0.05],
+      [2.2, 0.09],
+      [1.1, 0.2],
     ],
     rimRamp: [
       [0, 0],
@@ -533,15 +537,15 @@ const PRESETS: Record<Variant, Preset> = {
       [0.82, 0.75],
       [1, 0.45],
     ],
-    rimRgb: [255, 128, 20],
-    palette: WARM,
-    surface: WARM,
+    rimRgb: [198, 210, 228],
+    palette: PLATINUM,
+    surface: PLATINUM,
     dotAlpha: 0,
     lines: 0.6,
     lineBase: 0.32,
     linePow: 1.4,
     lineWidth: 0.55,
-    lineRgb: [255, 104, 0],
+    lineRgb: [140, 150, 166],
     lineRamp: [
       [0, 0],
       [0.25, 0.18],
@@ -550,7 +554,7 @@ const PRESETS: Record<Variant, Preset> = {
       [1, 0.8],
     ],
     glows: [
-      { x: 430, y: 168, rx: 140, ry: 34, rot: -0.28, a: 0.12, rgb: [255, 96, 0], pulse: 0.1 },
+      { x: 430, y: 168, rx: 140, ry: 34, rot: -0.28, a: 0.05, rgb: [198, 210, 228], pulse: 0.1 },
     ],
     parallax: 0,
     t0: 0,
@@ -716,10 +720,11 @@ function getHaloSprite(): HTMLCanvasElement {
   const g = c.getContext("2d");
   if (g) {
     const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grd.addColorStop(0, "rgba(255,124,16,0.85)");
-    grd.addColorStop(0.22, "rgba(255,118,6,0.38)");
-    grd.addColorStop(0.55, "rgba(255,96,0,0.09)");
-    grd.addColorStop(1, "rgba(255,90,0,0)");
+    // cool white bloom (platinum glow #C6D2E4); additive, so kept well below 1
+    grd.addColorStop(0, "rgba(214,224,240,0.55)");
+    grd.addColorStop(0.22, "rgba(198,210,228,0.24)");
+    grd.addColorStop(0.55, "rgba(198,210,228,0.05)");
+    grd.addColorStop(1, "rgba(198,210,228,0)");
     g.fillStyle = grd;
     g.fillRect(0, 0, 64, 64);
   }
@@ -993,7 +998,7 @@ class WaveRenderer {
         this.px[i] = L.pvx + k * X;
         this.hs[i] = hh;
         this.em[i] = e;
-        this.pal[i] = e > p.warmAt ? NB : 0;
+        this.pal[i] = e > p.litAt ? NB : 0;
         this.hash[i] = hash2(c + 4096, r);
         this.size[i] = rowSize[r]! * (1 + p.emisSize * e);
         for (let wi = 0; wi < p.waves.length; wi++) {

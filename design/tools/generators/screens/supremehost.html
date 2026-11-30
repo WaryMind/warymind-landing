@@ -1,0 +1,358 @@
+<!doctype html>
+<!--
+  SupremeHost console mock — "Infrastructure Overview" (960 x 600, rendered at 2x).
+  Render: node design/tools/generators/screens/render.mjs supremehost
+  All data is fictional and seeded; IPs are documentation ranges only.
+  Consistency: hosts 328 = 291 healthy + 24 attention + 3 isolated + 10 offline;
+  detections 47 = 14 + 9 + 7 + 6 + 11 other; compliance 92% = 302 / 328 hosts.
+  Addresses: internal hosts 192.0.2.0/24; 198.51.100.0/24 and 203.0.113.0/24 are external
+  (shared with the other two mocks: build-03 is internal everywhere).
+  Keep-out: the Open Incidents card's lower-right corner is behind the hero rock, so the
+  incident age sits in the meta line (no right-hand time column).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SupremeHost — Infrastructure Overview</title>
+    <link rel="stylesheet" href="shell.css" />
+    <script src="lib.js"></script>
+  </head>
+  <body data-accent="host">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <aside class="side">
+        <div class="side-brand">
+          <span class="brand-mark"><i class="ic" data-i="shield"></i></span>
+          <div class="brand-text">
+            <span class="brand-name">SupremeHost</span>
+            <span class="brand-by">by <b>WaryMind</b></span>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <div class="nav-label">Monitor</div>
+          <a class="nav-item is-active"><i class="ic" data-i="layout-dashboard"></i>Dashboard</a>
+          <a class="nav-item"><i class="ic" data-i="server"></i>Hosts<span class="nav-badge">328</span></a>
+          <a class="nav-item"><i class="ic" data-i="radar"></i>Detections<span class="nav-badge">47</span></a>
+          <a class="nav-item"><i class="ic" data-i="siren"></i>Incidents<span class="nav-badge is-alert">5</span></a>
+          <div class="nav-label">Protect</div>
+          <a class="nav-item"><i class="ic" data-i="list-checks"></i>Policies</a>
+          <a class="nav-item"><i class="ic" data-i="shield-check"></i>Hardening</a>
+          <div class="nav-label">Admin</div>
+          <a class="nav-item"><i class="ic" data-i="users"></i>Users &amp; Roles</a>
+          <a class="nav-item"><i class="ic" data-i="scroll-text"></i>Audit Logs</a>
+        </nav>
+
+        <div class="side-foot">
+          <a class="nav-item"><i class="ic" data-i="settings"></i>Settings</a>
+          <div class="side-card">
+            <div class="side-card-title"><i class="ic ic-sm acc" data-i="cpu"></i>Sensor v4.2</div>
+            <div class="side-card-sub">319 of 328 agents current</div>
+            <div class="meter is-acc" style="--v: 0.973"></div>
+          </div>
+          <div class="user">
+            <span class="avatar">SA</span>
+            <div>
+              <div class="user-name">SecOps Admin</div>
+              <div class="user-role">example.org</div>
+            </div>
+            <i class="ic ic-sm" data-i="chevrons-up-down"></i>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ================= main ================= -->
+      <main class="main">
+        <header class="topbar">
+          <div class="page-head">
+            <h1 class="page-title">Infrastructure Overview</h1>
+            <div class="page-sub">Last 24 hours<span class="sep">·</span><span class="live">Live</span></div>
+          </div>
+          <div class="top-actions">
+            <div class="ctl search"><i class="ic" data-i="search"></i>Search hosts, IPs…<span class="kbd">Ctrl K</span></div>
+            <div class="ctl"><i class="ic" data-i="calendar"></i>Last 24h<i class="ic chev" data-i="chevron-down"></i></div>
+            <div class="ctl icon-btn"><i class="ic" data-i="bell"></i><span class="dot"></span></div>
+            <span class="avatar">SA</span>
+          </div>
+        </header>
+
+        <section class="content">
+          <!-- ---------- KPI row ---------- -->
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="server"></i></span><span class="kpi-label">Hosts</span>
+              <span class="delta is-acc"><i class="ic" data-i="arrow-up-right"></i>+12</span>
+            </div>
+            <div class="kpi-main"><span class="kpi-value">328</span><div class="kpi-spark" id="sp-hosts"></div></div>
+            <div class="kpi-foot">318 online · 10 offline</div>
+          </div>
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="radar"></i></span><span class="kpi-label">Detections</span>
+              <span class="delta is-bad"><i class="ic" data-i="arrow-up-right"></i>+6</span>
+            </div>
+            <div class="kpi-main"><span class="kpi-value">47</span><div class="kpi-spark" id="sp-det"></div></div>
+            <div class="kpi-foot">41 in the previous 24h</div>
+          </div>
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="siren"></i></span><span class="kpi-label">Incidents</span>
+              <span class="delta is-bad"><i class="ic" data-i="arrow-up-right"></i>+2</span>
+            </div>
+            <div class="kpi-main"><span class="kpi-value">5</span><div class="kpi-spark" id="sp-inc"></div></div>
+            <div class="kpi-foot">1 critical · 2 high · 2 medium</div>
+          </div>
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="shield-check"></i></span><span class="kpi-label">Compliance</span>
+              <span class="delta is-good"><i class="ic" data-i="arrow-up-right"></i>+4%</span>
+            </div>
+            <div class="kpi-main"><span class="kpi-value">92<small>%</small></span><div class="kpi-spark" id="sp-comp"></div></div>
+            <div class="kpi-foot">302 of 328 hosts compliant</div>
+          </div>
+
+          <!-- ---------- main row ---------- -->
+          <div class="card c-8">
+            <div class="card-head">
+              <span class="card-title">Security Events</span>
+              <span class="card-sub" id="ev-sub"></span>
+              <div class="end legend">
+                <span class="key" style="--c: var(--acc)">Events</span>
+                <span class="key dashed" style="--c: var(--plat)">Blocked</span>
+                <i class="ic more" data-i="ellipsis"></i>
+              </div>
+            </div>
+            <div class="chart" id="events"></div>
+          </div>
+
+          <div class="card c-4">
+            <div class="card-head">
+              <span class="card-title">Top Detections</span>
+              <span class="card-sub">47 total</span>
+              <div class="end"><span class="link">View all<i class="ic" data-i="chevron-right"></i></span></div>
+            </div>
+            <ul class="rank">
+              <li class="rank-row is-top" style="--v: 1">
+                <span class="rank-label"><i class="ic" data-i="terminal"></i>Suspicious process</span><span class="rank-val">14</span>
+                <span class="rank-bar"></span>
+              </li>
+              <li class="rank-row is-acc" style="--v: 0.643">
+                <span class="rank-label"><i class="ic" data-i="key-round"></i>Privilege escalation</span><span class="rank-val">9</span>
+                <span class="rank-bar"></span>
+              </li>
+              <li class="rank-row is-acc" style="--v: 0.5">
+                <span class="rank-label"><i class="ic" data-i="repeat-2"></i>Persistence (autorun)</span><span class="rank-val">7</span>
+                <span class="rank-bar"></span>
+              </li>
+              <li class="rank-row is-acc" style="--v: 0.429">
+                <span class="rank-label"><i class="ic" data-i="globe"></i>Outbound anomaly</span><span class="rank-val">6</span>
+                <span class="rank-bar"></span>
+              </li>
+              <li class="rank-row is-dim" style="--v: 0.786">
+                <span class="rank-label"><i class="ic" data-i="layers"></i>Other (8 rules)</span><span class="rank-val">11</span>
+                <span class="rank-bar"></span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- ---------- bottom row ---------- -->
+          <div class="card c-3">
+            <div class="card-head">
+              <span class="card-title">Hosts by Status</span>
+            </div>
+            <div class="card-body hs">
+              <div class="hs-total"><span class="stat-value">328</span><span class="stat-label">hosts enrolled</span></div>
+              <div class="stack">
+                <span style="--v: 291; --c: var(--acc)"></span>
+                <span style="--v: 24; --c: var(--med)"></span>
+                <span style="--v: 3; --c: var(--high)"></span>
+                <span style="--v: 10; --c: var(--off)"></span>
+              </div>
+              <div class="hs-list">
+                <div class="hs-row"><span class="sev acc"></span>Healthy<b>291</b></div>
+                <div class="hs-row"><span class="sev med"></span>Needs attention<b>24</b></div>
+                <div class="hs-row"><span class="sev high"></span>Isolated<b>3</b></div>
+                <div class="hs-row"><span class="sev off"></span>Offline<b>10</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card c-4">
+            <div class="card-head">
+              <span class="card-title">Hardening</span>
+              <span class="card-sub">302 / 328 hosts</span>
+            </div>
+            <div class="card-body hd">
+              <div class="ring" id="ring" style="width: 86px; height: 86px">
+                <div class="ring-center"><span class="ring-value">92<small>%</small></span><span class="ring-label">Baseline</span></div>
+              </div>
+              <div class="hd-list">
+                <div class="hd-row"><span>Benchmark L1</span><b>95%</b><div class="meter is-acc" style="--v: 0.95"></div></div>
+                <div class="hd-row"><span>Benchmark L2</span><b>88%</b><div class="meter" style="--v: 0.88"></div></div>
+                <div class="hd-row"><span>Org baseline</span><b>93%</b><div class="meter" style="--v: 0.93"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card c-5">
+            <div class="card-head">
+              <span class="card-title">Open Incidents</span>
+              <span class="card-sub">5 open</span>
+              <div class="end"><span class="link">View all<i class="ic" data-i="chevron-right"></i></span></div>
+            </div>
+            <div class="rows compact inc">
+              <div class="row">
+                <span class="chip crit">CRIT</span>
+                <div class="cell">
+                  <div class="row-title">Privilege escalation</div>
+                  <div class="row-meta">db-02 · 192.0.2.14 · 12m</div>
+                </div>
+              </div>
+              <div class="row">
+                <span class="chip high">HIGH</span>
+                <div class="cell">
+                  <div class="row-title">Outbound beacon</div>
+                  <div class="row-meta">web-04<i class="ic ic-xs arrow" data-i="arrow-right"></i>203.0.113.24 · 48m</div>
+                </div>
+              </div>
+              <div class="row">
+                <span class="chip high">HIGH</span>
+                <div class="cell">
+                  <div class="row-title">Autorun persistence</div>
+                  <div class="row-meta">build-03 · 192.0.2.40 · 2h</div>
+                </div>
+              </div>
+              <div class="row">
+                <span class="chip med">MED</span>
+                <div class="cell">
+                  <div class="row-title">Unsigned kernel module</div>
+                  <div class="row-meta">edge-01 · 192.0.2.31 · 5h</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <style>
+      /* page-local layout for the bottom cards (shell stays shared) */
+      .hs {
+        gap: 10px;
+      }
+      .hs-total {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      .hs-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .hs-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--fg-muted);
+      }
+      .hs-row b {
+        margin-left: auto;
+        color: var(--fg-soft);
+        font-weight: 650;
+      }
+      .hd {
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+      }
+      .hd-list {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      .hd-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 5px;
+        font-size: 11px;
+        color: var(--fg-muted);
+      }
+      .hd-row b {
+        color: var(--fg-soft);
+        font-weight: 650;
+      }
+      .hd-row .meter {
+        grid-column: 1 / -1;
+      }
+      .inc .row {
+        --cols: 42px minmax(0, 1fr);
+      }
+      .inc .arrow {
+        margin: 0 3px;
+        vertical-align: -1px;
+        color: var(--fg-faint);
+      }
+      .inc .chip {
+        justify-content: center;
+        padding: 0;
+        letter-spacing: 0.05em;
+      }
+    </style>
+
+    <script>
+      WM.ready(() => {
+        /* ---- Security Events: 48 half-hour buckets, 00:00 .. 23:30 ---- */
+        const N = 48;
+        const labels = Array.from({ length: N }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
+        const events = WM.series(
+          N,
+          (i, t) => 120 + 360 * WM.bump(t, 0.58, 0.17) + 70 * WM.bump(t, 0.9, 0.05) + 40 * WM.bump(t, 0.08, 0.06),
+          { seed: 7, noise: 0.13, smooth: 0.3, spikes: [[19, 1.42], [20, 1.18]] },
+        );
+        const rnd = WM.rng(11);
+        const blocked = events.map((v) => Math.round(v * (0.105 + rnd() * 0.04)));
+        const sum = (a) => a.reduce((s, v) => s + v, 0);
+        const fmt = (n) => n.toLocaleString("en-US");
+        document.getElementById("ev-sub").textContent = `${fmt(sum(events))} events · ${fmt(sum(blocked))} blocked`;
+
+        const mi = 19; // 09:30 spike (INC-1042 window)
+        WM.lineChart("#events", {
+          labels,
+          xTicks: [0, 8, 16, 24, 32, 40],
+          yMax: 600,
+          yTicks: [0, 200, 400, 600],
+          series: [
+            { values: events, color: "var(--acc)", area: true, areaTop: 0.34, width: 1.9, glow: true },
+            { values: blocked, color: "rgb(var(--plat-rgb) / .7)", dash: "3 3", width: 1.3 },
+          ],
+          marker: {
+            index: mi,
+            title: `Today, ${labels[mi]}`,
+            rows: [
+              ["Events", fmt(events[mi]), "var(--acc)"],
+              ["Blocked", fmt(blocked[mi]), "var(--plat)"],
+              ["Detections", "6", "var(--high)"],
+            ],
+            side: "left",
+          },
+          pad: { l: 30, r: 4, t: 6, b: 20 },
+        });
+
+        /* ---- KPI sparklines (deterministic) ---- */
+        const spark = { color: "var(--acc)" };
+        // rolling value over the last 24h, every 2h: starts at the previous-period value, ends at the KPI
+        WM.spark("#sp-hosts", [316, 316, 318, 317, 319, 321, 320, 322, 324, 323, 326, 328], spark);
+        WM.spark("#sp-det", [41, 43, 42, 40, 42, 45, 44, 43, 46, 44, 45, 47], spark);
+        WM.spark("#sp-inc", [3, 3, 4, 3, 3, 4, 4, 3, 4, 4, 5, 5], spark);
+        WM.spark("#sp-comp", [88, 88, 88.5, 89, 89, 89.5, 90, 90.5, 91, 91, 91.5, 92], spark);
+
+        /* ---- hardening ring ---- */
+        WM.ring("#ring", [{ v: 0.92, color: "var(--acc)" }], { width: 8, glow: true });
+      });
+    </script>
+  </body>
+</html>

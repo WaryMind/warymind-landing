@@ -28,6 +28,8 @@ const icons = { activity: Activity, shield: Shield, eye: Eye } as const;
 const Icon = icons[product.icon];
 
 const titleId = `${product.id}-title`;
+// "by WaryMind" byline, except where the name already says it: WaryMind IR (owner's request)
+const showBy = !/warymind/i.test(product.name);
 const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${product.name} — product inquiry`)}`;
 ---
 
@@ -51,7 +53,7 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
       <Icon size={26} stroke-width={2} />
     </span>
     <h3 id={titleId} class="pc-name">
-      {product.name}
+      {product.name}{showBy && <span class="pc-by"> by WaryMind</span>}
     </h3>
     <p class="pc-tagline">{product.tagline}</p>
     <ul class="pc-tags" role="list" aria-label={`${product.name} focus areas`}>
@@ -107,23 +109,33 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
   /* ---------------------------------------------------------------------
      Accent themes (tokens only; alpha via color-mix)
      --------------------------------------------------------------------- */
+  /* --accent-glow / --glow-k: the colour and strength of emitted light (halos,
+     spotlight, icon bloom). host / leak glow in their own hue at full strength;
+     the platinum brand glows cool white (--color-glow) at about half the alpha,
+     since a light neutral at the old percentages reads as a grey smear. */
   .pc {
     --accent: var(--color-brand-500);
-    --accent-hi: var(--color-brand-400);
-    --accent-icon: var(--color-brand-500);
+    --accent-hi: var(--color-brand-200);
+    --accent-icon: var(--color-brand-300);
     --accent-deep: var(--color-brand-950);
+    --accent-glow: var(--color-glow);
+    --glow-k: 0.5;
   }
   .pc[data-accent="host"] {
     --accent: var(--color-host-500);
     --accent-hi: var(--color-host-300);
     --accent-icon: var(--color-host-400);
     --accent-deep: var(--color-host-900);
+    --accent-glow: var(--accent);
+    --glow-k: 1;
   }
   .pc[data-accent="leak"] {
     --accent: var(--color-leak-500);
     --accent-hi: var(--color-leak-300);
     --accent-icon: var(--color-leak-400);
     --accent-deep: var(--color-leak-900);
+    --accent-glow: var(--accent);
+    --glow-k: 1;
   }
 
   /* ---------------------------------------------------------------------
@@ -151,7 +163,8 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
     box-shadow:
       0 1px 0 0 rgb(255 255 255 / 0.04) inset,
       0 30px 60px -30px rgb(0 0 0 / 0.85),
-      0 22px 48px -24px color-mix(in oklab, var(--accent) calc(var(--h) * 40%), transparent);
+      0 22px 48px -24px
+        color-mix(in oklab, var(--accent-glow) calc(var(--h) * 40% * var(--glow-k)), transparent);
     transform: translate3d(0, calc(var(--h) * var(--lift)), 0);
     transition:
       transform 0.6s var(--ease-out-expo),
@@ -167,35 +180,42 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
     --h: 1;
   }
 
-  /* WaryMind IR — warm: brown-black body, orange glow rising from bottom-left */
+  /* WaryMind IR — platinum: graphite-navy body with a faint brushed sheen from the
+     top-left, cool white light pooling bottom-left and behind the art */
   .pc[data-accent="brand"] {
     --pc-bg:
+      linear-gradient(
+        140deg,
+        rgb(255 255 255 / 0.045) 0%,
+        rgb(255 255 255 / 0.012) 34%,
+        transparent 55%
+      ),
       radial-gradient(
         90% 55% at 0% 100%,
-        color-mix(in oklab, var(--color-brand-600) 11%, transparent),
+        color-mix(in oklab, var(--color-glow) 7%, transparent),
         transparent 70%
       ),
       radial-gradient(
         48% 45% at 100% 100%,
-        color-mix(in oklab, var(--color-brand-600) 15%, transparent),
+        color-mix(in oklab, var(--color-glow) 6%, transparent),
         transparent 72%
       ),
       linear-gradient(
         172deg,
-        color-mix(in oklab, var(--color-brand-950) 14%, var(--color-ink-900)) 0%,
-        color-mix(in oklab, var(--color-brand-950) 10%, var(--color-ink-950)) 50%,
-        color-mix(in oklab, var(--color-brand-950) 42%, var(--color-ink-950)) 100%
+        color-mix(in oklab, var(--color-brand-950) 34%, var(--color-ink-900)) 0%,
+        color-mix(in oklab, var(--color-brand-950) 16%, var(--color-ink-950)) 50%,
+        color-mix(in oklab, var(--color-brand-950) 52%, var(--color-ink-950)) 100%
       );
-    /* hairline: accent softened toward grey, brightest bottom-left (~brand-500/45 on average) */
-    --pc-line: color-mix(in oklab, var(--color-brand-500) 80%, var(--color-fg-muted));
+    /* hairline: platinum, catching light top-left and bottom-left, faint top-right */
+    --pc-line: color-mix(in oklab, var(--color-brand-300) 82%, var(--color-fg-muted));
     --pc-border: linear-gradient(
       28deg,
-      color-mix(in oklab, var(--pc-line) 60%, transparent) 0%,
-      color-mix(in oklab, var(--pc-line) 36%, transparent) 40%,
-      color-mix(in oklab, var(--pc-line) 22%, transparent) 72%,
-      color-mix(in oklab, var(--pc-line) 34%, transparent) 100%
+      color-mix(in oklab, var(--pc-line) 50%, transparent) 0%,
+      color-mix(in oklab, var(--pc-line) 26%, transparent) 40%,
+      color-mix(in oklab, var(--pc-line) 15%, transparent) 72%,
+      color-mix(in oklab, var(--pc-line) 30%, transparent) 100%
     );
-    --pc-glow: color-mix(in oklab, var(--color-brand-500) 30%, transparent);
+    --pc-glow: color-mix(in oklab, var(--color-glow) 20%, transparent);
   }
 
   /* SupremeHost — deep navy, blue glow behind the servers */
@@ -301,7 +321,7 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
     pointer-events: none;
     background: radial-gradient(
       17rem circle at var(--mx) var(--my),
-      color-mix(in oklab, var(--accent) 13%, transparent),
+      color-mix(in oklab, var(--accent-glow) calc(13% * var(--glow-k)), transparent),
       transparent 68%
     );
     opacity: var(--h);
@@ -424,7 +444,7 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
     background:
       radial-gradient(
           120% 80% at 50% 118%,
-          color-mix(in oklab, var(--accent) 24%, transparent),
+          color-mix(in oklab, var(--accent-glow) calc(24% * var(--glow-k)), transparent),
           transparent 62%
         )
         padding-box,
@@ -442,13 +462,20 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
         )
         border-box;
     box-shadow:
-      inset 0 0 12px color-mix(in oklab, var(--accent) 14%, transparent),
+      inset 0 0 12px color-mix(in oklab, var(--accent-glow) calc(14% * var(--glow-k)), transparent),
       inset 0 1px 0 rgb(255 255 255 / 0.05),
-      0 0 22px -6px color-mix(in oklab, var(--accent) calc(30% + var(--h) * 30%), transparent);
+      0 0 22px -6px
+        color-mix(
+          in oklab,
+          var(--accent-glow) calc((30% + var(--h) * 30%) * var(--glow-k)),
+          transparent
+        );
     transition: box-shadow 0.5s var(--ease-out-quart);
   }
   .pc-icon :global(svg) {
-    filter: drop-shadow(0 0 6px color-mix(in oklab, var(--accent) 55%, transparent));
+    filter: drop-shadow(
+      0 0 6px color-mix(in oklab, var(--accent-glow) calc(55% * var(--glow-k)), transparent)
+    );
   }
   .pc[data-accent="host"] .pc-icon :global(path) {
     fill: color-mix(in oklab, var(--accent-icon) 16%, transparent);
@@ -471,6 +498,17 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
     letter-spacing: -0.022em;
     color: var(--color-fg);
     text-wrap: nowrap;
+  }
+  /* "by WaryMind" byline: its own line of small tracked caps under the product name */
+  .pc-by {
+    display: block;
+    margin-top: 0.3125rem;
+    font-size: 0.625rem; /* 10px */
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-fg-muted);
   }
 
   .pc-tagline {
@@ -533,20 +571,32 @@ const inquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(`${produc
       transform 0.2s var(--ease-out-quart);
     -webkit-tap-highlight-color: transparent;
   }
+  /* the flagship's tile is light metal, like .btn-primary: white → platinum → silver,
+     dark arrow, white top specular, cool halo that grows on hover */
   .pc[data-accent="brand"] .pc-arrow {
-    color: var(--color-brand-50);
-    /* lit from the top-right, deepening to the bottom-left (sampled from the mockup) */
+    color: var(--color-ink-950);
     background: linear-gradient(
-      215deg,
-      color-mix(in oklab, var(--color-brand-600) 28%, var(--color-brand-700)) 0%,
-      color-mix(in oklab, var(--color-brand-700) 96%, var(--color-fg-muted)) 45%,
-      color-mix(in oklab, var(--color-brand-800) 82%, var(--color-brand-700)) 100%
+      180deg,
+      var(--color-brand-50) 0%,
+      var(--color-brand-200) 52%,
+      var(--color-brand-400) 100%
     );
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      0 0 0 1px color-mix(in oklab, var(--color-brand-500) 45%, transparent),
-      0 8px 22px -8px
-        color-mix(in oklab, var(--color-brand-500) calc(35% + var(--h) * 40%), transparent);
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      inset 0 -1px 0 rgb(0 0 0 / 0.14),
+      0 0 0 1px rgb(255 255 255 / calc(0.06 + var(--h) * 0.1)),
+      0 8px 22px -8px color-mix(in oklab, var(--color-glow) calc(22% + var(--h) * 30%), transparent);
+  }
+  @media (hover: hover) {
+    /* brightness() can't lift a near-white tile: widen the halo instead */
+    .pc[data-accent="brand"] .pc-arrow:hover {
+      filter: none;
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.95),
+        inset 0 -1px 0 rgb(0 0 0 / 0.14),
+        0 0 0 1px rgb(255 255 255 / 0.3),
+        0 10px 26px -8px color-mix(in oklab, var(--color-glow) 62%, transparent);
+    }
   }
   .pc[data-accent="leak"] .pc-arrow {
     background: linear-gradient(

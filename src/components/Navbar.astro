@@ -20,8 +20,10 @@ import { contactHref, nav, products, site, type NavLink } from "@/config/site";
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 // Accent dot per product (brand / host / leak), keyed by the nav href.
+// brand = platinum: a lit metal bead (white top → silver), the brightest of the three dots.
 const accentDot = {
-  brand: "bg-brand-500 shadow-[0_0_0_3px_rgb(255_138_0/0.14),0_0_12px_rgb(255_138_0/0.75)]",
+  brand:
+    "bg-[linear-gradient(180deg,var(--color-brand-50)_15%,var(--color-brand-300)_55%,var(--color-brand-600))] shadow-[0_0_0_3px_rgb(223_227_233/0.12),0_0_12px_rgb(198_210_228/0.55)]",
   host: "bg-host-400 shadow-[0_0_0_3px_rgb(79_192_255/0.14),0_0_12px_rgb(79_192_255/0.7)]",
   leak: "bg-leak-400 shadow-[0_0_0_3px_rgb(169_133_255/0.16),0_0_12px_rgb(169_133_255/0.7)]",
 } as const;
@@ -51,7 +53,7 @@ const dotFor = (link: NavLink): string | undefined => {
       aria-label="WaryMind home"
       class="nav-logo -my-2.5 inline-flex shrink-0 items-center justify-self-start rounded-md py-2.5"
     >
-      <Logo markHeight={20} />
+      <Logo markHeight={32} />
     </a>
 
     <!-- desktop navigation -->
@@ -166,7 +168,7 @@ const dotFor = (link: NavLink): string | undefined => {
   <!-- mobile sheet -->
   <div
     id="mobile-menu"
-    class="mobile-sheet absolute inset-x-0 top-full h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain bg-ink-950/[0.97] bg-[radial-gradient(120%_45%_at_50%_100%,rgb(255_122_0/0.13),transparent_70%)] backdrop-blur-xl lg:hidden"
+    class="mobile-sheet absolute inset-x-0 top-full h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain bg-ink-950/[0.97] bg-[radial-gradient(120%_45%_at_50%_100%,rgb(198_210_228/0.06),transparent_70%)] backdrop-blur-xl lg:hidden"
     hidden
     data-sheet
   >

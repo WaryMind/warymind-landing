@@ -1,0 +1,391 @@
+{
+  "name": "WaryMind - Halo Peach",
+  "version": "1.0",
+  "date": "2026-11-29",
+  "principle": "Obsidian and Porcelain carry the system; Halo Peach is a single jewel accent that lives only in the logo, marketing and print. Brand orange is never a status color and never a surface (<= 10% of any layout).",
+  "contrast_method": "WCAG 2.x relative-luminance ratio, computed from the hex values by build.py (2 decimals).",
+  "colors": [
+    {
+      "name": "Obsidian",
+      "token": "obsidian",
+      "hex": "#0A0B0D",
+      "rgb": [
+        10,
+        11,
+        13
+      ],
+      "role": "Dark base. Backgrounds on dark; one-color mark/wordmark/lockup on light grounds (and the product-console logo on light); wordmark half of the light two-tone lockup; favicon and app-icon plate; primary text on light; approved-chip fill on light; primary-button fill on light.",
+      "contrast": {
+        "Porcelain": 17.91,
+        "White": 19.69,
+        "Lacquer": 3.07,
+        "Chrome light tab strip #DEE1E6": 15.02,
+        "Chrome dark active tab #35363A": 1.63,
+        "Chrome dark tab strip #202124": 1.22
+      }
+    },
+    {
+      "name": "Porcelain",
+      "token": "porcelain",
+      "hex": "#F4F4F5",
+      "rgb": [
+        244,
+        244,
+        245
+      ],
+      "role": "Light base. Backgrounds on light; one-color reversed artwork on dark; wordmark half of the dark two-tone lockup; primary text on dark; approved-chip fill on dark; primary-button fill on dark; business-card back stock.",
+      "contrast": {
+        "Obsidian": 17.91,
+        "White": 1.1,
+        "Lacquer": 5.83,
+        "Chrome light tab strip #DEE1E6": 1.19,
+        "Chrome dark active tab #35363A": 10.98,
+        "Chrome dark tab strip #202124": 14.65
+      }
+    },
+    {
+      "name": "Halo Peach",
+      "token": "halo-peach",
+      "hex": "#FEBF97",
+      "rgb": [
+        254,
+        191,
+        151
+      ],
+      "role": "The jewel accent. The mark on dark grounds (Halo Peach mark + Porcelain wordmark: the hero signature); favicon and app-icon mark; card-front pigment foil. Logo, marketing and print only. Never on Porcelain or white (1.46:1 / 1.60:1), never a status color, never a surface.",
+      "contrast": {
+        "Obsidian": 12.29,
+        "Porcelain": 1.46,
+        "White": 1.6,
+        "Lacquer": 4.0,
+        "Chrome light tab strip #DEE1E6": 1.22,
+        "Chrome dark active tab #35363A": 7.54,
+        "Chrome dark tab strip #202124": 10.05
+      }
+    },
+    {
+      "name": "Lacquer",
+      "token": "lacquer",
+      "hex": "#A93908",
+      "rgb": [
+        169,
+        57,
+        8
+      ],
+      "role": "Deep companion. The mark on light grounds (Lacquer mark + Obsidian wordmark) for marketing and print; card-back type; alternative card foil on Porcelain board. Never a bare Lacquer mark on dark (3.07:1 on Obsidian); Obsidian text on Lacquer fails (3.07:1); white text on Lacquer passes (6.41:1). Not used in product consoles: it sits too close to the light-UI High severity.",
+      "contrast": {
+        "Obsidian": 3.07,
+        "Porcelain": 5.83,
+        "White": 6.41,
+        "Chrome light tab strip #DEE1E6": 4.89,
+        "Chrome dark active tab #35363A": 1.88,
+        "Chrome dark tab strip #202124": 2.51
+      }
+    },
+    {
+      "name": "Satin",
+      "token": "satin",
+      "hex": "#B4B8BE",
+      "rgb": [
+        180,
+        184,
+        190
+      ],
+      "role": "Metal neutral, dark grounds only: secondary UI text, icons, hairlines and the pending-chip outline on dark. Not for light grounds (1.81:1 on Porcelain).",
+      "contrast": {
+        "Obsidian": 9.88,
+        "Porcelain": 1.81,
+        "White": 1.99,
+        "Lacquer": 3.22,
+        "Chrome light tab strip #DEE1E6": 1.52,
+        "Chrome dark active tab #35363A": 6.06,
+        "Chrome dark tab strip #202124": 8.08
+      }
+    },
+    {
+      "name": "Titanium",
+      "token": "titanium",
+      "hex": "#3F444B",
+      "rgb": [
+        63,
+        68,
+        75
+      ],
+      "role": "Neutral on light: secondary text, icons, hairlines and the pending-chip outline on light.",
+      "contrast": {
+        "Obsidian": 2.01,
+        "Porcelain": 8.93,
+        "White": 9.81,
+        "Lacquer": 1.53,
+        "Chrome light tab strip #DEE1E6": 7.49,
+        "Chrome dark active tab #35363A": 1.23,
+        "Chrome dark tab strip #202124": 1.64
+      }
+    },
+    {
+      "name": "Muted text (light)",
+      "token": "muted-on-light",
+      "hex": "#5D626A",
+      "rgb": [
+        93,
+        98,
+        106
+      ],
+      "role": "Tertiary / caption text on Porcelain and white (AA).",
+      "contrast": {
+        "Obsidian": 3.21,
+        "Porcelain": 5.59,
+        "White": 6.14,
+        "Lacquer": 1.04,
+        "Chrome light tab strip #DEE1E6": 4.68,
+        "Chrome dark active tab #35363A": 1.97,
+        "Chrome dark tab strip #202124": 2.62
+      }
+    },
+    {
+      "name": "Muted text (dark)",
+      "token": "muted-on-dark",
+      "hex": "#8E939B",
+      "rgb": [
+        142,
+        147,
+        155
+      ],
+      "role": "Tertiary / caption text on Obsidian (AA).",
+      "contrast": {
+        "Obsidian": 6.37,
+        "Porcelain": 2.81,
+        "White": 3.09,
+        "Lacquer": 2.07,
+        "Chrome light tab strip #DEE1E6": 2.36,
+        "Chrome dark active tab #35363A": 3.91,
+        "Chrome dark tab strip #202124": 5.21
+      }
+    }
+  ],
+  "key_pairs": {
+    "Halo Peach on Obsidian": 12.29,
+    "Lacquer on Porcelain": 5.83,
+    "White text on Lacquer": 6.41,
+    "Obsidian text on Lacquer (fails, never)": 3.07,
+    "Satin on Obsidian": 9.88,
+    "Titanium on Porcelain": 8.93,
+    "Muted text on Porcelain": 5.59,
+    "Muted text on Obsidian": 6.37,
+    "Porcelain wordmark on Obsidian / Obsidian wordmark on Porcelain": 17.91,
+    "Halo Peach on Porcelain (never)": 1.46,
+    "Halo Peach on white (never)": 1.6,
+    "Lacquer on Obsidian (never as a bare mark)": 3.07,
+    "Favicon plate on Chrome light tab #DEE1E6": 15.02,
+    "Favicon mark on Chrome dark tab #35363A": 7.54
+  },
+  "one_color_extremes": [
+    {
+      "name": "White",
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "role": "One-color reversed artwork where pure white is required (mark-white.svg)."
+    },
+    {
+      "name": "Black",
+      "hex": "#000000",
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "role": "One-color artwork where pure black is required (mark-black.svg)."
+    }
+  ],
+  "lockup_color_pairs": {
+    "on_dark (hero signature)": "Halo Peach mark + Porcelain wordmark (*-color-reversed.svg) - 12.29:1 / 17.91:1",
+    "on_light (marketing, print)": "Lacquer mark + Obsidian wordmark (*-color.svg) - 5.83:1 / 17.91:1",
+    "product_consoles_light": "One-color Obsidian (lockup-*.svg, mark.svg, mark-small*.svg). Required: Lacquer sits too close to the light-UI High severity #C72E28.",
+    "product_consoles_dark": "One-color Porcelain (*-reversed.svg) recommended, so the console carries no orange.",
+    "one_color_light_grounds": "Obsidian (lockup-*.svg, mark.svg, wordmark.svg); pure black mark-black.svg",
+    "one_color_dark_grounds": "Porcelain (lockup-*-reversed.svg, mark-reversed.svg, wordmark-reversed.svg); pure white mark-white.svg",
+    "never": "Halo Peach on Porcelain or white (1.46:1 / 1.60:1); a bare Lacquer mark on dark (3.07:1); a peach wordmark."
+  },
+  "orange_rule": [
+    "Halo Peach and Lacquer appear only in the logo, marketing and print.",
+    "Never a status color: never a dot, chip, badge, chart series, focus ring, selection or alert in product data views.",
+    "No orange backgrounds, gradients or large surfaces; orange covers <= 10% of a layout.",
+    "Primary buttons are neutral: Porcelain fill + Obsidian text on dark; Obsidian fill + Porcelain text on light."
+  ],
+  "product_states": {
+    "approved_dark": {
+      "fill": "#F4F4F5",
+      "text": "#0A0B0D",
+      "glyph": "check",
+      "contrast": 17.91
+    },
+    "approved_light": {
+      "fill": "#0A0B0D",
+      "text": "#F4F4F5",
+      "glyph": "check",
+      "contrast": 17.91
+    },
+    "pending_dark": {
+      "fill": "none",
+      "hairline": "#B4B8BE",
+      "text": "#B4B8BE",
+      "contrast_text_on_obsidian": 9.88
+    },
+    "pending_light": {
+      "fill": "none",
+      "hairline": "#3F444B",
+      "text": "#3F444B",
+      "contrast_text_on_white": 9.81
+    },
+    "note": "Approval has no hue. Approved = filled neutral chip with a check glyph; pending = outline chip."
+  },
+  "app_icon": {
+    "production": "Obsidian plate + Halo Peach mark, the same design as the favicon. The peach tile (peach plate, dark mark) is retired.",
+    "app-icon.svg": "Production master, rounded plate (rx 114), subtle material: plate #15171A -> #08090A, satin peach mark #FFCDAB -> #F7B48C (top to bottom).",
+    "app-icon-flat.svg": "Same approved design, flat: Obsidian plate + Halo Peach mark (12.29:1). Use wherever gradients are not supported.",
+    "app-icon-square.svg": "Subtle material, full-bleed square (no rx) for iOS and app stores, which apply their own mask.",
+    "worst_case_contrast_mark_on_plate": 10.14,
+    "favicon": "favicon.svg is always flat: Obsidian plate + Halo Peach small cut. Plate on Chrome light tab #DEE1E6 = 15.02:1; mark on Chrome dark tab #35363A = 7.54:1."
+  },
+  "semantic_product_ui_only": {
+    "scope": "PRODUCT UI ONLY (WaryMind IR consoles). Semantic, separate from the brand palette. Never in the logo, marketing or print; never Halo Peach or Lacquer; never decoration.",
+    "presentation": "Always icon + label + tint. The label is set in the severity color on a 10% tint of the same color; every level has its own glyph.",
+    "tint_alpha": 0.1,
+    "dark_ui": {
+      "Critical": {
+        "hex": "#E84461",
+        "rgb": [
+          232,
+          68,
+          97
+        ],
+        "contrast_on_obsidian": 5.09,
+        "label_on_tint_over_obsidian": 4.71
+      },
+      "High": {
+        "hex": "#EF5E41",
+        "rgb": [
+          239,
+          94,
+          65
+        ],
+        "contrast_on_obsidian": 5.95,
+        "label_on_tint_over_obsidian": 5.44
+      },
+      "Medium": {
+        "hex": "#E6C540",
+        "rgb": [
+          230,
+          197,
+          64
+        ],
+        "contrast_on_obsidian": 11.65,
+        "label_on_tint_over_obsidian": 9.89
+      },
+      "Low": {
+        "hex": "#74A7E8",
+        "rgb": [
+          116,
+          167,
+          232
+        ],
+        "contrast_on_obsidian": 7.91,
+        "label_on_tint_over_obsidian": 6.95
+      },
+      "Resolved": {
+        "hex": "#3DB37A",
+        "rgb": [
+          61,
+          179,
+          122
+        ],
+        "contrast_on_obsidian": 7.43,
+        "label_on_tint_over_obsidian": 6.61
+      }
+    },
+    "light_ui": {
+      "Critical": {
+        "hex": "#B6143F",
+        "rgb": [
+          182,
+          20,
+          63
+        ],
+        "contrast_on_porcelain": 6.04,
+        "contrast_on_white": 6.64,
+        "label_on_tint_over_white": 5.61,
+        "label_on_tint_over_porcelain": 5.12
+      },
+      "High": {
+        "hex": "#C72E28",
+        "rgb": [
+          199,
+          46,
+          40
+        ],
+        "contrast_on_porcelain": 4.96,
+        "contrast_on_white": 5.45,
+        "label_on_tint_over_white": 4.67,
+        "label_on_tint_over_porcelain": 4.27
+      },
+      "Medium": {
+        "hex": "#826401",
+        "rgb": [
+          130,
+          100,
+          1
+        ],
+        "contrast_on_porcelain": 5.06,
+        "contrast_on_white": 5.57,
+        "label_on_tint_over_white": 4.87,
+        "label_on_tint_over_porcelain": 4.46
+      },
+      "Low": {
+        "hex": "#3067B8",
+        "rgb": [
+          48,
+          103,
+          184
+        ],
+        "contrast_on_porcelain": 5.08,
+        "contrast_on_white": 5.59,
+        "label_on_tint_over_white": 4.87,
+        "label_on_tint_over_porcelain": 4.45
+      },
+      "Resolved": {
+        "hex": "#1E7A47",
+        "rgb": [
+          30,
+          122,
+          71
+        ],
+        "contrast_on_porcelain": 4.86,
+        "contrast_on_white": 5.34,
+        "label_on_tint_over_white": 4.67,
+        "label_on_tint_over_porcelain": 4.27
+      }
+    },
+    "light_ui_surface": "Tinted severity labels sit on a White (#FFFFFF) table surface in light UI: on Porcelain the 10% tint drops High and Resolved to 4.27:1 / 4.27:1, below AA."
+  },
+  "minimum_sizes": {
+    "Horizontal lockup, screen": "140 px artwork width (clear space excluded) = 158 px file width",
+    "Horizontal lockup, print": "35 mm artwork width",
+    "Stacked lockup, screen": "100 px artwork width = 125 px file width",
+    "Master mark, screen": "32 px wide; below that mark-small-24 (24 px) and mark-small (16 px); favicon.svg in browser tabs",
+    "Master mark, print": "8 mm wide (below: small-cut artwork, down to 5 mm)",
+    "Pigment foil": "mark >= 10 mm, cap height >= 3.5 mm, die from mark-die.svg",
+    "Blind deboss": "mark >= 14 mm, die from mark-die.svg"
+  },
+  "clear_space": "X = 0.3 x mark height on all four sides; already built into every lockup viewBox. Mark and wordmark files are tight-cropped: add X yourself.",
+  "print": {
+    "card_front": "Pale peach PIGMENT foil (double hit, matched to #FEBF97) on Obsidian board, mark from mark-die.svg; edges painted peach.",
+    "card_back": "Porcelain stock, blind deboss of the mark (mark-die.svg geometry, no ink); all type in Lacquer #A93908 (5.83:1).",
+    "alternative": "Porcelain board with Lacquer foil.",
+    "never": "Metallic foil (copper, rose gold, gold, chrome).",
+    "proofing": "Physical drawdown required before production; foil color is not proofed on screen."
+  }
+}

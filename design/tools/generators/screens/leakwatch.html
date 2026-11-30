@@ -1,0 +1,753 @@
+<!doctype html>
+<!--
+  LeakWatch console mock — firmware analysis result (960 x 600, rendered at 2x).
+  Render: node design/tools/generators/screens/render.mjs leakwatch
+  All data is fictional and seeded; IPs are documentation ranges, domains example.*.
+  Consistency:
+    findings 5 = 1 critical + 2 high + 2 medium (nav badge 5, legend, table rows);
+    secrets 9 = 3 private keys + 4 passwords (incl. the hardcoded admin credentials, 2 files) + 2 tokens;
+    risk 78 = mean of the four factors (95 + 82 + 74 + 61) / 4; firmware 3.1.4 scored 64 -> +14;
+    egress 1.84 MB = 1.21 MB + 412 kB + 164 kB + 54 kB over 4 destinations;
+    3 identifier flows = telemetry.example.net, update.example.org, 198.51.100.23 (nav badge 3);
+    telemetry.example.net resolves to 198.51.100.7 (one endpoint, labelled both ways everywhere);
+    sandbox run #2187 completed in 14m 32s; every KPI spark = last 12 builds, ending at the KPI;
+    Sandbox Runs badge 9 = emulator pool 6 running + 3 queued (sidebar card "6 of 8 busy · 3 queued").
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>LeakWatch — RX-4200 firmware 3.2.1</title>
+    <link rel="stylesheet" href="shell.css" />
+    <script src="lib.js"></script>
+  </head>
+  <body data-accent="leak">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <aside class="side">
+        <div class="side-brand">
+          <span class="brand-mark"><i class="ic" data-i="eye"></i></span>
+          <div class="brand-text">
+            <span class="brand-name">LeakWatch</span>
+            <span class="brand-by">by <b>WaryMind</b></span>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <div class="nav-label">Analyze</div>
+          <a class="nav-item"><i class="ic" data-i="layout-dashboard"></i>Overview</a>
+          <a class="nav-item"><i class="ic" data-i="router"></i>Devices<span class="nav-badge">24</span></a>
+          <a class="nav-item is-active"><i class="ic" data-i="binary"></i>Firmware<span class="nav-badge is-acc">61</span></a>
+          <a class="nav-item"><i class="ic" data-i="flask-conical"></i>Sandbox Runs<span class="nav-badge">9</span></a>
+          <div class="nav-label">Results</div>
+          <a class="nav-item"><i class="ic" data-i="bug"></i>Findings<span class="nav-badge is-alert">5</span></a>
+          <a class="nav-item"><i class="ic" data-i="droplets"></i>Data Leakage<span class="nav-badge">3</span></a>
+          <a class="nav-item"><i class="ic" data-i="file-text"></i>Reports</a>
+          <div class="nav-label">Pinned</div>
+          <a class="nav-item pin"><span class="pin-dot"><span class="sev high"></span></span>RX-4200 Edge Router</a>
+          <a class="nav-item pin"><span class="pin-dot"><span class="sev ok"></span></span>AP-310 Access Point</a>
+        </nav>
+
+        <div class="side-foot">
+          <a class="nav-item"><i class="ic" data-i="settings"></i>Settings</a>
+          <div class="side-card">
+            <div class="side-card-title"><i class="ic ic-sm acc" data-i="cpu"></i>Emulator pool</div>
+            <div class="side-card-sub">6 of 8 busy · 3 queued</div>
+            <div class="meter is-acc" style="--v: 0.75"></div>
+          </div>
+          <div class="user">
+            <span class="avatar">FA</span>
+            <div>
+              <div class="user-name">Firmware Analyst</div>
+              <div class="user-role">example.org</div>
+            </div>
+            <i class="ic ic-sm" data-i="chevrons-up-down"></i>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ================= main ================= -->
+      <main class="main">
+        <header class="topbar">
+          <div class="page-head">
+            <h1 class="page-title">RX-4200 Edge Router<span class="sep">·</span><span class="fw">firmware 3.2.1</span></h1>
+            <div class="page-sub">Sandbox run #2187<span class="sep">·</span><span class="live">Completed in 14m 32s</span></div>
+          </div>
+          <div class="top-actions">
+            <div class="ctl search"><i class="ic" data-i="search"></i>Search firmware…<span class="kbd">Ctrl K</span></div>
+            <div class="ctl"><i class="ic" data-i="calendar"></i>Last 24h<i class="ic chev" data-i="chevron-down"></i></div>
+            <div class="ctl icon-btn"><i class="ic" data-i="bell"></i><span class="dot"></span></div>
+            <span class="avatar">FA</span>
+          </div>
+        </header>
+
+        <section class="content">
+          <!-- ---------- KPI row: extracted filesystem ---------- -->
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="binary"></i></span><span class="kpi-label">Binaries</span>
+              <span class="delta is-flat"><i class="ic" data-i="arrow-up-right"></i>+18</span>
+            </div>
+            <div class="kpi-main"><span class="kpi-value">412</span><div class="kpi-spark" id="sp-bin"></div></div>
+            <div class="kpi-foot">394 in firmware 3.1.4</div>
+          </div>
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="file-cog"></i></span><span class="kpi-label">Configs</span>
+              <span class="delta is-flat"><i class="ic" data-i="arrow-up-right"></i>+2</span>
+            </div>
+            <div class="kpi-main"><span class="kpi-value">37</span><div class="kpi-spark" id="sp-cfg"></div></div>
+            <div class="kpi-foot">6 world-readable</div>
+          </div>
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="file-key"></i></span><span class="kpi-label">Private keys</span>
+              <span class="delta is-bad"><i class="ic" data-i="arrow-up-right"></i>+1</span>
+            </div>
+            <div class="kpi-main"><span class="kpi-value">3</span><div class="kpi-spark" id="sp-key"></div></div>
+            <div class="kpi-foot">2 RSA · 1 EC · unencrypted</div>
+          </div>
+          <div class="card kpi c-3">
+            <div class="kpi-top">
+              <span class="kpi-ic"><i class="ic" data-i="lock-keyhole"></i></span><span class="kpi-label">Secrets found</span>
+              <span class="delta is-bad"><i class="ic" data-i="arrow-up-right"></i>+3</span>
+            </div>
+            <div class="kpi-main"><span class="kpi-value">9</span><div class="kpi-spark" id="sp-sec"></div></div>
+            <div class="kpi-foot">3 keys · 4 passwords · 2 tokens</div>
+          </div>
+
+          <!-- ---------- main row ---------- -->
+          <div class="card c-8">
+            <div class="card-head">
+              <span class="card-title">Findings</span>
+              <span class="card-sub">5 open</span>
+              <div class="end">
+                <div class="legend">
+                  <span class="key dot" style="--c: var(--crit)">Critical<b>1</b></span>
+                  <span class="key dot" style="--c: var(--high)">High<b>2</b></span>
+                  <span class="key dot" style="--c: var(--med)">Medium<b>2</b></span>
+                </div>
+                <span class="link">View all<i class="ic" data-i="chevron-right"></i></span>
+              </div>
+            </div>
+            <div class="rows fnd">
+              <div class="row row-head"><span>Sev</span><span>Finding</span><span>Location</span><span class="r">Evidence</span></div>
+              <div class="row">
+                <span class="chip crit">CRIT</span>
+                <span class="row-title">Hardcoded admin credentials</span>
+                <span class="loc"><i class="ic ic-sm" data-i="file-key"></i><span class="ellipsis">/etc/shadow</span></span>
+                <span class="row-end">2 files</span>
+              </div>
+              <div class="row">
+                <span class="chip high">HIGH</span>
+                <span class="row-title">Telnet service enabled</span>
+                <span class="loc"><i class="ic ic-sm" data-i="terminal"></i><span class="ellipsis">/etc/inetd.conf</span></span>
+                <span class="row-end">tcp/23</span>
+              </div>
+              <div class="row">
+                <span class="chip high">HIGH</span>
+                <span class="row-title">Outbound telemetry to unknown host</span>
+                <span class="loc"><i class="ic ic-sm" data-i="globe"></i><span class="ellipsis">198.51.100.7:443</span></span>
+                <span class="row-end">1.21 MB</span>
+              </div>
+              <div class="row">
+                <span class="chip med">MED</span>
+                <span class="row-title">Outdated BusyBox build</span>
+                <span class="loc"><i class="ic ic-sm" data-i="package"></i><span class="ellipsis">/bin/busybox</span></span>
+                <span class="row-end">6 CVEs</span>
+              </div>
+              <div class="row">
+                <span class="chip med">MED</span>
+                <span class="row-title">Unsigned update channel</span>
+                <span class="loc"><i class="ic ic-sm" data-i="download"></i><span class="ellipsis">/sbin/fw-update</span></span>
+                <span class="row-end">HTTP</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card c-4">
+            <div class="card-head">
+              <span class="card-title">Risk Score</span>
+              <span class="card-sub">vs 3.1.4</span>
+              <div class="end"><span class="delta is-bad"><i class="ic" data-i="arrow-up-right"></i>+14</span></div>
+            </div>
+            <div class="card-body risk">
+              <div class="risk-main">
+              <div class="gauge" id="gauge">
+                <div class="g-center">
+                  <span class="g-value">78<small>/100</small></span>
+                  <span class="g-label">High</span>
+                </div>
+              </div>
+              <div class="rf-list">
+                <div class="rf-row"><span>Credentials</span><b>95</b><div class="meter is-risk" style="--v: 0.95"></div></div>
+                <div class="rf-row"><span>Exposure</span><b>82</b><div class="meter is-risk" style="--v: 0.82"></div></div>
+                <div class="rf-row"><span>Data leakage</span><b>74</b><div class="meter is-risk" style="--v: 0.74"></div></div>
+                <div class="rf-row"><span>Integrity</span><b>61</b><div class="meter is-risk" style="--v: 0.61"></div></div>
+              </div>
+              </div>
+              <div class="rk-foot"><span>Fleet median <b>52</b></span><span>Riskier than <b>91%</b></span></div>
+            </div>
+          </div>
+
+          <!-- ---------- bottom row ---------- -->
+          <div class="card c-6">
+            <div class="card-head">
+              <span class="card-title">Data Leakage</span>
+              <span class="card-sub">1.84 MB outbound · 4 destinations</span>
+              <div class="end"><i class="ic more" data-i="ellipsis"></i></div>
+            </div>
+            <div class="card-body lk">
+              <div class="lk-list">
+                <div class="lk-row is-top">
+                  <span class="lk-host"><i class="ic" data-i="radio-tower"></i><span class="ellipsis">telemetry.example.net</span><span class="idtag">ID</span></span>
+                  <span class="lk-bar" style="--v: 1"></span>
+                  <span class="lk-val">1.21 MB</span>
+                </div>
+                <div class="lk-row">
+                  <span class="lk-host"><i class="ic" data-i="download"></i><span class="ellipsis">update.example.org</span><span class="idtag">ID</span></span>
+                  <span class="lk-bar" style="--v: 0.34"></span>
+                  <span class="lk-val">412 kB</span>
+                </div>
+                <div class="lk-row">
+                  <span class="lk-host"><i class="ic" data-i="server"></i><span class="ellipsis">198.51.100.23</span><span class="idtag">ID</span></span>
+                  <span class="lk-bar" style="--v: 0.136"></span>
+                  <span class="lk-val">164 kB</span>
+                </div>
+                <div class="lk-row is-dim">
+                  <span class="lk-host"><i class="ic" data-i="globe"></i><span class="ellipsis">192.0.2.53 (DNS)</span></span>
+                  <span class="lk-bar" style="--v: 0.045"></span>
+                  <span class="lk-val">54 kB</span>
+                </div>
+              </div>
+              <div class="lk-foot">
+                <i class="ic" data-i="fingerprint-pattern"></i>
+                <span><b>3 flows</b> exfiltrating device identifiers</span>
+                <span class="lk-chips"><span class="chip high">MAC</span><span class="chip high">Serial</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card c-6">
+            <div class="card-head">
+              <span class="card-title">Network Behavior</span>
+              <span class="card-sub">4 hosts · 37 flows</span>
+            </div>
+            <div class="net" id="net">
+              <div class="node dev" id="n-dev">
+                <span class="node-ic"><i class="ic" data-i="router"></i></span>
+                <span class="node-t">RX-4200</span>
+                <span class="node-m">192.0.2.10</span>
+              </div>
+              <div class="node dns" id="n-dns">
+                <span class="node-ic"><i class="ic" data-i="globe"></i></span>
+                <span class="node-t">DNS</span>
+                <span class="node-m">192.0.2.53</span>
+              </div>
+              <div class="ep is-hot" id="n-tel">
+                <span class="sev high"></span>
+                <div class="cell"><div class="ep-t">telemetry.example.net</div><div class="ep-m">198.51.100.7 · tcp/443</div></div>
+              </div>
+              <div class="ep" id="n-upd">
+                <span class="sev acc"></span>
+                <div class="cell"><div class="ep-t">update.example.org</div><div class="ep-m">203.0.113.45 · tcp/80</div></div>
+              </div>
+              <div class="ep" id="n-raw">
+                <span class="sev acc"></span>
+                <div class="cell"><div class="ep-t">198.51.100.23</div><div class="ep-m">no DNS · tcp/9000</div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <style>
+      /* page-local card internals only (shell geometry untouched) */
+      .page-title .fw {
+        font-weight: 600;
+        color: var(--fg-muted);
+      }
+      .page-title .sep {
+        padding: 0 7px;
+      }
+
+      /* ---- findings table ---- */
+      .fnd .row {
+        --cols: 42px minmax(0, 1fr) 112px 52px;
+        min-height: 29px;
+        padding: 3px 0;
+      }
+      .fnd .row-head {
+        min-height: 0;
+        padding: 0 0 5px;
+      }
+      .fnd .row-head .r {
+        text-align: right;
+      }
+      .fnd .chip {
+        justify-content: center;
+        padding: 0;
+        letter-spacing: 0.05em;
+      }
+      .fnd .loc {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        font-size: 10.5px;
+        color: var(--fg-subtle);
+      }
+      /* pinned devices in the sidebar */
+      .nav-item.pin {
+        height: 26px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .pin-dot {
+        width: 15px;
+        display: grid;
+        place-items: center;
+      }
+      .pin-dot .sev {
+        width: 6px;
+        height: 6px;
+      }
+      .fnd .loc .ic {
+        color: var(--fg-faint);
+      }
+      .fnd .row-end {
+        color: var(--fg-muted);
+        font-weight: 600;
+      }
+
+      /* ---- risk gauge ---- */
+      .risk-main {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .rk-foot {
+        display: flex;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px solid var(--line-soft);
+        font-size: 10px;
+        color: var(--fg-subtle);
+        white-space: nowrap;
+      }
+      .rk-foot b {
+        color: var(--fg-soft);
+        font-weight: 650;
+      }
+      .gauge {
+        position: relative;
+        flex: none;
+        width: 114px;
+        height: 104px;
+      }
+      .g-center {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 34px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .g-value {
+        font-size: 26px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        color: var(--fg);
+      }
+      .g-value small {
+        font-size: 10.5px;
+        font-weight: 650;
+        letter-spacing: 0;
+        color: var(--fg-subtle);
+        margin-left: 1px;
+      }
+      .g-label {
+        margin-top: 5px;
+        padding: 1px 7px;
+        border-radius: 8px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--high);
+        background: rgb(var(--high-rgb) / 0.12);
+      }
+      .rf-list {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .rf-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 4px;
+        font-size: 10.5px;
+        color: var(--fg-muted);
+      }
+      .rf-row b {
+        color: var(--fg-soft);
+        font-weight: 650;
+      }
+      .rf-row .meter {
+        grid-column: 1 / -1;
+        height: 4px;
+      }
+      /* one violet -> rose ramp across the full track; the fill reveals its share */
+      .meter.is-risk::after {
+        background: linear-gradient(90deg, var(--acc), var(--crit));
+        background-size: calc(100% / var(--v)) 100%;
+      }
+
+      /* ---- data leakage ---- */
+      .lk {
+        gap: 0;
+      }
+      .lk-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .lk-row {
+        display: grid;
+        grid-template-columns: 170px minmax(0, 1fr) 48px;
+        align-items: center;
+        column-gap: 12px;
+        height: 18px;
+      }
+      .lk-host {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        font-size: 11px;
+        font-weight: 550;
+        color: var(--fg-soft);
+      }
+      .lk-host .ic {
+        width: 13px;
+        height: 13px;
+        color: var(--fg-subtle);
+      }
+      .idtag {
+        flex: none;
+        height: 14px;
+        padding: 0 4px;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        font-size: 8.5px;
+        font-weight: 750;
+        letter-spacing: 0.06em;
+        color: var(--high);
+        background: rgb(var(--high-rgb) / 0.12);
+        box-shadow: inset 0 0 0 1px rgb(var(--high-rgb) / 0.24);
+      }
+      .lk-bar {
+        position: relative;
+        height: 6px;
+        border-radius: 3px;
+        background: rgb(255 255 255 / 0.05);
+      }
+      .lk-bar::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: calc(var(--v) * 100%);
+        min-width: 4px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, rgb(var(--acc-rgb) / 0.5), rgb(var(--acc-rgb) / 0.85));
+      }
+      .lk-row.is-top .lk-bar::after {
+        background: linear-gradient(90deg, var(--acc-deep), var(--acc-text));
+        box-shadow: 0 0 8px rgb(var(--acc-rgb) / 0.55);
+      }
+      .lk-row.is-dim .lk-host,
+      .lk-row.is-dim .lk-val {
+        color: var(--fg-subtle);
+      }
+      .lk-row.is-dim .lk-bar::after {
+        background: rgb(var(--plat-rgb) / 0.22);
+      }
+      .lk-val {
+        text-align: right;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--fg);
+        white-space: nowrap;
+      }
+      .lk-foot {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-top: 9px;
+        border-top: 1px solid var(--line-soft);
+        font-size: 11px;
+        color: var(--fg-muted);
+        white-space: nowrap;
+      }
+      .lk-foot > .ic {
+        color: var(--high);
+      }
+      .lk-foot b {
+        color: var(--fg);
+      }
+      .lk-chips {
+        margin-left: auto;
+        display: flex;
+        gap: 5px;
+      }
+      .lk-chips .chip {
+        height: 17px;
+        padding: 0 6px;
+        font-size: 9px;
+      }
+
+      /* ---- network behaviour diagram ---- */
+      .net {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+      }
+      .net > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .node {
+        position: absolute;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .node-ic {
+        display: grid;
+        place-items: center;
+        color: var(--fg-soft);
+        background: linear-gradient(180deg, var(--raised-2), var(--raised));
+        box-shadow:
+          inset 0 0 0 1px var(--line-2),
+          inset 0 1px 0 rgb(255 255 255 / 0.05);
+      }
+      .dev .node-ic {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        color: var(--acc-hi);
+        background:
+          radial-gradient(120% 90% at 30% 0%, rgb(255 255 255 / 0.12), transparent 60%),
+          linear-gradient(180deg, rgb(var(--acc-rgb) / 0.3), rgb(var(--acc-rgb) / 0.1));
+        box-shadow:
+          inset 0 0 0 1px rgb(var(--acc-rgb) / 0.45),
+          0 0 18px -4px rgb(var(--acc-rgb) / 0.55);
+      }
+      .dev .node-ic .ic {
+        width: 18px;
+        height: 18px;
+      }
+      .dns .node-ic {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+      }
+      .node-t {
+        margin-top: 5px;
+        font-size: 10.5px;
+        font-weight: 650;
+        color: var(--fg-soft);
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      .node-m {
+        font-size: 9.5px;
+        color: var(--fg-subtle);
+        white-space: nowrap;
+      }
+      .ep {
+        position: absolute;
+        right: 0;
+        z-index: 1;
+        width: 150px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 9px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, var(--raised-2), var(--raised));
+        box-shadow:
+          inset 0 0 0 1px var(--line-2),
+          inset 0 1px 0 rgb(255 255 255 / 0.04);
+      }
+      /* the third endpoint sits in the hero's rock keep-out (README "Keep-out zone"): pull it left
+         so its text ends before x 856 at y 540-570; the connector re-routes from the node boxes */
+      #n-raw {
+        right: 36px;
+      }
+      .ep.is-hot {
+        box-shadow:
+          inset 0 0 0 1px rgb(var(--high-rgb) / 0.4),
+          0 0 16px -6px rgb(var(--high-rgb) / 0.6);
+      }
+      .ep-t {
+        font-size: 10.5px;
+        font-weight: 650;
+        color: var(--fg-soft);
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ep-m {
+        font-size: 9.5px;
+        color: var(--fg-subtle);
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+      .net-label {
+        font-family: var(--font);
+        font-size: 8.5px;
+        font-weight: 650;
+        letter-spacing: 0.04em;
+        fill: var(--fg-subtle);
+      }
+    </style>
+
+    <script>
+      WM.ready(() => {
+        const S = WM.svgEl;
+
+        /* ---- KPI sparklines: last 12 firmware builds, ending at this build ---- */
+        const spark = { color: "var(--acc)" };
+        WM.spark("#sp-bin", [371, 374, 376, 379, 383, 385, 388, 390, 392, 393, 394, 412], spark);
+        WM.spark("#sp-cfg", [31, 31, 32, 33, 33, 34, 34, 34, 35, 35, 35, 37], spark);
+        WM.spark("#sp-key", [1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3], spark);
+        WM.spark("#sp-sec", [4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 6, 9], spark);
+
+        /* ---- risk gauge: 240 deg arc, violet -> rose along x ---- */
+        {
+          const el = document.getElementById("gauge");
+          const W = 114,
+            H = 104,
+            cx = 57,
+            cy = 55,
+            R = 46,
+            sw = 8;
+          const svg = S("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "wm-chart" });
+          el.prepend(svg);
+          const defs = S("defs", null, svg);
+          const g = S("linearGradient", { id: "rg", gradientUnits: "userSpaceOnUse", x1: cx - R, y1: 0, x2: cx + R, y2: 0 }, defs);
+          S("stop", { offset: "0", style: "stop-color: var(--acc)" }, g);
+          S("stop", { offset: "1", style: "stop-color: var(--crit)" }, g);
+          const rad = (d) => (d * Math.PI) / 180;
+          const pt = (d, r = R) => [cx + r * Math.cos(rad(d)), cy + r * Math.sin(rad(d))];
+          const arc = (a0, a1, r = R) => {
+            const [x0, y0] = pt(a0, r),
+              [x1, y1] = pt(a1, r);
+            return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`;
+          };
+          const A0 = 150,
+            SWEEP = 240,
+            v = 0.78;
+          // tick ring (every 10 points)
+          for (let i = 0; i <= 10; i++) {
+            const a = A0 + (SWEEP * i) / 10;
+            const [x0, y0] = pt(a, R + 7.5),
+              [x1, y1] = pt(a, R + (i % 5 ? 9.5 : 11));
+            S("line", { x1: x0.toFixed(2), y1: y0.toFixed(2), x2: x1.toFixed(2), y2: y1.toFixed(2), style: `stroke: rgb(255 255 255 / ${i % 5 ? 0.12 : 0.24}); stroke-width: 1.2; stroke-linecap: round` }, svg);
+          }
+          S("path", { d: arc(A0, A0 + SWEEP), style: `fill:none; stroke: rgb(255 255 255 / .065); stroke-width:${sw}; stroke-linecap: round` }, svg);
+          S("path", { d: arc(A0, A0 + SWEEP * v), style: `fill:none; stroke: url(#rg); stroke-width:${sw}; stroke-linecap: round; filter: drop-shadow(0 0 5px rgb(var(--crit-rgb) / .4))` }, svg);
+          const [kx, ky] = pt(A0 + SWEEP * v);
+          S("circle", { cx: kx.toFixed(2), cy: ky.toFixed(2), r: 3.2, style: "fill: #fff; stroke: var(--crit); stroke-width: 1.6" }, svg);
+          // end labels
+          const [lx, ly] = pt(A0, R),
+            [rx, ry] = pt(A0 + SWEEP, R);
+          const t0 = S("text", { x: (lx + 2).toFixed(1), y: (ly + 15).toFixed(1), "text-anchor": "middle", class: "ch-tick" }, svg);
+          t0.textContent = "0";
+          const t1 = S("text", { x: (rx - 2).toFixed(1), y: (ry + 15).toFixed(1), "text-anchor": "middle", class: "ch-tick" }, svg);
+          t1.textContent = "100";
+        }
+
+        /* ---- network behaviour: connectors between the HTML nodes ---- */
+        {
+          const net = document.getElementById("net");
+          const nb = net.getBoundingClientRect();
+          const NW = Math.round(nb.width),
+            NH = Math.round(nb.height);
+          const dev = document.getElementById("n-dev"),
+            dns = document.getElementById("n-dns");
+          // place nodes inside the measured box
+          // device icon centred at ~0.47 NH, DNS circle at ~0.27 NH (its label stays above the raw-IP edge)
+          dev.style.left = "4px";
+          dev.style.top = `${Math.round(NH * 0.47 - 19)}px`;
+          dns.style.left = "104px";
+          dns.style.top = `${Math.round(NH * 0.27 - 15)}px`;
+          const eps = ["n-tel", "n-upd", "n-raw"].map((id) => document.getElementById(id));
+          const epH = 34,
+            epGap = Math.floor((NH - epH * 3) / 2);
+          eps.forEach((e, i) => (e.style.top = `${i * (epH + epGap)}px`));
+
+          const svg = S("svg", { viewBox: `0 0 ${NW} ${NH}`, width: NW, height: NH });
+          net.prepend(svg);
+          const defs = S("defs", null, svg);
+          const mk = (id, color) => {
+            const m = S("marker", { id, viewBox: "0 0 8 8", refX: "7", refY: "4", markerWidth: "7", markerHeight: "7", orient: "auto", markerUnits: "userSpaceOnUse" }, defs);
+            S("path", { d: "M1,1.2 L7,4 L1,6.8", style: `fill:none; stroke:${color}; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round` }, m);
+            return `url(#${id})`;
+          };
+          const arrHot = mk("ah", "var(--high)"),
+            arrAcc = mk("aa", "var(--acc-text)"),
+            arrDim = mk("ad", "rgb(var(--plat-rgb) / .55)");
+          const box = (el) => {
+            const r = el.getBoundingClientRect();
+            return { l: r.left - nb.left, r: r.right - nb.left, t: r.top - nb.top, b: r.bottom - nb.top, cy: (r.top + r.bottom) / 2 - nb.top };
+          };
+          const icBox = (n) => box(n.querySelector(".node-ic"));
+          const D = icBox(dev),
+            N = icBox(dns);
+          const curve = (x0, y0, x1, y1, k = 0.5) => {
+            const dx = (x1 - x0) * k;
+            return `M${x0.toFixed(1)},${y0.toFixed(1)} C${(x0 + dx).toFixed(1)},${y0.toFixed(1)} ${(x1 - dx).toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
+          };
+          const edge = (d, color, marker, opts = {}) => {
+            if (opts.glow) S("path", { d, style: `fill:none; stroke:${color}; stroke-width:5; opacity:.16` }, svg);
+            return S("path", { d, "marker-end": marker, style: `fill:none; stroke:${color}; stroke-width:${opts.w || 1.4}; stroke-linecap:round;` + (opts.dash ? `stroke-dasharray:${opts.dash};` : "") }, svg);
+          };
+          const packet = (x, y, color) => {
+            S("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 4.5, style: `fill:${color}; opacity:.18` }, svg);
+            S("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 2, style: `fill:${color}` }, svg);
+          };
+          // device -> DNS (query)
+          const dy0 = D.cy - 6;
+          edge(curve(D.r + 2, dy0, N.l - 3, N.cy), "rgb(var(--plat-rgb) / .45)", arrDim, { dash: "3 3" });
+          const ql = S("text", { x: ((D.r + N.l) / 2).toFixed(1), y: (Math.min(dy0, N.cy) - 7).toFixed(1), "text-anchor": "middle", class: "net-label" }, svg);
+          ql.textContent = "UDP 53";
+          // DNS -> resolved endpoints
+          const [T, U, X] = eps.map(box);
+          edge(curve(N.r + 3, N.cy - 3, T.l - 3, T.cy), "var(--high)", arrHot, { glow: true, w: 1.6 });
+          edge(curve(N.r + 3, N.cy + 3, U.l - 3, U.cy), "var(--acc-text)", arrAcc, { w: 1.4 });
+          // device -> raw IP (no DNS lookup)
+          edge(curve(D.r + 2, D.cy + 8, X.l - 3, X.cy, 0.55), "var(--acc-text)", arrAcc, { dash: "4 3", w: 1.3 });
+          packet((N.r + T.l) / 2 + 2, (N.cy + T.cy) / 2 - 1, "var(--high)");
+          packet((N.r + U.l) / 2 + 2, (N.cy + U.cy) / 2 + 1, "var(--acc-text)");
+        }
+      });
+    </script>
+  </body>
+</html>

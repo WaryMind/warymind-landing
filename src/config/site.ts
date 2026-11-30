@@ -48,7 +48,7 @@ export const products = [
     name: "WaryMind IR",
     tagline: "AI-powered incident investigation and response.",
     tags: ["IR", "Threat Analysis", "Automation"],
-    accent: "brand", // orange
+    accent: "brand", // platinum
     icon: "activity",
     visual: "/images/products/warymind-ir.svg",
     href: "#warymind-ir",

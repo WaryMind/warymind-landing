@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Open Graph card template (1200x630). Render with:
-  node design/tools/shot.mjs --url design/tools/og.html --out public/og.png --width 1200 --height 630 --wait 600
+  node design/tools/build_icons.mjs   (renders this file to public/og.png with the icons)
 -->
 <html>
   <head>
@@ -19,8 +19,8 @@
         font-family: "Jakarta", sans-serif;
         color: #f3f4f6;
         background:
-          radial-gradient(620px 420px at 86% 52%, rgb(255 106 0 / 0.30), transparent 70%),
-          radial-gradient(500px 300px at 0% 0%, rgb(255 106 0 / 0.10), transparent 70%),
+          radial-gradient(560px 420px at 79% 47%, rgb(198 210 228 / 0.18), transparent 70%),
+          radial-gradient(500px 300px at 0% 0%, rgb(198 210 228 / 0.06), transparent 70%),
           linear-gradient(180deg, #0b1220 0%, #060a12 100%);
         position: relative;
       }
@@ -36,12 +36,13 @@
         margin-top: 92px; display: flex; align-items: center; gap: 16px;
         font-size: 17px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #d5dae1;
       }
-      .eyebrow::before { content: ""; width: 4px; height: 26px; border-radius: 2px; background: #ff6a00; }
+      .eyebrow::before { content: ""; width: 4px; height: 26px; border-radius: 2px; background: linear-gradient(180deg, #ffffff, #9aa1ab); }
       h1 { margin-top: 22px; font-size: 66px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 760; max-width: 700px; }
       h1 span {
-        background: linear-gradient(100deg, #ffa726 0%, #ff8a1a 45%, #ff6a00 100%);
+        background: linear-gradient(100deg, #ffffff 0%, #dfe3e9 45%, #9aa1ab 100%);
         -webkit-background-clip: text; background-clip: text; color: transparent;
       }
+      h1 .dot { font-style: normal; margin-left: -0.07em; }
       .products { margin-top: auto; display: flex; gap: 12px; }
       .pill {
         font-size: 18px; font-weight: 600; color: #d5dae1; padding: 10px 18px; border-radius: 12px;
@@ -49,8 +50,8 @@
       }
       .pill b { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 10px; vertical-align: 2px; }
       .mark {
-        position: absolute; right: 70px; top: 200px; width: 420px;
-        filter: drop-shadow(0 0 40px rgb(255 106 0 / 0.55)) drop-shadow(0 20px 60px rgb(255 106 0 / 0.35));
+        position: absolute; right: 96px; top: 150px; width: 330px;
+        filter: drop-shadow(0 0 40px rgb(198 210 228 / 0.33)) drop-shadow(0 20px 60px rgb(198 210 228 / 0.21));
       }
       .domain { position: absolute; right: 72px; bottom: 70px; font-size: 18px; font-weight: 600; color: #8a94a3; }
     </style>
@@ -61,9 +62,9 @@
     <div class="wrap">
       <img class="logo" src="../../public/logo-white.svg" alt="WaryMind" style="width: max-content" />
       <div class="eyebrow">AI-Native Cybersecurity Company</div>
-      <h1>Security intelligence for modern <span>infrastructure.</span></h1>
+      <h1>Security intelligence for modern <span>infrastructure<i class="dot">.</i></span></h1>
       <div class="products">
-        <div class="pill"><b style="background: #ff6a00"></b>WaryMind IR</div>
+        <div class="pill"><b style="background: #dfe3e9"></b>WaryMind IR</div>
         <div class="pill"><b style="background: #4fc0ff"></b>SupremeHost</div>
         <div class="pill"><b style="background: #a985ff"></b>LeakWatch</div>
       </div>

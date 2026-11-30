@@ -4,8 +4,19 @@ Geometry: a rounded unit square in plan space (p, q in [-1, 1], corner radius RH
 is projected to a flat diamond: X = (p - q) * hx, Y = (p + q) * hy.
 Arcs are emitted as cubic Beziers in plan space and mapped through the affine
 projection, which is exact for the Bezier approximation.
+
+Colour: PLATINUM brushed metal (see design/BRIEF.md "Design tokens"): white speculars,
+platinum #DFE3E9, silver #9AA1AB, graphite shading with a slight cool (blue) bias, and
+cool-white light (#C6D2E4 = --color-glow) at low alpha for the core, blooms and inner light.
+No warm hues.
 """
 import math, sys, pathlib
+
+# ---- colour constants (inline fills/strokes; gradient stops live in `defs`) ---
+GLOW = "#C6D2E4"      # --color-glow: halos, blooms, inner light
+SPEC = "#FFFFFF"      # speculars
+EDGE_LIGHT = "#E8EEF6"  # inner light along the lit front-left edge
+SHADOW = "#020409"    # cast shadow between slabs (near-black navy)
 
 # ---- tunables (svg units) -------------------------------------------------
 CX = 314.0        # stack centre x
@@ -119,8 +130,8 @@ def slab(i):
     else:
         g.append('<use href="#f" fill="url(#sh)" opacity=".45"/>')
     # inner light along the lit front-left edge, kept inside the face
-    g.append(f'<g clip-path="url(#cf)"><use href="#rl" stroke="#FF8A10" stroke-width="16" opacity="{[".55", ".38", ".25"][i]}" filter="url(#b3)"/></g>')
-    g.append(f'<g clip-path="url(#cf)"><use href="#rr" stroke="#FF7A00" stroke-width="12" opacity="{[".35", ".3", ".15"][i]}" filter="url(#b3)"/></g>')
+    g.append(f'<g clip-path="url(#cf)"><use href="#rl" stroke="{EDGE_LIGHT}" stroke-width="16" opacity="{[".42", ".26", ".16"][i]}" filter="url(#b3)"/></g>')
+    g.append(f'<g clip-path="url(#cf)"><use href="#rr" stroke="{GLOW}" stroke-width="12" opacity="{[".22", ".18", ".1"][i]}" filter="url(#b3)"/></g>')
     g.append(f'<use href="#rl" stroke="url(#rl{n})" stroke-width="2.2" stroke-linecap="round"/>')
     g.append(f'<use href="#rr" stroke="url(#rr{n})" stroke-width="1.6" stroke-linecap="round"/>')
     g.append(f'<use href="#rb" stroke="url(#rb)" stroke-width="1.2" opacity="{[".9", ".55", ".35"][i]}"/>')
@@ -130,7 +141,7 @@ def slab(i):
         g.append(
             f'<g transform="scale({s})"><use href="#f" fill="url(#iw)"/>'
             f'<g clip-path="url(#cf)"><use href="#f" y="{f(INSET_D / INSET)}" fill="url(#if)"/></g>'
-            f'<use href="#rl" stroke="#FFC870" stroke-width="{f(1 / INSET)}" opacity=".6"/></g>'
+            f'<use href="#rl" stroke="{SPEC}" stroke-width="{f(1 / INSET)}" opacity=".7"/></g>'
         )
     return g
 
@@ -139,8 +150,8 @@ def between(i):
     """shadow + glow cast by slab i onto slab i+1 (drawn in slab i+1 space)."""
     up = -STEP
     return [
-        f'<g clip-path="url(#cf)"><use href="#f" x="12" y="{f(up + 30)}" fill="#120300" opacity=".85" filter="url(#b6)"/></g>',
-        f'<use href="#f" y="{f(up + T + 7)}" fill="#FF6A00" opacity=".26" filter="url(#b10)"/>',
+        f'<g clip-path="url(#cf)"><use href="#f" x="12" y="{f(up + 30)}" fill="{SHADOW}" opacity=".85" filter="url(#b6)"/></g>',
+        f'<use href="#f" y="{f(up + T + 7)}" fill="{GLOW}" opacity=".16" filter="url(#b10)"/>',
     ]
 
 
@@ -150,7 +161,7 @@ parts.append(f'<ellipse cx="{f(CX)}" cy="250" rx="110" ry="24" fill="url(#bloom2
 for i in (2, 1, 0):
     inner = []
     if i == 2:
-        inner.append(f'<use href="#f" y="{f(T + 10)}" fill="#FF5A00" opacity=".2" filter="url(#b10)"/>')
+        inner.append(f'<use href="#f" y="{f(T + 10)}" fill="{GLOW}" opacity=".1" filter="url(#b10)"/>')
     inner += slab(i)
     parts.append((i, inner))
 
@@ -190,34 +201,34 @@ defs = [
     '<filter id="b3" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>',
     '<filter id="b6" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>',
     '<filter id="b10" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>',
-    # top faces: light from the upper left
-    lg("ft", [(0, "#FFC066", 1), (0.25, "#F7A052", 1), (0.5, "#E5863C", 1), (0.72, "#B45A1E", 1), (1, "#5A2408", 1)], 0, 0.25, 1, 0.75),
-    lg("fm", [(0, "#FF9A3A", 1), (0.25, "#E06E10", 1), (0.55, "#8A2E04", 1), (1, "#321004", 1)], 0, 0.25, 1, 0.75),
-    lg("fb", [(0, "#C05A1C", 1), (0.35, "#8E3408", 1), (0.7, "#461804", 1), (1, "#1A0A06", 1)], 0, 0.25, 1, 0.75),
+    # top faces: light from the upper left (brushed platinum → silver → graphite)
+    lg("ft", [(0, "#FFFFFF", 1), (0.25, "#DCE1E8", 1), (0.5, "#A8B0BB", 1), (0.72, "#616975", 1), (1, "#1E232C", 1)], 0, 0.25, 1, 0.75),
+    lg("fm", [(0, "#B9C0CA", 1), (0.25, "#868E9A", 1), (0.55, "#3A414C", 1), (1, "#10141B", 1)], 0, 0.25, 1, 0.75),
+    lg("fb", [(0, "#79818C", 1), (0.35, "#474E59", 1), (0.7, "#1E232B", 1), (1, "#0A0D13", 1)], 0, 0.25, 1, 0.75),
     # sheen
-    lg("sh", [(0, "#FFF1D6", 0.4), (0.3, "#FFE2B0", 0.12), (0.55, "#FFFFFF", 0)], 0, 0, 0.75, 1),
+    lg("sh", [(0, "#FFFFFF", 0.4), (0.3, "#EEF2F7", 0.12), (0.55, "#FFFFFF", 0)], 0, 0, 0.75, 1),
     # sides: bright front-left, dark front-right, soft blend at the rounded front corner
-    lg("st", [(0, "#E07418", 1), (0.3, "#CC5A06", 1), (0.47, "#B84A00", 1), (0.53, "#6A2602", 1), (0.8, "#2E1206", 1), (1, "#1E0C06", 1)]),
-    lg("sm", [(0, "#FF9A30", 1), (0.3, "#FF7A0A", 1), (0.47, "#EC6400", 1), (0.53, "#7A2C00", 1), (0.85, "#3A1404", 1), (1, "#A84008", 1)]),
-    lg("sb", [(0, "#A8480A", 1), (0.47, "#6A2604", 1), (0.53, "#2A0E04", 1), (1, "#0C0606", 1)]),
+    lg("st", [(0, "#BFC6CF", 1), (0.3, "#959DA8", 1), (0.47, "#727A85", 1), (0.53, "#2C313A", 1), (0.8, "#161A21", 1), (1, "#0E1117", 1)]),
+    lg("sm", [(0, "#B3BAC4", 1), (0.3, "#8C949F", 1), (0.47, "#6C737E", 1), (0.53, "#262B33", 1), (0.85, "#13161D", 1), (1, "#525965", 1)]),
+    lg("sb", [(0, "#6A717C", 1), (0.47, "#3E444E", 1), (0.53, "#1A1E26", 1), (1, "#07090E", 1)]),
     # bottom refraction edge of each slab
-    lg("et", [(0, "#FFB050", 0.7), (0.5, "#FF8A00", 0.5), (1, "#FF8A00", 0)]),
-    lg("em", [(0, "#FFB050", 0.9), (0.5, "#FF8A00", 0.7), (1, "#FF7A00", 0.2)]),
-    lg("eb", [(0, "#FF9A40", 0.5), (0.5, "#FF7A00", 0.3), (1, "#FF7A00", 0)]),
-    # rims
-    lg("rlt", [(0, "#FFE7BC", 1), (0.6, "#FFC768", 1), (1, "#FFA526", 1)]),
-    lg("rlm", [(0, "#FFD89A", 1), (0.6, "#FFB040", 1), (1, "#FF9416", 1)]),
-    lg("rlb", [(0, "#F0A060", 0.8), (1, "#D06A1A", 0.6)]),
-    lg("rrt", [(0, "#FFB54A", 0.9), (1, "#A84800", 0.25)]),
-    lg("rrm", [(0, "#FFA43A", 0.9), (0.8, "#B84A00", 0.3), (1, "#FF8A20", 0.9)]),
-    lg("rrb", [(0, "#E08A50", 0.5), (1, "#8FA2B8", 0.35)]),
-    lg("rb", [(0, "#FFE6BC", 0.95), (0.45, "#FFD08A", 0.4), (1, "#FFE0A8", 0.12)]),
-    # inset (wall + glowing floor)
-    lg("iw", [(0, "#C2600E", 1), (1, "#EE8A1C", 1)]),
-    lg("if", [(0, "#FFB238", 1), (0.5, "#FF9E16", 1), (1, "#FF8A00", 1)], 0, 0, 1, 1),
-    rg("gl", [(0, "#FFF4DE", 0.75), (0.5, "#FFE0AA", 0.25), (1, "#FFD08A", 0)]),
-    rg("bloom", [(0, "#FF6A00", 0.3), (0.45, "#FF5A00", 0.12), (1, "#FF5A00", 0)]),
-    rg("bloom2", [(0, "#FF7A10", 0.32), (1, "#FF6A00", 0)]),
+    lg("et", [(0, "#FFFFFF", 0.55), (0.5, GLOW, 0.35), (1, GLOW, 0)]),
+    lg("em", [(0, "#FFFFFF", 0.7), (0.5, GLOW, 0.5), (1, "#9AA1AB", 0.15)]),
+    lg("eb", [(0, "#DFE3E9", 0.4), (0.5, GLOW, 0.22), (1, GLOW, 0)]),
+    # rims (crisp speculars on the lit edges, silver on the shaded ones)
+    lg("rlt", [(0, "#FFFFFF", 1), (0.6, "#F2F5F8", 1), (1, "#DFE3E9", 1)]),
+    lg("rlm", [(0, "#F7F8FA", 1), (0.6, "#DFE3E9", 1), (1, "#B8BFC9", 1)]),
+    lg("rlb", [(0, "#CDD3DB", 0.8), (1, "#9AA1AB", 0.6)]),
+    lg("rrt", [(0, "#EEF1F5", 0.9), (1, "#5A616C", 0.25)]),
+    lg("rrm", [(0, "#DFE3E9", 0.9), (0.8, "#5A616C", 0.3), (1, "#CDD3DB", 0.9)]),
+    lg("rrb", [(0, "#B8BFC9", 0.5), (1, "#8FA2B8", 0.35)]),
+    lg("rb", [(0, "#FFFFFF", 0.95), (0.45, "#EEF1F5", 0.4), (1, "#F2F5F8", 0.12)]),
+    # inset (silver wall + cool-white lit floor: the light core)
+    lg("iw", [(0, "#4C535E", 1), (1, "#959DA8", 1)]),
+    lg("if", [(0, "#FFFFFF", 1), (0.45, "#E3EAF4", 1), (1, "#BCCADD", 1)], 0, 0, 1, 1),
+    rg("gl", [(0, "#FFFFFF", 0.75), (0.5, "#EEF2F8", 0.25), (1, "#DFE3E9", 0)]),
+    rg("bloom", [(0, GLOW, 0.16), (0.45, GLOW, 0.06), (1, GLOW, 0)]),
+    rg("bloom2", [(0, "#DCE4EF", 0.18), (1, GLOW, 0)]),
 ]
 
 svg = (

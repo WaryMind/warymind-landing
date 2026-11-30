@@ -2,7 +2,7 @@
 // console errors. Usage: node design/tools/qa/regress.mjs [base]
 import { chromium } from "../pw.mjs";
 
-const base = process.argv[2] || "http://127.0.0.1:4321";
+const base = process.argv[2] || "http://localhost:4321";
 const widths = [320, 375, 768, 1024, 1100, 1279, 1440, 1920];
 const browser = await chromium.launch();
 for (const reduced of [false, true]) {

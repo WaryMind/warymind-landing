@@ -2,7 +2,7 @@
 // Navbar verification (dev-only). Captures the header in its states and logs
 // element geometry at 1024 so it can be diffed against the mockup crop.
 //
-//   node design/tools/navbar-shots.mjs [--url http://127.0.0.1:4321/] [--prefix navbar-r2]
+//   node design/tools/navbar-shots.mjs [--url http://localhost:4321/] [--prefix navbar-r2]
 //        [--only top,scrolled,products,company,wide,mobile,mobile-open,narrow,reduced]
 //
 // Shots land in design/shots/<prefix>-*.png. Console errors are printed per state.
@@ -13,7 +13,7 @@ const opt = (name, def) => {
   const i = args.indexOf(`--${name}`);
   return i === -1 ? def : args[i + 1];
 };
-const URL = opt("url", "http://127.0.0.1:4321/");
+const URL = opt("url", "http://localhost:4321/");
 const PREFIX = opt("prefix", "navbar");
 const ONLY = opt("only", "")
   .split(",")

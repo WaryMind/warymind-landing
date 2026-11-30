@@ -1,0 +1,99 @@
+{
+ "mobile": {
+  "renderedWith": "node design/tools/generators/terrain/render.mjs --preset mobile --final",
+  "seed": 11,
+  "ss": 3,
+  "files": [
+   {
+    "path": "public/images/hero/mountains-mobile.webp",
+    "size": "1200x600",
+    "q": 0.9,
+    "bytes": 46922,
+    "sha256": "5a2c69db4c9c6daec5da189f7f85e6d78c6d8ceff81b791a8e2b504e42257054",
+    "audit": {
+     "alpha8": {
+      "n": 202297,
+      "warm": 0,
+      "maxRminusB": 0,
+      "maxGminusB": 3
+     },
+     "topRowMax": 0,
+     "leftColMax": 0,
+     "botRowMax": 0,
+     "rightColMax": 0
+    }
+   }
+  ]
+ },
+ "back": {
+  "renderedWith": "node design/tools/generators/terrain/render.mjs --preset back --final",
+  "seed": 11,
+  "ss": 3,
+  "files": [
+   {
+    "path": "public/images/hero/mountains-back.webp",
+    "size": "2400x692",
+    "q": 0.9,
+    "bytes": 37008,
+    "sha256": "7266d1d26e2afa22dc74e401c12dd12c98b322ab876bff488dc46d353af37103",
+    "audit": {
+     "alpha8": {
+      "n": 182991,
+      "warm": 0,
+      "maxRminusB": 0,
+      "maxGminusB": 0
+     },
+     "topRowMax": 0,
+     "leftColMax": 0,
+     "botRowMax": 0,
+     "rightColMax": 0
+    }
+   }
+  ]
+ },
+ "desktop": {
+  "renderedWith": "node design/tools/generators/terrain/render.mjs --preset desktop --final",
+  "seed": 11,
+  "ss": 3,
+  "files": [
+   {
+    "path": "public/images/hero/mountains-3120.webp",
+    "size": "3120x900",
+    "q": 0.9,
+    "bytes": 123458,
+    "sha256": "f8babfea1b8df7f4548635477f0178097999629d18fbe54b606f952471615e52",
+    "audit": {
+     "alpha8": {
+      "n": 512812,
+      "warm": 0,
+      "maxRminusB": 0,
+      "maxGminusB": 2
+     },
+     "topRowMax": 0,
+     "leftColMax": 0,
+     "botRowMax": 0,
+     "rightColMax": 0
+    }
+   },
+   {
+    "path": "public/images/hero/mountains-1560.webp",
+    "size": "1560x450",
+    "q": 0.9,
+    "bytes": 38710,
+    "sha256": "4710c25c8e28466954c8b99a06944ad7da75fd66f1bdc303f477fd3f2c960add",
+    "audit": {
+     "alpha8": {
+      "n": 128754,
+      "warm": 0,
+      "maxRminusB": 0,
+      "maxGminusB": 13
+     },
+     "topRowMax": 0,
+     "leftColMax": 0,
+     "botRowMax": 0,
+     "rightColMax": 0
+    }
+   }
+  ]
+ }
+}

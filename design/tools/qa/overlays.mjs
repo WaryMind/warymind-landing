@@ -4,7 +4,7 @@
 // Runs with classic scrollbars (no --hide-scrollbars) so the scroll-lock padding path runs.
 //   node design/tools/qa/overlays.mjs [base]
 import { chromium } from "../pw.mjs";
-const base = process.argv[2] || "http://127.0.0.1:4321";
+const base = process.argv[2] || "http://localhost:4321";
 const b = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
 const raf = (page, n = 4) =>
   page.evaluate(

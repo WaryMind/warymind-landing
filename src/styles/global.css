@@ -4,8 +4,10 @@
 
 /* ==========================================================================
    WaryMind design system — Tailwind v4 tokens
-   Official palette (design/reference/brand-guidelines.webp):
-     WaryMind Orange #FF6A00 · Amber #FFA726 · Deep Navy #0B1220 · Slate #475569 · Cloud #F3F4F6
+   Brand palette: PLATINUM (chosen by the site owner) on Deep Navy.
+     Platinum #DFE3E9 → Silver #9AA1AB (cool, slightly blue-grey metal) · Deep Navy #0B1220 ·
+     Cloud #F3F4F6. No brand hue: colour comes only from the product accents (host / leak).
+     The old WaryMind Orange palette is retired.
    Layout/atmosphere follows design/reference/mockup.webp.
    Use the tokens (bg-ink-900, text-brand-500, text-fg-muted …) instead of
    hard-coded hex values in components.
@@ -34,21 +36,23 @@
   --color-fg-muted: #a1aab6;
   --color-fg-subtle: #6c7683;
 
-  /* brand orange — WaryMind Orange #FF6A00 (500), Amber #FFA726 (300) */
-  --color-brand-50: #fff5eb;
-  --color-brand-100: #ffe6cc;
-  --color-brand-200: #ffcb94;
-  --color-brand-300: #ffa726; /* brand Amber */
-  --color-brand-400: #ff8a1a;
-  --color-brand-500: #ff6a00; /* brand WaryMind Orange */
-  --color-brand-600: #e85d00;
-  --color-brand-700: #c24c00;
-  --color-brand-800: #933a02;
-  --color-brand-900: #5e2604;
-  --color-brand-950: #2a1103;
-  --color-amber: #ffa726;
-  --color-gold: #ffc24d; /* warm highlight (glass / glows) */
-  --color-ember: #e04c00; /* shaded fold of the mark */
+  /* brand PLATINUM — cool metal ramp. On the dark page use 300–500 for accents
+     (icons, dashes, focus), 600–800 for shading, 50/100 for specular highlights. */
+  --color-brand-50: #ffffff;
+  --color-brand-100: #f7f8fa;
+  --color-brand-200: #eceff3;
+  --color-brand-300: #dfe3e9; /* Platinum (light) */
+  --color-brand-400: #cdd3db;
+  --color-brand-500: #b8bfc9; /* Platinum core: icons, dashes */
+  --color-brand-600: #9aa1ab; /* Silver */
+  --color-brand-700: #7b828d;
+  --color-brand-800: #5a616c;
+  --color-brand-900: #3a3f48;
+  --color-brand-950: #1c2027;
+  --color-platinum: #dfe3e9;
+  --color-silver: #9aa1ab;
+  /* cool white glow for halos, blooms and light pools (use as rgb(198 210 228 / a)) */
+  --color-glow: #c6d2e4;
 
   /* product accents */
   --color-host-300: #8fd8ff;
@@ -73,7 +77,9 @@
   --radius-btn: 0.75rem;
 
   /* shadows / glows */
-  --shadow-btn-brand: 0 1px 0 0 rgb(255 255 255 / 0.35) inset, 0 8px 28px -8px rgb(255 106 0 / 0.7);
+  --shadow-btn-brand:
+    0 1px 0 0 rgb(255 255 255 / 0.9) inset, 0 -1px 0 0 rgb(0 0 0 / 0.12) inset,
+    0 8px 26px -10px rgb(198 210 228 / 0.55);
   --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.05) inset, 0 30px 60px -30px rgb(0 0 0 / 0.8);
 
   /* motion */
@@ -136,12 +142,12 @@
   }
 
   ::selection {
-    background: rgb(255 106 0 / 0.35);
+    background: rgb(198 210 228 / 0.32);
     color: #fff;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-400);
+    outline: 2px solid var(--color-brand-300);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -196,19 +202,23 @@
     width: 1.125rem;
     height: 2px;
     border-radius: 2px;
-    background: var(--color-brand-500);
-    box-shadow: 0 0 12px rgb(255 106 0 / 0.6);
+    background: linear-gradient(90deg, var(--color-brand-50), var(--color-brand-600));
+    box-shadow: 0 0 10px rgb(198 210 228 / 0.45);
   }
   .eyebrow-plain::before {
     display: none;
   }
 
-  /* Orange gradient text used for highlighted words */
+  /* Platinum highlight for accent words: the brightest metal in the heading.
+     The plain words of a heading that uses it are set in platinum (brand-300), so the accent
+     (brand-50 → brand-100 → brand-200, never down to silver) plus a faint cool halo reads as the lit
+     word. A silver end made the accent dimmer than plain text and inverted the emphasis. */
   .text-gradient-brand {
-    background: linear-gradient(100deg, #ffa726 0%, #ff8a1a 48%, #ff6a00 100%);
+    background: linear-gradient(100deg, #ffffff 0%, #ffffff 35%, #f7f8fa 70%, #eceff3 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    filter: drop-shadow(0 0 0.3em rgb(198 210 228 / 0.32));
   }
 
   /* Display headings */
@@ -257,15 +267,16 @@
     border-radius: 0.625rem;
   }
   .btn-primary {
-    color: #1a0b00;
-    background: linear-gradient(180deg, #ffa726 0%, #ff8a1a 52%, #ff6a00 100%);
+    color: #0a0d14;
+    background: linear-gradient(180deg, #ffffff 0%, #e8ebef 55%, #c9ced6 100%);
     box-shadow: var(--shadow-btn-brand);
   }
   .btn-primary:hover {
     transform: translateY(-1px);
     box-shadow:
-      0 1px 0 0 rgb(255 255 255 / 0.4) inset,
-      0 14px 36px -8px rgb(255 106 0 / 0.85);
+      0 1px 0 0 rgb(255 255 255 / 0.95) inset,
+      0 -1px 0 0 rgb(0 0 0 / 0.12) inset,
+      0 14px 34px -10px rgb(198 210 228 / 0.7);
   }
   .btn-ghost {
     color: var(--color-fg);

@@ -35,7 +35,8 @@ const height = Number(opt("height", 900));
 const scale = Number(opt("scale", 1));
 const wait = Number(opt("wait", 900));
 
-const browser = await chromium.launch();
+// greyscale text AA: LCD subpixel fringes would read as warm/cool colour in pixel audits
+const browser = await chromium.launch({ args: ["--disable-lcd-text"] });
 const ctx = await browser.newContext({
   viewport: { width, height },
   deviceScaleFactor: scale,

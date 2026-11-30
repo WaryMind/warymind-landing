@@ -38,5 +38,3 @@ design/lab/
 # ad-hoc review scratch (agent probes, captures, logs); curated QA scripts live in design/tools/qa/
 design/tools/review/
 
-# generator scratch output
-design/tools/generators/liquid-w/hybrid.html

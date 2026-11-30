@@ -1,0 +1,555 @@
+{
+ "_doc": "Scene positions are device-relative: du = device widths from the device's left edge (0..1 spans the device), dv = device widths below (+) / above (-) the device's bottom edge in image space. Lights may instead give {u, v} = normalised OUTPUT-image coords. device = projected frame in normalised OUTPUT-image coords, measured on the live page with measure.mjs: u0/u1 = bottom corners' u, vBottom = their mean v, quad = cut-out (outer corners grown ~0.002u/0.004v), overlay = exact outer corners (preview only), screen = 16:10 screen corners (fit.mjs occlusion). Depths are world units; the device floats at device.depth. lodWidth = the design (2x) width the terrain detail is defined against. water=false renders terrain only (back layer); baseMist fades terrain alpha near the water line (device widths). cool = R <= B - cool, G <= B (8-bit). terrain.steep = strata/fracture detail on steep faces (anti-smear). file / down.file = shipped names in public/images/hero/.",
+ "base": {
+  "seed": 11,
+  "ss": 3,
+  "tile": 96,
+  "camera": {
+   "height": 0.5,
+   "devFov": 14.6,
+   "horizon": -0.18
+  },
+  "device": {
+   "u0": 0.3501,
+   "u1": 0.7202,
+   "vBottom": 0.8356,
+   "depth": 10,
+   "quad": {
+    "tl": [
+     0.3539,
+     0.0353
+    ],
+    "tr": [
+     0.7139,
+     -0.0847
+    ],
+    "br": [
+     0.7218,
+     0.8321
+    ],
+    "bl": [
+     0.3485,
+     0.847
+    ]
+   }
+  },
+  "massifs": [
+   {
+    "du": -0.08,
+    "dv": -0.14,
+    "depth": 9.3,
+    "rx": 0.28,
+    "rz": 0.3,
+    "shape": 1.1,
+    "ridge": 1,
+    "sink": 0.02
+   },
+   {
+    "du": 1.17,
+    "dv": -0.33,
+    "depth": 9.4,
+    "rx": 0.5,
+    "rz": 0.45,
+    "shape": 1.3,
+    "ridge": 0.75,
+    "sink": 0.02
+   },
+   {
+    "du": 1.6,
+    "dv": -0.2,
+    "depth": 10.6,
+    "rx": 0.5,
+    "rz": 0.35,
+    "shape": 1,
+    "ridge": 0.7,
+    "sink": 0.02
+   },
+   {
+    "du": -0.24,
+    "dv": -0.12,
+    "depth": 14,
+    "rx": 0.5,
+    "rz": 0.3,
+    "shape": 1,
+    "ridge": 0.9,
+    "sink": 0.02
+   }
+  ],
+  "lights": [
+   {
+    "du": 0.5,
+    "dv": -0.05,
+    "depth": 9.6,
+    "intensity": 1.2,
+    "radius": 0.2,
+    "shadow": 1
+   },
+   {
+    "du": 0.1,
+    "dv": -0.25,
+    "depth": 10,
+    "intensity": 4,
+    "radius": 0.15,
+    "shadow": 1
+   },
+   {
+    "du": 0.88,
+    "dv": -0.3,
+    "depth": 10,
+    "intensity": 7.5,
+    "radius": 0.15,
+    "shadow": 1
+   },
+   {
+    "du": 1,
+    "dv": -0.38,
+    "depth": 10.6,
+    "intensity": 6,
+    "radius": 0.12,
+    "shadow": 1
+   },
+   {
+    "du": 0.5,
+    "dv": -0.8,
+    "depth": 10,
+    "intensity": 2,
+    "radius": 0.3,
+    "shadow": 0
+   }
+  ],
+  "terrain": {
+   "freq": 2.4,
+   "warp": 0.9,
+   "octMarch": 9,
+   "octNormal": 10,
+   "octShadow": 5,
+   "octRefl": 6,
+   "lodPx": 2,
+   "erode": 1,
+   "ridgeMix": 0.55,
+   "gain": 0.42,
+   "massMix": 0.2,
+   "noise": "ridged",
+   "base": 0.3,
+   "peakNorm": 0.75,
+   "radial": {
+    "amount": 0.85,
+    "spokes": 2.6,
+    "warp": 0.6,
+    "octave2": 0.5
+   },
+   "steep": {
+    "from": 0.28,
+    "to": 0.75,
+    "freq": 30,
+    "bump": 5,
+    "albedo": 0.85
+   }
+  },
+  "haze": 0.08,
+  "shade": {
+   "light": "#C6D2E4",
+   "ambient": "#b4c2da",
+   "ambientGain": 0.45,
+   "albedo": "#1b1e24",
+   "water": "#03060c",
+   "skyRefl": "#060a13",
+   "hazeColor": "#070b15",
+   "inscatter": 0.003,
+   "spec": 1.3,
+   "rough": 0.3,
+   "glint": 0.8,
+   "glintRough": 0.12,
+   "rim": 1.8,
+   "diffuse": 0.35,
+   "wrap": 0.1,
+   "ao": 4,
+   "sparkle": 0,
+   "ripple": 0.25,
+   "rippleScale": 1,
+   "reflGain": 0.55,
+   "reflDark": 0,
+   "glow": {
+    "intensity": 1,
+    "rim": 0.06,
+    "focus": 0.07,
+    "floor": 0.015
+   },
+   "streak": {
+    "ripple": 2.5,
+    "spreadV": 0.08,
+    "spreadH": 0.004,
+    "taps": 12
+   },
+   "waterFar": [
+    0.6,
+    2.5
+   ],
+   "exposure": 1,
+   "shoulder": 0.55
+  },
+  "fade": {
+   "top": [
+    0,
+    0.2
+   ],
+   "left": [
+    0.2692,
+    0.3308
+   ],
+   "right": [
+    0.9,
+    1.0
+   ],
+   "bottom": [
+    0.93,
+    0.985
+   ],
+   "bottomLeft": {
+    "y": [
+     0.84,
+     0.93
+    ],
+    "x": [
+     0.385,
+     0.46
+    ]
+   }
+  },
+  "budget": 140000,
+  "bg": "#060a13",
+  "overlay": {
+   "tl": [
+    0.3555,
+    0.0393
+   ],
+   "tr": [
+    0.7123,
+    -0.0807
+   ],
+   "br": [
+    0.7202,
+    0.8281
+   ],
+   "bl": [
+    0.3501,
+    0.843
+   ]
+  },
+  "screen": {
+   "tl": [
+    0.3644,
+    0.0712
+   ],
+   "tr": [
+    0.7009,
+    -0.0376
+   ],
+   "br": [
+    0.7076,
+    0.7865
+   ],
+   "bl": [
+    0.3598,
+    0.8053
+   ]
+  },
+  "water": true,
+  "baseMist": 0,
+  "cool": 2,
+  "qMax": 0.9,
+  "coolK": 0.05
+ },
+ "desktop": {
+  "width": 3120,
+  "height": 900,
+  "lodWidth": 3120,
+  "file": "mountains-3120.webp",
+  "down": {
+   "width": 1560,
+   "height": 450,
+   "budget": 64000,
+   "file": "mountains-1560.webp"
+  }
+ },
+ "preview": {
+  "width": 1560,
+  "height": 450,
+  "lodWidth": 3120,
+  "ss": 2,
+  "budget": 1000000000000.0
+ },
+ "mobile": {
+  "width": 1200,
+  "height": 600,
+  "lodWidth": 1200,
+  "budget": 58000,
+  "file": "mountains-mobile.webp",
+  "device": {
+   "u0": 0.1205,
+   "u1": 0.9187,
+   "vBottom": 0.5669,
+   "depth": 10,
+   "quad": {
+    "tl": [
+     0.1228,
+     -0.4271
+    ],
+    "tr": [
+     0.9036,
+     -0.5244
+    ],
+    "br": [
+     0.9207,
+     0.5646
+    ],
+    "bl": [
+     0.1185,
+     0.5772
+    ]
+   }
+  },
+  "overlay": {
+   "tl": [
+    0.1248,
+    -0.4231
+   ],
+   "tr": [
+    0.9016,
+    -0.5204
+   ],
+   "br": [
+    0.9187,
+    0.5606
+   ],
+   "bl": [
+    0.1205,
+    0.5732
+   ]
+  },
+  "screen": {
+   "tl": [
+    0.1454,
+    -0.3821
+   ],
+   "tr": [
+    0.8779,
+    -0.4703
+   ],
+   "br": [
+    0.8928,
+    0.5114
+   ],
+   "bl": [
+    0.1419,
+    0.527
+   ]
+  },
+  "massifs": [
+   {
+    "du": -0.1,
+    "dv": -0.13,
+    "depth": 9.3,
+    "rx": 0.3,
+    "rz": 0.3,
+    "shape": 1.15,
+    "ridge": 1,
+    "sink": 0.02
+   },
+   {
+    "du": 1.21,
+    "dv": -0.31,
+    "depth": 9.4,
+    "rx": 0.5,
+    "rz": 0.45,
+    "shape": 1.35,
+    "ridge": 0.75,
+    "sink": 0.02
+   },
+   {
+    "du": -0.24,
+    "dv": -0.12,
+    "depth": 14,
+    "rx": 0.5,
+    "rz": 0.3,
+    "shape": 1,
+    "ridge": 0.9,
+    "sink": 0.02
+   },
+   {
+    "du": 0.5,
+    "dv": -0.24,
+    "depth": 22,
+    "rx": 1.2,
+    "rz": 0.5,
+    "shape": 1,
+    "ridge": 0.9,
+    "sink": 0.02
+   }
+  ],
+  "fade": {
+   "top": [
+    0,
+    0.26
+   ],
+   "left": [
+    0,
+    0.06
+   ],
+   "right": [
+    0.94,
+    1
+   ],
+   "bottom": [
+    0.7,
+    0.8
+   ],
+   "bottomLeft": {
+    "y": [
+     0.7,
+     0.8
+    ],
+    "x": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "mobile-preview": {
+  "extends": "mobile",
+  "width": 600,
+  "height": 300,
+  "lodWidth": 1200,
+  "ss": 2,
+  "budget": 1000000000000.0,
+  "file": null
+ },
+ "back": {
+  "width": 2400,
+  "height": 692,
+  "lodWidth": 2400,
+  "budget": 38000,
+  "file": "mountains-back.webp",
+  "water": false,
+  "baseMist": 0.16,
+  "haze": 0.13,
+  "device": {
+   "u0": 0.0962,
+   "u1": 0.4663,
+   "vBottom": 0.8356,
+   "depth": 10,
+   "quad": null
+  },
+  "overlay": {
+   "tl": [
+    0.0993,
+    0.0393
+   ],
+   "tr": [
+    0.4562,
+    -0.0807
+   ],
+   "br": [
+    0.4663,
+    0.8281
+   ],
+   "bl": [
+    0.0962,
+    0.843
+   ]
+  },
+  "screen": null,
+  "massifs": [
+   {
+    "du": 0.35,
+    "dv": -0.26,
+    "depth": 20,
+    "rx": 0.9,
+    "rz": 0.4,
+    "shape": 1,
+    "ridge": 0.9,
+    "sink": 0.02
+   },
+   {
+    "du": 1.25,
+    "dv": -0.25,
+    "depth": 18,
+    "rx": 0.7,
+    "rz": 0.4,
+    "shape": 1,
+    "ridge": 0.9,
+    "sink": 0.02
+   },
+   {
+    "du": 1.85,
+    "dv": -0.27,
+    "depth": 24,
+    "rx": 0.8,
+    "rz": 0.4,
+    "shape": 1,
+    "ridge": 0.9,
+    "sink": 0.02
+   },
+   {
+    "du": 2.3,
+    "dv": -0.235,
+    "depth": 17,
+    "rx": 0.7,
+    "rz": 0.4,
+    "shape": 1,
+    "ridge": 0.9,
+    "sink": 0.02
+   },
+   {
+    "du": 1.6,
+    "dv": -0.22,
+    "depth": 30,
+    "rx": 1.4,
+    "rz": 0.5,
+    "shape": 1,
+    "ridge": 0.9,
+    "sink": 0.02
+   }
+  ],
+  "shade": {
+   "hazeColor": "#0d1524"
+  },
+  "fade": {
+   "top": [
+    0,
+    0.2
+   ],
+   "left": [
+    0.1,
+    0.22
+   ],
+   "right": [
+    0.97,
+    1
+   ],
+   "bottom": [
+    0.97,
+    1
+   ],
+   "bottomLeft": {
+    "y": [
+     0.97,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "back-preview": {
+  "extends": "back",
+  "width": 1200,
+  "height": 346,
+  "ss": 2,
+  "budget": 1000000000000.0,
+  "file": null
+ }
+}
