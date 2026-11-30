@@ -36,11 +36,18 @@ no inline event handlers, no external CDNs, no remote fonts/images.
   font). The site owner chose the PLATINUM palette instead of the kit's Halo Peach, so the kit's
   colour rules do not apply here. Always render it through `<Logo />`.
 - **Palette = PLATINUM on Deep Navy** (owner's decision; it overrides the mockup's colours and the
-  retired orange of `design/reference/brand-guidelines.webp`). The brand has NO hue: it is cool
+  retired orange of `design/reference/brand-guidelines.webp`). The brand's main voice is cool
   brushed metal — white highlights, platinum #DFE3E9, silver #9AA1AB, graphite shades — on the
-  navy-black page. The only saturated colours on the site are the product accents (SupremeHost
-  `host-*` blue, LeakWatch `leak-*` violet), plus the cool status colours inside the mock
-  dashboard screenshots (see **Mock dashboards**). **No orange anywhere** (no
+  navy-black page.
+- **Brand hue = Signal aqua `signal-*`** (owner's choice, 400 = #33D9CF, halo `rgb(51 217 207 / a)`),
+  for SMALL MARKS ONLY: eyebrow dash, the full stop that closes a heading (`.accent-dot`), icons
+  (hero features, Approach steps, play glyph), step numbers, checkmarks, the "Why" label, focus
+  ring, selection, links, skip link. Never on buttons, cards, fills, the logo, headline words or
+  product accents. Swap a mark's `198 210 228` cool-white halo for the aqua halo along with it.
+  It reads the same as the mock dashboards' teal `--ok` (healthy) on purpose: secure = healthy.
+  Other saturated colours: the product accents (SupremeHost `host-*` blue, LeakWatch `leak-*`
+  violet), plus the status colours inside the dashboard screenshots (see **Mock dashboards**;
+  the real SupremeHost screenshot also carries amber warnings). **No orange anywhere** (no
   #FF6A00/#FFA726/#E04C00, no `rgb(255 106 0 / …)`, no warm amber/gold/yellow glows or light).
   This includes raster art: the hero mountains and the dashboards are audited for warm pixels
   when they are rendered. Premium = restraint: low-saturation glows, crisp white speculars,
@@ -61,7 +68,8 @@ no inline event handlers, no external CDNs, no remote fonts/images.
   with a faint cool halo, and the plain words of that heading are set in platinum
   (`brand-300`), so the accent is the brightest word. A silver-ended accent next to Cloud-white
   words reads dimmer than them and inverts the emphasis. Primary buttons are light metal
-  (`.btn-primary`, dark #0a0d14 text); accents on dark use brand-300…500; never grey-on-grey
+  (`.btn-primary`, dark #0a0d14 text); metal accents on dark use brand-300…500, small marks use
+  `signal-*` (see above); never grey-on-grey
   below 4.5:1 for text.
 - Tailwind v4 emits a theme variable on `:root` only when a scanned source file references it (a
   utility class or a `var(--color-…)`), so an unused token reads as empty in `getComputedStyle`.

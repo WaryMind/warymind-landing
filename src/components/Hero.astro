@@ -68,7 +68,7 @@ const features = [
         <span class="block">Security intelligence </span>
         <span class="block">for modern </span>
         <span class="hero-title-accent text-gradient-brand">
-          infrastructure<span class="hero-title-dot">.</span>
+          infrastructure<span class="hero-title-dot accent-dot">.</span>
         </span>
       </h1>
 
@@ -109,7 +109,7 @@ const features = [
       {features.map(({ icon: Icon, lines, accent, opacity }) => (
         <li class="hero-feature" data-reveal data-reveal-delay="0.32">
           <Icon
-            class="hero-feature-icon shrink-0 text-brand-500"
+            class="hero-feature-icon shrink-0 text-signal-400"
             size={26}
             stroke-width={1.75}
             aria-hidden="true"
@@ -334,8 +334,8 @@ const features = [
     border-color: #fff;
   }
   .hero-play {
-    color: var(--color-brand-500);
-    filter: drop-shadow(0 0 6px rgb(198 210 228 / 0.4));
+    color: var(--color-signal-400);
+    filter: drop-shadow(0 0 6px rgb(51 217 207 / 0.4));
     transition: transform 0.35s var(--ease-out-quart, ease);
   }
   .hero-btn-ghost:hover .hero-play {
@@ -392,7 +392,7 @@ const features = [
     gap: 0.625rem;
   }
   .hero-feature :global(.hero-feature-icon) {
-    filter: drop-shadow(0 0 7px rgb(198 210 228 / 0.22));
+    filter: drop-shadow(0 0 7px rgb(51 217 207 / 0.22));
   }
   .hero-feature-label {
     font-size: 0.8125rem;

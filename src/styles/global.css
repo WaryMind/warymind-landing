@@ -6,7 +6,9 @@
    WaryMind design system — Tailwind v4 tokens
    Brand palette: PLATINUM (chosen by the site owner) on Deep Navy.
      Platinum #DFE3E9 → Silver #9AA1AB (cool, slightly blue-grey metal) · Deep Navy #0B1220 ·
-     Cloud #F3F4F6. No brand hue: colour comes only from the product accents (host / leak).
+     Cloud #F3F4F6. Brand hue = Signal aqua #33D9CF (owner's choice), used only for small marks
+     (eyebrow dash, heading full stops, icons, step numbers, checks, focus ring, links). Metal
+     stays the main voice; product accents stay host / leak.
      The old WaryMind Orange palette is retired.
    Layout/atmosphere follows design/reference/mockup.webp.
    Use the tokens (bg-ink-900, text-brand-500, text-fg-muted …) instead of
@@ -53,6 +55,17 @@
   --color-silver: #9aa1ab;
   /* cool white glow for halos, blooms and light pools (use as rgb(198 210 228 / a)) */
   --color-glow: #c6d2e4;
+
+  /* brand SIGNAL — the one brand hue, for small marks only (never fills, cards or buttons).
+     Aqua at ~177°: reads the same as the mock dashboards' --ok teal (#2DD4BF, ~172°) — brand =
+     "secure/healthy" by design; clear of host-400 (#4FC0FF, ~202°). 400 is the default on dark;
+     its halo is rgb(51 217 207 / a). */
+  --color-signal-100: #d4fbf7;
+  --color-signal-200: #a6f4ee;
+  --color-signal-300: #6fe9e0;
+  --color-signal-400: #33d9cf;
+  --color-signal-500: #17bdb4;
+  --color-signal-600: #0f978f;
 
   /* product accents */
   --color-host-300: #8fd8ff;
@@ -142,12 +155,12 @@
   }
 
   ::selection {
-    background: rgb(198 210 228 / 0.32);
+    background: rgb(51 217 207 / 0.3);
     color: #fff;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-300);
+    outline: 2px solid var(--color-signal-400);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -202,11 +215,18 @@
     width: 1.125rem;
     height: 2px;
     border-radius: 2px;
-    background: linear-gradient(90deg, var(--color-brand-50), var(--color-brand-600));
-    box-shadow: 0 0 10px rgb(198 210 228 / 0.45);
+    background: linear-gradient(90deg, var(--color-signal-200), var(--color-signal-500));
+    box-shadow: 0 0 10px rgb(51 217 207 / 0.45);
   }
   .eyebrow-plain::before {
     display: none;
+  }
+
+  /* Signal full stop that closes a heading ("infrastructure.", "real security." …).
+     -webkit-text-fill-color so it still paints inside a transparent .text-gradient-brand word. */
+  .accent-dot {
+    color: var(--color-signal-400);
+    -webkit-text-fill-color: var(--color-signal-400);
   }
 
   /* Platinum highlight for accent words: the brightest metal in the heading.
