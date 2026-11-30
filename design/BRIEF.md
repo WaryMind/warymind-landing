@@ -15,7 +15,7 @@ vanilla API inside Astro `<script>` blocks — **no React**) · Lucide icons (`@
 (`import { siGithub, siX, siYoutube } from "simple-icons"` → `.path`, 24×24 viewBox; LinkedIn is NOT
 in simple-icons — hand-draw it) · Font: Plus Jakarta Sans Variable (already loaded).
 
-Hosting: Cloudflare Pages, strict CSP → **no inline `<script>` with code** (Astro-processed
+Hosting: Cloudflare (Workers static assets, `wrangler.toml`), strict CSP → **no inline `<script>` with code** (Astro-processed
 `<script>` blocks are bundled to external files — that's fine; never use `is:inline` for JS),
 no inline event handlers, no external CDNs, no remote fonts/images.
 

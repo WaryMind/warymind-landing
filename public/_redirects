@@ -1,3 +1,4 @@
-# Cloudflare Pages redirects — https://developers.cloudflare.com/pages/configuration/redirects/
+# Cloudflare redirects (Workers static assets; same format as Pages) —
+# https://developers.cloudflare.com/workers/static-assets/redirects/
 /index.html  /  301
 /home        /  301

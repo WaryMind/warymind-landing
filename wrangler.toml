@@ -1,5 +1,15 @@
-# Cloudflare Pages project config (used by `wrangler pages deploy` and Git builds).
-# Build settings in the Pages dashboard: build command `npm run build`, output `dist`.
-name = "warymind"
-pages_build_output_dir = "./dist"
-compatibility_date = "2026-11-01"
+# Cloudflare Workers config: the site is a Worker that serves static assets (no Worker code).
+# Deployed by Workers Builds (Git-connected) on every push to main:
+#   build command `npm run build`, deploy command `npx wrangler deploy`.
+# `name` must match the Worker's name in the dashboard. dist/_headers (security headers, cache
+# rules) and dist/_redirects are applied by Workers static assets as on Pages.
+name = "warymind-landing"
+# static assets only, so any recent date works; kept within what local `wrangler dev` supports
+compatibility_date = "2026-09-01"
+
+[assets]
+directory = "./dist"
+# /about → about.html, /products/leakwatch → products/leakwatch.html (build.format "file")
+html_handling = "auto-trailing-slash"
+# unknown paths get dist/404.html with a 404 status
+not_found_handling = "404-page"

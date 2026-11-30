@@ -16,7 +16,7 @@ Security intelligence for modern infrastructure. Statik, tez va SEO-friendly lan
 | Styling    | Tailwind CSS v4 (`src/styles/global.css` → `@theme`) |
 | Animatsiya | CSS + [Motion](https://motion.dev) (vanilla API)     |
 | Ikonlar    | Lucide (`@lucide/astro`), brend ikonlar simple-icons |
-| Hosting    | Cloudflare Pages (+ Cloudflare DNS / security)       |
+| Hosting    | Cloudflare Workers static assets (+ DNS / security)  |
 
 ## Ishga tushirish
 
@@ -38,7 +38,7 @@ public/
   images/products/*.svg                   ← mahsulot kartalari illyustratsiyalari
   images/screens/<id>.webp, <id>-960.webp ← hero: mahsulot dashboard skrinshotlari (hozircha mock)
   images/hero/mountains-*.webp            ← hero: tog'lar qatlamlari (oflayn render)
-  _headers, _redirects, robots.txt        ← Cloudflare Pages konfiguratsiyasi
+  _headers, _redirects, robots.txt        ← Cloudflare (Workers static assets) konfiguratsiyasi
 src/
   config/site.ts        ← barcha matn, nav, mahsulotlar, kontakt (shu yerdan tahrirlang)
   layouts/BaseLayout.astro   ← <head>, SEO, OG, JSON-LD
@@ -175,23 +175,26 @@ node design/tools/shot.mjs --url http://localhost:4321/ --out design/shots/home.
 node design/tools/generators/terrain/probe.mjs --widths 375,768,1024,1440,1920
 ```
 
-## Cloudflare Pages'ga deploy
+## Cloudflare'ga deploy
 
-**GitHub orqali (tavsiya):**
+Sayt — kodsiz Cloudflare **Worker** `warymind-landing`, faqat `dist/` dagi statik fayllarni beradi
+(`wrangler.toml` → `[assets]`). `dist/_headers` va `dist/_redirects` Workers static assets'da
+ham ishlaydi.
 
-1. Repo'ni GitHub'ga push qiling.
-2. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git.
-3. Build settings: Framework preset **Astro**, build command `npm run build`,
-   output directory `dist`. Node versiyasi `.node-version` dan olinadi.
-4. Custom domain: `warymind.com` (Cloudflare DNS'da bo'lsa avtomatik SSL).
+**GitHub orqali (Workers Builds, ulangan):**
 
-Har bir `main` push → production deploy, har bir PR → preview URL.
+1. Cloudflare dashboard → Workers & Pages → Create → Import a repository → `WaryMind/warymind-landing`.
+2. Build command `npm run build`, deploy command `npx wrangler deploy`. Node versiyasi `.node-version` dan.
+3. Worker nomi `wrangler.toml` dagi `name` bilan bir xil bo'lishi shart (`warymind-landing`).
+4. Custom domain: Worker → Settings → Domains & Routes → `warymind.com` (zona shu akkauntda → DNS va SSL avtomatik).
+
+Har bir `main` push → production deploy.
 
 **CLI orqali (qo'lda):**
 
 ```bash
 npm run build
-npx wrangler pages deploy dist --project-name warymind
+npx wrangler deploy
 ```
 
 ### Xavfsizlik headerlari

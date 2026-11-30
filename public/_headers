@@ -1,4 +1,5 @@
-# Cloudflare Pages response headers — https://developers.cloudflare.com/pages/configuration/headers/
+# Cloudflare response headers (Workers static assets; same format as Pages) —
+# https://developers.cloudflare.com/workers/static-assets/headers/
 
 /*
   X-Content-Type-Options: nosniff

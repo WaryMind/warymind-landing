@@ -13,7 +13,7 @@ export default defineConfig({
   // `filter: (page) => …` here, which receives absolute URLs like "https://warymind.com/privacy"
   integrations: [sitemap()],
   build: {
-    // /privacy -> dist/privacy.html, served by Cloudflare Pages at /privacy (no redirect)
+    // /privacy -> dist/privacy.html, served at /privacy by Cloudflare static assets (no redirect)
     format: "file",
     // keep every script/style an external, cacheable file (works with a strict CSP)
     inlineStylesheets: "never",
