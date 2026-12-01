@@ -32,6 +32,10 @@ const ROOT = resolve(HERE, "../../../..");
 const OUT_DIR = join(ROOT, "public/images/screens");
 const PREVIEW_DIR = join(ROOT, "design/shots/screens");
 const IDS = ["warymind-ir", "supremehost", "leakwatch"];
+// These ids now ship real product captures in public/images/screens/ (SupremeHost: the owner's fleet
+// view; LeakWatch: the dashboard on synthetic runs). "all" leaves them alone; name one to overwrite it
+// with its mock on purpose.
+const REAL = new Set(["supremehost", "leakwatch"]);
 const W = 960,
   H = 600;
 const TARGET = { full: 170_000, small: 70_000 };
@@ -291,7 +295,8 @@ function keepOutAudit(KO) {
 }
 
 /* ---------- main ---------- */
-const ids = which === "all" ? IDS : [which];
+const ids = which === "all" ? IDS.filter((id) => !REAL.has(id)) : [which];
+if (which === "all") for (const id of REAL) console.warn(`${id}: skipped (real screenshot; render it by name to replace it)`);
 const icons = loadIcons();
 mkdirSync(OUT_DIR, { recursive: true });
 if (preview) mkdirSync(PREVIEW_DIR, { recursive: true });

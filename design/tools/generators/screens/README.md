@@ -3,6 +3,22 @@
 Mock "main window" screenshots of the three products, shown rotating in the hero device frame.
 Real screenshots replace them later by **overwriting the two output files per product**.
 
+**Real captures on the site now:**
+- `supremehost`: the owner's fleet view.
+- `leakwatch`: the real dashboard, captured in English and dark theme at 960 x 600 @2x. It runs on
+  synthetic, vendor-neutral runs from the repo's `tests/make_*fixture.py`.
+
+`render.mjs all` skips both. Render one by name only to bring its mock back on purpose.
+
+To re-capture LeakWatch after its dashboard changes, run one command:
+
+```bash
+design/tools/capture-leakwatch/run.sh /path/to/leakwatch-checkout
+```
+
+It takes about 10 s on macOS and needs no Docker. Add `--dry-run` to only preview the result in
+`design/shots/screens/`. See the script's header for the steps.
+
 ## Output contract
 
 | file                                   | size        | notes                    |

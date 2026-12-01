@@ -125,6 +125,7 @@ Playwright o'rnatilgan bo'lishi kerak, pastdagi QA bo'limiga qarang):
 ```bash
 # mock dashboardlar: design/tools/generators/screens/<id>.html → public/images/screens/
 node design/tools/generators/screens/render.mjs all            # yoki warymind-ir | supremehost | leakwatch
+# all: supremehost va leakwatch'ni o'tkazib yuboradi (ular haqiqiy skrinshotlar); nomi bilan berilsa mock qaytadi
 # tekshiruv o'tmasa (exit 1) public fayllar yozilmaydi; --force baribir yozadi;
 # --dry-run faqat tekshiradi va preview yozadi, public fayllarga tegmaydi
 

@@ -318,6 +318,7 @@ python3 -m venv .venv
 | `design/tools/build_ir_logo.py` | WaryMind IR logos (compact + full, dark/light/mono) | `design/exports/warymind-ir/`, `src/lib/ir-logo-geometry.ts` |
 | `design/tools/build_leakwatch_logo.py` | LeakWatch hexagon badge logo | `public/images/products/leakwatch-logo.svg` |
 | `design/tools/build_social_avatars.py` | Profile avatars, dark and light, 1024/512/400 px, plus a crop preview | `design/exports/social/warymind-avatar-*.png` |
+| `design/tools/capture-leakwatch/run.sh` | Fresh LeakWatch hero screenshot from the real dashboard (synthetic runs, English, dark), when the product UI changes | `public/images/screens/leakwatch*.webp` |
 | `design/tools/build_social_covers.py` | LinkedIn cover and GitHub banner in the site's look | `design/exports/social/` |
 | `design/tools/brand_raster.py` | Helper library with no output of its own: font, tracked text, gradients, the lockup/mark as transparent PNG, SVG → PNG | import it in your own script |
 
