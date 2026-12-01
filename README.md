@@ -64,7 +64,7 @@ Designers: start with [design/DESIGN.md](design/DESIGN.md) and the brand kit in
 | Brand kit (logos SVG + PNG, swatches, fonts, brand sheet) | `design/brand-kit/` | `build_brand_kit.py` |
 | Logo SVGs, favicons, logo geometry | `public/`, `src/lib/logo-geometry.ts` | `design/tools/build_logo.py`, `build_icons.mjs` |
 | WaryMind IR / LeakWatch logos | `src/lib/ir-logo-geometry.ts`, `public/images/products/` | `build_ir_logo.py`, `build_leakwatch_logo.py` |
-| Social avatars, LinkedIn cover, GitHub banner | `design/exports/social/` | `build_social_avatars.py`, `build_social_covers.py` |
+| Social avatars, LinkedIn cover, GitHub and YouTube banners | `design/exports/social/` | `build_social_avatars.py`, `build_social_covers.py` |
 
 All generators live in `design/tools/`. The Python ones run in a local venv:
 `python3 -m venv .venv && .venv/bin/pip install -r design/tools/requirements.txt`.

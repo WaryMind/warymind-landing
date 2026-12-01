@@ -6,6 +6,10 @@
   GitHub org banner        1280 x 320, made at 2x (2560 x 640)
       for the top of the organisation profile README (WaryMind/.github → profile/README.md):
       WARYMIND lockup, tagline and product line on the left, the mountains on the right.
+  YouTube channel banner   2560 x 1440 (YouTube's recommended upload; minimum 2048 x 1152)
+      TV shows all of it, desktop the middle 2560 x 423 strip, phones only the centred
+      1546 x 423 safe area. Logo, tagline and product line sit inside that safe area; the
+      mountains run from inside it to the right edge of the strip.
 
 Shared look: navy gradient (#0B1220 -> #060A13) with a cool light pool, the hero's front band
 (public/images/hero/mountains-3120.webp), Plus Jakarta Sans read from the site's woff2, the
@@ -14,8 +18,9 @@ logo from src/lib/logo-geometry.ts (mark in the platinum metal, wordmark in Clou
 Writes design/exports/social/:
   warymind-linkedin-cover.png (upload), warymind-linkedin-cover-1128.png, linkedin-cover-preview.png
   warymind-github-banner.png (use in the README), warymind-github-banner-1280.png
+  warymind-youtube-banner.png (upload), youtube-banner-preview.png (device crops marked)
 
-usage: python3 design/tools/build_social_covers.py
+usage: .venv/bin/python design/tools/build_social_covers.py
 """
 
 from __future__ import annotations
@@ -243,3 +248,31 @@ gh.alpha_composite(logo, (x0, 136))
 bottom = tagline(gh, x0, 136 + 96 + 70, 66, 78)
 tracked(ImageDraw.Draw(gh), (x0, bottom + 58), PRODUCTS, font(27, 560), MUTED, 0.01)
 save(gh, "warymind-github-banner.png", "warymind-github-banner-1280.png")
+
+# ---- YouTube channel banner (2560 x 1440) ----------------------------------------------------
+W, H = 2560, 1440
+SAFE = (507, 508, 2053, 931)  # 1546 x 423: visible on every device
+STRIP = (0, 508, W, 931)  # 2560 x 423: desktop
+yt = background(W, H, (int(W * 0.05), int(H * 0.08), int(W * 0.62), int(H * 0.78)), 260)
+mountains(yt, (1500, 300, 3120, 900), 500, 0.02, -0.323, ramp=0.32)  # peaks ~y 560, base ~y 960
+x0 = SAFE[0] + 53
+yt.alpha_composite(lockup(72), (x0, 556))
+bottom = tagline(yt, x0, 556 + 72 + 52, 60, 72)
+tracked(ImageDraw.Draw(yt), (x0, bottom + 46), PRODUCTS, font(25, 560), MUTED, 0.01)
+yt.convert("RGB").save(OUT / "warymind-youtube-banner.png", optimize=True)
+print("wrote", (OUT / "warymind-youtube-banner.png").relative_to(ROOT))
+
+prev = yt.copy()
+ov = Image.new("RGBA", prev.size, (0, 0, 0, 0))
+od = ImageDraw.Draw(ov)
+od.rectangle((0, 0, W, STRIP[1]), fill=(0, 0, 0, 120))  # TV only
+od.rectangle((0, STRIP[3], W, H), fill=(0, 0, 0, 120))
+od.rectangle(STRIP, outline=(255, 200, 0, 220), width=4)  # desktop
+od.rectangle(SAFE, outline=(255, 90, 90, 230), width=4)  # every device (phone)
+lab = font(28, 600)
+od.text((24, STRIP[1] - 44), "desktop 2560 x 423", font=lab, fill=(255, 200, 0, 255))
+od.text((SAFE[0] + 12, SAFE[3] + 14), "safe area 1546 x 423 (phone)", font=lab, fill=(255, 120, 120, 255))
+od.text((24, 24), "TV: full 2560 x 1440", font=lab, fill=(220, 220, 220, 255))
+prev.alpha_composite(ov)
+prev.convert("RGB").resize((W // 2, H // 2), Image.LANCZOS).save(OUT / "youtube-banner-preview.png", optimize=True)
+print("wrote", (OUT / "youtube-banner-preview.png").relative_to(ROOT))

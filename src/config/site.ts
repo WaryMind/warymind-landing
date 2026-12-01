@@ -79,58 +79,64 @@ export const products = [
   {
     id: "supremehost",
     name: "SupremeHost",
-    tagline: "Host security, hardening and continuous monitoring.",
-    tags: ["EDR", "Hardening", "Compliance"],
+    // copy follows the product repo (WaryMind/supremehost README.md + ARCHITECTURE.md §1, §4–§9)
+    tagline: "Kernel-level threat detection for Linux server fleets.",
+    tags: ["eBPF", "Linux", "Fleet Management"],
     accent: "host", // blue / cyan
     // product card tile: the SupremeHost logo (sentinel shield) as an image in the round tile
     logo: "/images/products/supremehost-logo.svg",
     visual: "/images/products/supremehost.svg",
     href: "/products/supremehost",
     overview:
-      "SupremeHost secures the hosts your infrastructure runs on, with hardening, continuous monitoring and endpoint detection and response managed from one fleet view.",
+      "SupremeHost detects threats on Linux servers at the kernel level and runs the whole fleet from one dashboard. Its own agent and a Tetragon eBPF sensor watch every server, and only alerts from rules proven in shadow mode reach your team on Telegram.",
     capabilities: [
       {
-        title: "Fleet view",
-        body: "Every host grouped by role, with its health, open alerts and enrollment status visible at a glance.",
+        title: "One dashboard for the fleet",
+        body: "Import a server list, install the agent on every host in waves and keep agents and sensors current through signed, staged rollouts. Every change is audited.",
       },
       {
-        title: "Detection and monitoring",
-        body: "Continuous monitoring of each host, with open alerts ranked from critical to low.",
+        title: "Kernel-level detection",
+        body: "A Tetragon eBPF sensor on every host watches processes, network connections and file integrity, and catches reverse shells through independent signals, with live evidence from the host.",
       },
       {
-        title: "Hardening and compliance",
-        body: "Host hardening and compliance tracking across the whole fleet, from one console.",
+        title: "Only proven alerts",
+        body: "Every rule runs in shadow mode first. It pages on Telegram only after its alerts were reviewed, none was a false positive and an admin promoted it.",
       },
       {
-        title: "Agent lifecycle",
-        body: "Register, approve and update host agents from the console, from bootstrap to active.",
+        title: "Secure by design",
+        body: "The agent only connects out and accepts only typed, signed commands, so a compromised server cannot run code across the fleet. A silent host or a stopped sensor raises its own alert.",
       },
     ],
   },
   {
     id: "leakwatch",
     name: "LeakWatch",
-    tagline: "Network device and firmware security testing.",
-    tags: ["Device Audit", "Firmware", "Data Leakage"],
+    // copy follows the product repo (WaryMind/leakwatch README.md + ARCHITECTURE.md §1–§6)
+    tagline: "Pre-deployment data leakage testing for network hardware.",
+    tags: ["Data Leakage", "Network Devices", "BMC"],
     accent: "leak", // violet
-    // product card tile: the LeakWatch logo (droplet + eye, design/tools/build_leakwatch_logo.py)
+    // product card tile: the LeakWatch logo (hexagon badge, design/tools/build_leakwatch_logo.py)
     logo: "/images/products/leakwatch-logo.svg",
     visual: "/images/products/leakwatch.svg",
     href: "/products/leakwatch",
     overview:
-      "LeakWatch tests network devices and their firmware for security weaknesses and data leakage.",
+      "LeakWatch shows where a switch, server or BMC sends data, and what of that data is visible, before the device goes into production. The device runs in an isolated testbed that treats it as hostile, so approval rests on evidence rather than vendor statements.",
     capabilities: [
       {
-        title: "Device audit",
-        body: "Assess routers and other network devices for security weaknesses in how they are built and configured.",
+        title: "Isolated, trusted testbed",
+        body: "The device meets a fake internet that never reveals it is a test, while a capture port with no IP records every frame as hashed, sealed evidence.",
       },
       {
-        title: "Firmware analysis",
-        body: "Analyse device firmware for vulnerabilities, with each finding and an overall risk score.",
+        title: "Behaviour under stimulus",
+        body: "ZTP, cloud registration, time shifts and data-plane traffic draw out phone-home calls, hardcoded IPs and beacons. TLS interception shows what a device sends when it skips certificate checks.",
       },
       {
-        title: "Data leakage",
-        body: "Find where a device exposes data it should not.",
+        title: "Data-plane, firmware and server checks",
+        body: "Canary traffic shows whether a switch copies the user data it forwards, firmware analysis looks for implant indicators, and on servers the OS view is compared with the wire to expose BMC and NIC traffic.",
+      },
+      {
+        title: "Rules for production",
+        body: "Each device gets a diffable passport, an HTML report, a MUD profile and Suricata rules that alert when it reaches the destinations it used on the bench.",
       },
     ],
   },
@@ -147,12 +153,12 @@ export const solutions: NavLink[] = [
   {
     label: "Infrastructure Security",
     href: "/products/supremehost",
-    description: "Harden and monitor every host.",
+    description: "Detect threats on every Linux server.",
   },
   {
     label: "Device Security",
     href: "/products/leakwatch",
-    description: "Audit network devices and firmware.",
+    description: "Test network hardware for data leaks.",
   },
   {
     label: "Security Assessment",

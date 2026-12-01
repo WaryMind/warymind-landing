@@ -246,6 +246,7 @@ Every layout follows the same pattern:
 | Story / Reel | 1080 × 1920 px | Keep text out of the top and bottom 250 px |
 | LinkedIn company cover | 1128 × 191 px (make at 2×) | Ready: `exports/social/warymind-linkedin-cover.png` |
 | GitHub org banner | 1280 × 320 px (make at 2×) | Ready: `exports/social/warymind-github-banner.png` |
+| YouTube channel banner | 2560 × 1440 px; text and logo inside the centred 1546 × 423 safe area | Ready: `exports/social/warymind-youtube-banner.png` |
 | Open Graph / link preview | 1200 × 630 px | Current: `public/og.png` |
 | IAB display ads | 300 × 250, 728 × 90, 160 × 600, 320 × 50, 970 × 250 px | Mark-only logo on the smallest sizes |
 | Print poster | A3 / A2 / A1 at 300 dpi, **3 mm bleed** | Text ≥ 10 mm from the trim edge |
