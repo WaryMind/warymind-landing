@@ -198,7 +198,7 @@ as duplicate fonts in Adobe apps and Font Book.
 
 | Product | Files in `brand-kit/logos/` | Notes |
 | --- | --- | --- |
-| WaryMind IR | `warymind-ir/warymind-ir-{compact,lockup}-{on-dark,on-light,mono-navy,mono-white}.svg` + `png/` | Mark + the wordmark's own I and R. Compact ≥ 20 px tall, full lockup ≥ 28 px |
+| WaryMind IR | `warymind-ir/warymind-ir-{compact,lockup}-{on-dark,on-light,mono-navy,mono-white}.svg` + `png/` | Mark + the wordmark's own I and R. The full lockup ⬢ WARYMIND IR **is** the name: never set the compact ⬢ IR next to the words "WaryMind IR" (it reads twice). Compact only where space is tight. Compact ≥ 20 px tall, full lockup ≥ 28 px |
 | SupremeHost | `supremehost/supremehost-logo.svg` + `png/` | Blue "sentinel" shield |
 | LeakWatch | `leakwatch/leakwatch-logo.svg` + `png/` | Violet hexagon badge (switch, server, BMC chip) |
 

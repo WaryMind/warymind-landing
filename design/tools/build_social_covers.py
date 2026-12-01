@@ -6,6 +6,10 @@
   GitHub org banner        1280 x 320, made at 2x (2560 x 640)
       for the top of the organisation profile README (WaryMind/.github → profile/README.md):
       WARYMIND lockup, tagline and product line on the left, the mountains on the right.
+  LinkedIn launch post     1200 x 627 image post, made at 2x (2400 x 1254)
+      lockup, eyebrow, two-tone tagline, the mountains top-right, and the three products as
+      cards (logo, name, "BY WARYMIND" byline for SupremeHost / LeakWatch, one-line summary).
+      Product logos and the byline come from design/brand-kit/ (run build_brand_kit.py first).
   YouTube channel banner   2560 x 1440 (YouTube's recommended upload; minimum 2048 x 1152)
       TV shows all of it, desktop the middle 2560 x 423 strip, phones only the centred
       1546 x 423 safe area. Logo, tagline and product line sit inside that safe area; the
@@ -18,6 +22,7 @@ logo from src/lib/logo-geometry.ts (mark in the platinum metal, wordmark in Clou
 Writes design/exports/social/:
   warymind-linkedin-cover.png (upload), warymind-linkedin-cover-1128.png, linkedin-cover-preview.png
   warymind-github-banner.png (use in the README), warymind-github-banner-1280.png
+  warymind-linkedin-launch.png (upload), warymind-linkedin-launch-1200.png
   warymind-youtube-banner.png (upload), youtube-banner-preview.png (device crops marked)
 
 usage: .venv/bin/python design/tools/build_social_covers.py
@@ -248,6 +253,53 @@ gh.alpha_composite(logo, (x0, 136))
 bottom = tagline(gh, x0, 136 + 96 + 70, 66, 78)
 tracked(ImageDraw.Draw(gh), (x0, bottom + 58), PRODUCTS, font(27, 560), MUTED, 0.01)
 save(gh, "warymind-github-banner.png", "warymind-github-banner-1280.png")
+
+# ---- LinkedIn launch post (2400 x 1254) ------------------------------------------------------
+KIT = ROOT / "design" / "brand-kit" / "logos"
+
+
+def kit_png(rel: str, h: int, max_w: int | None = None) -> Image.Image:
+    """A brand-kit PNG cropped to its artwork and fitted into h tall (and max_w wide)."""
+    art = Image.open(KIT / rel).convert("RGBA")
+    art = art.crop(art.getchannel("A").getbbox())
+    s = min(h / art.height, (max_w or 10**9) / art.width)
+    return art.convert("RGBa").resize((round(art.width * s), round(art.height * s)), Image.LANCZOS).convert("RGBA")
+
+
+W, H = 2400, 1254
+lp = background(W, H, (-int(W * 0.05), -int(H * 0.45), int(W * 0.6), int(H * 0.95)), 220)
+mountains(lp, (1500, 300, 3120, 900), 640, 0.06, -0.362, ramp=0.34)  # peaks top-right, water ~y 770
+x0 = 120
+lp.alpha_composite(lockup(64), (x0, 110))
+eyebrow(lp, x0, 322, 24)
+tagline(lp, x0, 388, 92, 108)
+cards = [
+    # WaryMind IR: the full logo WARYMIND IR is the name (a compact logo + "WaryMind IR" read twice)
+    ("warymind-ir/png/warymind-ir-lockup-on-dark-2048.png", 58, None, False, "Incident investigation and response"),
+    ("supremehost/png/supremehost-logo-512.png", 132, "SupremeHost", True, "Kernel-level threat detection"),
+    ("leakwatch/png/leakwatch-logo-512.png", 132, "LeakWatch", True, "Data leakage testing for hardware"),
+]
+by = kit_png("byline/png/by-warymind-on-dark-2048.png", 22)
+gap, top, ch = 40, 900, 236
+cw = (W - 2 * x0 - 2 * gap) // 3
+d = ImageDraw.Draw(lp)
+for i, (rel, lh, name, endorsed, summary) in enumerate(cards):
+    x = x0 + i * (cw + gap)
+    tile = Image.new("RGBA", lp.size, (0, 0, 0, 0))
+    ImageDraw.Draw(tile).rounded_rectangle((x, top, x + cw, top + ch), 28, fill=(18, 27, 44, 225), outline=(255, 255, 255, 24), width=2)
+    lp.alpha_composite(tile)
+    if name is None:  # full logo, centred on the other cards' name line; summary under it
+        lp.alpha_composite(kit_png(rel, lh), (x + 44, top + 41))
+        tx = x + 44
+    else:
+        art = kit_png(rel, lh, 128)
+        lp.alpha_composite(art, (x + 40 + (150 - art.width) // 2, top + (ch - art.height) // 2))
+        tx = x + 214
+        d.text((tx, top + 84), name, font=font(40, 700), fill=CLOUD, anchor="ls")
+    if endorsed:
+        lp.alpha_composite(by, (tx + 2, top + 106))
+    d.text((tx, top + 182), summary, font=font(25, 520), fill=MUTED, anchor="ls")
+save(lp, "warymind-linkedin-launch.png", "warymind-linkedin-launch-1200.png")
 
 # ---- YouTube channel banner (2560 x 1440) ----------------------------------------------------
 W, H = 2560, 1440

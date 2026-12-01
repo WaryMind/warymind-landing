@@ -133,7 +133,8 @@ def main() -> None:
     pw = (cw - 2 * 32) // 3
     by = fit(png("logos/byline/png/by-warymind-on-dark-2048.png"), 22)
     products = [
-        ("logos/warymind-ir/png/warymind-ir-compact-on-dark-2048.png", "WaryMind IR", False, 76),
+        # WaryMind IR: the full logo is the name (never the compact logo next to "WaryMind IR")
+        ("logos/warymind-ir/png/warymind-ir-lockup-on-dark-2048.png", None, False, 52),
         ("logos/supremehost/png/supremehost-logo-512.png", "SupremeHost", True, 120),
         ("logos/leakwatch/png/leakwatch-logo-512.png", "LeakWatch", True, 120),
     ]
@@ -141,6 +142,9 @@ def main() -> None:
         x = M + i * (pw + 32)
         box = (x, y + 40, x + pw, y + 240)
         tile(img, box, INK800)
+        if name is None:
+            place(img, fit(png(rel), lh), box)
+            continue
         place(img, fit(png(rel), lh), (x + 30, y + 40, x + 210, y + 240))
         d.text((x + 230, y + 138 if endorsed else y + 152), name, font=br.font(38, 700), fill=CLOUD, anchor="ls")
         if endorsed:

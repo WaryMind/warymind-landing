@@ -55,17 +55,25 @@ const others = products.filter((p) => p.id !== product.id);
           <ArrowLeft size={14} aria-hidden="true" />
           All products
         </a>
-        <div class="pd-logo" aria-hidden="true">
+        {
+          /* WaryMind IR: the full logo ⬢ WARYMIND IR is the title (no compact logo + name twice) */
+          product.logo !== "ir" && (
+            <div class="pd-logo" aria-hidden="true">
+              <img src={product.logo} alt="" width="56" height="56" />
+            </div>
+          )
+        }
+        <h1 id="pd-title" class:list={["pd-title", product.logo === "ir" && "pd-title-logo"]}>
           {
             product.logo === "ir" ? (
-              <IrLogo height={30} label="" />
+              <>
+                <IrLogo variant="full" height={64} label="" />
+                <span class="sr-only">{product.name}</span>
+              </>
             ) : (
-              <img src={product.logo} alt="" width="56" height="56" />
+              product.name
             )
           }
-        </div>
-        <h1 id="pd-title" class="pd-title">
-          {product.name}
           {
             showBy && (
               <span class="pd-by">
@@ -212,6 +220,16 @@ const others = products.filter((p) => p.id !== product.id);
     line-height: 1.04;
     letter-spacing: -0.035em;
     color: var(--color-fg);
+  }
+  /* WaryMind IR: the logo as the title, 64px tall (348px wide), never wider than the column */
+  .pd-title-logo {
+    margin-top: 1.75rem;
+    line-height: 0;
+  }
+  .pd-title-logo :global(svg) {
+    display: block;
+    width: min(100%, 21.75rem);
+    height: auto;
   }
   .pd-by {
     display: flex;

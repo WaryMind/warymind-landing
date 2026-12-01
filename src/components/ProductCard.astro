@@ -23,9 +23,11 @@ interface Props {
 
 const { product, class: className } = Astro.props;
 
-// Tile content = the product's logo (site.ts `logo`):
-//   "ir"      → WaryMind IR logo (IrLogo.astro, mark + IR) in a pill-shaped tile
-//   "/…svg"   → logo image (SupremeHost sentinel shield, LeakWatch hexagon badge) in the round tile
+// The product's logo (site.ts `logo`):
+//   "ir"      → WaryMind IR: the full logo ⬢ WARYMIND IR (IrLogo variant="full") IS the heading,
+//               no tile and no name text next to it (the compact ⬢ IR + "WaryMind IR" read twice)
+//   "/…svg"   → logo image (SupremeHost sentinel shield, LeakWatch hexagon badge) in the round
+//               tile, then the name and the "BY ⬢ WARYMIND" byline
 const logo = product.logo;
 
 const titleId = `${product.id}-title`;
@@ -51,18 +53,23 @@ const showBy = !/warymind/i.test(product.name);
 
   <div class="pc-body">
     {
-      logo === "ir" ? (
-        <span class="pc-icon pc-icon-logo" aria-hidden="true">
-          <IrLogo height={20} label="" />
-        </span>
-      ) : (
+      logo !== "ir" && (
         <span class="pc-icon pc-icon-img" aria-hidden="true">
           <img src={logo} alt="" width="36" height="36" decoding="async" />
         </span>
       )
     }
-    <h3 id={titleId} class="pc-name">
-      {product.name}
+    <h3 id={titleId} class:list={["pc-name", logo === "ir" && "pc-name-logo"]}>
+      {
+        logo === "ir" ? (
+          <>
+            <IrLogo variant="full" height={30} label="" />
+            <span class="sr-only">{product.name}</span>
+          </>
+        ) : (
+          product.name
+        )
+      }
       {
         showBy && (
           <span class="pc-by">
@@ -379,6 +386,20 @@ const showBy = !/warymind/i.test(product.name);
     --vr: 3.6;
     --vt: 4.8;
   }
+  /* The IR title is the full ⬢ WARYMIND IR logo (163px wide), longer than a text name: in narrow
+     cards (the 3-col grid at ~1024–1056, phones under ~375px) the plates get smaller and move
+     right so their left tip stays clear of "IR". Must follow the rule above. */
+  @container (max-width: 21rem) {
+    .pc[data-product="warymind-ir"] .pc-visual {
+      --vw: 47;
+      --vr: 0.5;
+    }
+  }
+  @container (max-width: 19rem) {
+    .pc[data-product="warymind-ir"] .pc-visual {
+      --vw: 42;
+    }
+  }
   .pc[data-product="supremehost"] .pc-visual {
     --vw: 57.3;
     --vr: 5.4;
@@ -491,12 +512,6 @@ const showBy = !/warymind/i.test(product.name);
         );
     transition: box-shadow 0.5s var(--ease-out-quart);
   }
-  /* WaryMind IR: same 46px tile, stretched to a pill around the logo (no glow on a logo,
-     BRAND.md §14) */
-  .pc-icon-logo {
-    width: auto;
-    padding-inline: 0.875rem;
-  }
   /* logo image (full-colour artwork with its own shading): shown as supplied */
   .pc-icon-img img {
     display: block;
@@ -512,6 +527,18 @@ const showBy = !/warymind/i.test(product.name);
     letter-spacing: -0.022em;
     color: var(--color-fg);
     text-wrap: nowrap;
+  }
+  /* WaryMind IR: the full logo sits in the tile row of the other cards (centred on their 46px
+     tiles: (46 - 30) / 2 = 8px; 30px keeps "IR" clear of the card art down to 1024px wide) */
+  .pc-name-logo {
+    margin-top: 0.5rem;
+    line-height: 0;
+  }
+  .pc-name-logo :global(svg) {
+    display: block;
+  }
+  .pc-name-logo + .pc-tagline {
+    margin-top: 1.125rem;
   }
   /* "BY ⬢ WARYMIND": tracked caps "by" + the WaryMind lockup itself (mark + wordmark artwork).
      Lockup 18px tall → its wordmark caps are 0.4 × 18 = 7.2px, the cap height of the 10px "BY",

@@ -54,7 +54,8 @@ export const products = [
     tagline: "AI-powered incident investigation and response.",
     tags: ["IR", "Threat Analysis", "Automation"],
     accent: "brand", // platinum
-    // product card tile: "ir" = the WaryMind IR logo component (IrLogo.astro) in a pill
+    // "ir" = the full WaryMind IR logo (IrLogo.astro, variant "full") stands in for the name on
+    // the product card and the product page title (no compact logo + name text side by side)
     logo: "ir",
     visual: "/images/products/warymind-ir.svg",
     href: "/products/warymind-ir",
