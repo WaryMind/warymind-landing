@@ -3,6 +3,12 @@
  * Social profile links (footer). Glyphs: simple-icons (GitHub, X, YouTube);
  * LinkedIn is not in simple-icons, so its bare "in" letters are drawn here.
  * URLs come from `site.social`.
+ *
+ * At rest every glyph is one colour (Cloud). On hover / keyboard focus each shows its own
+ * brand look for dark grounds:
+ *   LinkedIn  white "in" on the blue #0A66C2 rounded square (the LinkedIn bug)
+ *   YouTube   red #FF0000 button with the white play triangle
+ *   GitHub, X stay white: both brands are black-or-white, and white is their dark-ground form
  */
 import { siGithub, siX, siYoutube } from "simple-icons";
 import { site } from "@/config/site";
@@ -19,11 +25,15 @@ const { class: className = "", size = 19 } = Astro.props;
 const LINKEDIN =
   "M2.6 8.55h4.05V21.2H2.6zM4.62 2.4a2.36 2.36 0 1 1 0 4.72 2.36 2.36 0 0 1 0-4.72zM9.15 8.55h3.88v1.73h.06c.54-1.02 1.86-2.09 3.83-2.09 4.1 0 4.86 2.7 4.86 6.21v6.8h-4.05v-6.03c0-1.44-.03-3.29-2-3.29-2.01 0-2.32 1.57-2.32 3.19v6.13H9.15z";
 
+// YouTube's play triangle is the cut-out last subpath of its glyph; filled white under the red
+// button on hover so the triangle reads white, as in the real logo
+const YOUTUBE_PLAY = siYoutube.path.slice(siYoutube.path.lastIndexOf("M"));
+
 const items = [
-  { name: "LinkedIn", href: site.social.linkedin, path: LINKEDIN },
-  { name: "GitHub", href: site.social.github, path: siGithub.path },
-  { name: "X", href: site.social.x, path: siX.path },
-  { name: "YouTube", href: site.social.youtube, path: siYoutube.path },
+  { id: "linkedin", name: "LinkedIn", href: site.social.linkedin, path: LINKEDIN },
+  { id: "github", name: "GitHub", href: site.social.github, path: siGithub.path },
+  { id: "x", name: "X", href: site.social.x, path: siX.path },
+  { id: "youtube", name: "YouTube", href: site.social.youtube, path: siYoutube.path },
 ];
 ---
 
@@ -35,10 +45,12 @@ const items = [
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${site.name} on ${item.name} (opens in a new tab)`}
-        class="social-link"
+        class={`social-link social-${item.id}`}
       >
         <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">
-          <path d={item.path} fill="currentColor" />
+          {item.id === "linkedin" && <rect class="sl-plate" x="1" y="1" width="22" height="22" rx="3.5" />}
+          {item.id === "youtube" && <path class="sl-play" d={YOUTUBE_PLAY} />}
+          <path class="sl-glyph" d={item.path} />
         </svg>
       </a>
     </li>
@@ -74,11 +86,47 @@ const items = [
   .social-link:focus-visible {
     color: #fff;
   }
+
+  /* brand colours on hover / focus */
+  .sl-glyph {
+    fill: currentColor;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      fill 0.25s,
+      transform 0.35s var(--ease-out-quart);
+  }
+  .sl-plate,
+  .sl-play {
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .sl-plate {
+    fill: #0a66c2; /* LinkedIn blue */
+  }
+  .sl-play {
+    fill: #fff;
+  }
+  .social-linkedin:is(:hover, :focus-visible) .sl-plate,
+  .social-youtube:is(:hover, :focus-visible) .sl-play {
+    opacity: 1;
+  }
+  .social-linkedin:is(:hover, :focus-visible) .sl-glyph {
+    fill: #fff;
+    transform: scale(0.6); /* the "in" settles inside the blue square */
+  }
+  .social-youtube:is(:hover, :focus-visible) .sl-glyph {
+    fill: #ff0000; /* YouTube red */
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .social-link,
     .social-link:hover {
       transition: color 0.25s;
       transform: none;
+    }
+    .sl-glyph {
+      transition: fill 0.25s;
     }
   }
 </style>

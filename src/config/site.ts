@@ -39,7 +39,7 @@ export const site = {
     // TODO(warymind): replace with real profile URLs.
     linkedin: "https://www.linkedin.com/company/warymind",
     github: "https://github.com/warymind",
-    x: "https://x.com/warymind",
+    x: "https://x.com/warymindcom",
     youtube: "https://www.youtube.com/@warymind",
   },
 } as const;
