@@ -56,18 +56,24 @@ Manual deploy: `npm run build && npx wrangler deploy`.
 
 ## Brand assets
 
+Designers: start with [design/DESIGN.md](design/DESIGN.md) and the brand kit in
+[design/brand-kit/](design/brand-kit/), which holds the logos, swatches, fonts and a brand sheet.
+
 | What | Where | Regenerate with |
 | --- | --- | --- |
+| Brand kit (logos SVG + PNG, swatches, fonts, brand sheet) | `design/brand-kit/` | `build_brand_kit.py` |
 | Logo SVGs, favicons, logo geometry | `public/`, `src/lib/logo-geometry.ts` | `design/tools/build_logo.py`, `build_icons.mjs` |
 | WaryMind IR / LeakWatch logos | `src/lib/ir-logo-geometry.ts`, `public/images/products/` | `build_ir_logo.py`, `build_leakwatch_logo.py` |
 | Social avatars, LinkedIn cover, GitHub banner | `design/exports/social/` | `build_social_avatars.py`, `build_social_covers.py` |
 
-All generators live in `design/tools/`.
+All generators live in `design/tools/`. The Python ones run in a local venv:
+`python3 -m venv .venv && .venv/bin/pip install -r design/tools/requirements.txt`.
 
 ## Further reading
 
 - [docs/readme-uz.md](docs/readme-uz.md) — full guide (Uzbek): hero, replacing dashboard
   screenshots, keep-out zones, QA scripts.
+- [design/DESIGN.md](design/DESIGN.md) — brand guide for designers (posters, banners, print).
 - [design/BRIEF.md](design/BRIEF.md) — design system and rules for contributors.
 - `design/tools/generators/*/README.md` — mock dashboards and hero terrain renders.
 

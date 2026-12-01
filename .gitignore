@@ -38,3 +38,6 @@ design/lab/
 # ad-hoc review scratch (agent probes, captures, logs); curated QA scripts live in design/tools/qa/
 design/tools/review/
 
+
+# python venv for design/tools
+.venv/
