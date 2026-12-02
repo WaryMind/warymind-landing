@@ -1,0 +1,135 @@
+---
+/**
+ * Temporary memorial on the homepage: Warren Buffett (1930–2026), with WaryMind's condolences to
+ * the Buffett family. src/pages/index.astro shows it alone (MEMORIAL_ONLY); set that to false to bring
+ * the normal homepage back, then delete this file and public/images/tribute/.
+ *
+ * <Tribute fullPage />   the whole page: fills the viewport, name is the page's h1
+ * <Tribute />            a band above the hero: name is an h2
+ *
+ * Photo: "Warren Buffett at the 2015 SelectUSA Investment Summit", U.S. International Trade
+ * Administration, public domain (Wikimedia Commons), cropped 4:5 and converted to black and white.
+ * Public domain needs no credit line, so none is shown (owner's choice); the source stays here.
+ * Quote: his Thanksgiving letter to shareholders, November 2025.
+ */
+interface Props {
+  fullPage?: boolean;
+}
+const { fullPage = false } = Astro.props;
+const Heading = fullPage ? "h1" : "h2";
+---
+
+<section class:list={["tribute", fullPage && "tribute-page"]} aria-labelledby="tribute-title">
+  <div class="container-site tribute-inner">
+    <figure class="tribute-figure">
+      <img
+        src="/images/tribute/buffett-436.webp"
+        srcset="/images/tribute/buffett-436.webp 436w, /images/tribute/buffett.webp 872w"
+        sizes="(min-width: 48rem) 20rem, min(80vw, 22rem)"
+        width="872"
+        height="1090"
+        alt="Warren Buffett, black-and-white portrait"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </figure>
+
+    <div class="tribute-text">
+      <Heading id="tribute-title" class="tribute-name">Warren Buffett</Heading>
+      <p class="tribute-years">1930–2026</p>
+      <blockquote class="tribute-quote">
+        <p>
+          “When you help someone in any of thousands of ways, you help the world. Kindness is
+          costless but also priceless.”
+        </p>
+      </blockquote>
+      <p class="tribute-note">Our deepest condolences to the Buffett family.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tribute {
+    /* clears the fixed header like the hero does */
+    padding-top: calc(var(--header-h, 4.5rem) + clamp(2rem, 1rem + 2vw, 3.5rem));
+    padding-bottom: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+    background-color: var(--color-ink-950);
+    border-bottom: 1px solid var(--color-line);
+  }
+  /* alone on the page: fill the first screen and centre the content in it */
+  .tribute-page {
+    display: grid;
+    align-content: center;
+    min-height: 100svh;
+    border-bottom: 0;
+  }
+  .tribute-inner {
+    display: grid;
+    justify-items: center;
+    gap: 1.75rem;
+    text-align: center;
+  }
+  @media (min-width: 48rem) {
+    .tribute-inner {
+      grid-template-columns: 20rem minmax(0, 28rem);
+      justify-content: center;
+      align-items: center;
+      gap: clamp(2.5rem, 1rem + 4vw, 4.5rem);
+      text-align: left;
+      justify-items: start;
+    }
+  }
+
+  .tribute-figure {
+    width: min(80vw, 22rem);
+    margin: 0;
+  }
+  @media (min-width: 48rem) {
+    .tribute-figure {
+      width: 20rem;
+    }
+  }
+  .tribute-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    border: 1px solid var(--color-line);
+  }
+
+  .tribute-name {
+    font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+    font-weight: 750;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    color: var(--color-fg);
+  }
+  .tribute-years {
+    margin-top: 0.625rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--color-fg-muted);
+  }
+  .tribute-quote {
+    margin: 1.75rem 0 0;
+    max-width: 28rem;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    line-height: 1.5;
+    letter-spacing: -0.011em;
+    color: var(--color-fg-soft);
+  }
+  .tribute-note {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.9375rem;
+    color: var(--color-fg-muted);
+  }
+  @media (max-width: 47.99rem) {
+    .tribute-quote {
+      margin-inline: auto;
+    }
+  }
+</style>
