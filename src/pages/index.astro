@@ -1,35 +1,22 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Navbar from "@/components/Navbar.astro";
-import Tribute from "@/components/Tribute.astro"; // temporary memorial (December 2026)
 import Hero from "@/components/Hero.astro";
 import Products from "@/components/Products.astro";
 import Approach from "@/components/Approach.astro";
 import WhyWaryMind from "@/components/WhyWaryMind.astro";
 import ContactCta from "@/components/ContactCta.astro";
 import Footer from "@/components/Footer.astro";
-
-// Temporary: while true, the homepage shows only the Warren Buffett memorial (navbar and footer
-// stay; product pages are unchanged). Set to false to bring the normal homepage back.
-const MEMORIAL_ONLY = false;
 ---
 
 <BaseLayout>
   <Navbar />
   <main id="main">
-    {
-      MEMORIAL_ONLY ? (
-        <Tribute fullPage />
-      ) : (
-        <>
-          <Hero />
-          <Products />
-          <Approach />
-          <WhyWaryMind />
-          <ContactCta />
-        </>
-      )
-    }
+    <Hero />
+    <Products />
+    <Approach />
+    <WhyWaryMind />
+    <ContactCta />
   </main>
   <Footer />
 </BaseLayout>
